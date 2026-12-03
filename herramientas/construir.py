@@ -16,7 +16,11 @@ for destino, cabeza in (('pwa', pwa_head), ('artifact', '')):
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(R, 'datos'), os.path.join(d, 'datos'))
     shutil.copytree(S('fuentes'), os.path.join(d, 'fuentes'))
-    shutil.copytree(S('iq'), os.path.join(d, 'iq'))  # IQ Bruno Pokémon (copia construida desde iq-bruno-pokemon/dist)
+    shutil.copytree(S('iq'), os.path.join(d, 'iq'))
+    if destino == 'pwa':  # escáner: lector de texto local (Tesseract.js, Apache-2.0) + identificador, construidos desde pokemon-bruno/codigo
+        os.makedirs(os.path.join(d, 'escaner'))
+        shutil.copy(S('escaner', 'escaner.js'), os.path.join(d, 'escaner'))
+        shutil.copytree(S('escaner', 'ocr'), os.path.join(d, 'ocr'))  # el lector busca ocr/ junto a index.html  # IQ Bruno Pokémon (copia construida desde iq-bruno-pokemon/dist)
     html = base.replace('<!--PWA-->', cabeza)
     if destino == 'artifact':  # el visor de artifacts agrega su propio esqueleto
         html = html.split('<head>', 1)[1].replace('</head>', '').replace('<body>', '').replace('</body>', '').replace('</html>', '')

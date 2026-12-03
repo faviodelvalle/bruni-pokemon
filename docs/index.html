@@ -258,6 +258,10 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (min-width:1000px){.gens{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.carta-grande{max-width:230px}}
 @media (max-width:767px){.hola{grid-template-columns:auto minmax(0,1fr);padding:16px}.hola svg.lupi{width:72px;height:72px}}
+
+.esc-cands{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:768px){.esc-cands{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+.esc-cand .carta-img{max-width:220px;width:100%;margin:0 auto}
 </style>
 </head>
 <body>
@@ -539,7 +543,7 @@ V.inicio = () => {
    <a class="loseta l2" href="#colecciones">${icono('i-cols')}<div><b>Ver colecciones</b><span>${D.col.expansiones.length} expansiones desde 1999</span></div></a>
    <a class="loseta l4" href="#album">${icono('i-album')}<div><b>Mi álbum</b><span>${tengo ? `Tenés ${miles(tengo)} cartas` : 'Marcá las cartas que tenés'}</span></div></a>
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas</span></div></a>
-   <a class="loseta l5 prox" href="#pronto-escaner">${icono('i-cam')}<div><b>Escanear una carta</b><span>Próximamente</span></div></a>
+   <a class="loseta l5" href="#escanear">${icono('i-cam')}<div><b>Escanear una carta</b><span>Sacale una foto y BRUNI la busca</span></div></a>
    <a class="loseta l7 prox" href="#pronto-academia">${icono('i-gorro')}<div><b>Academia y Partida guiada</b><span>Próximamente</span></div></a>
   </nav>
   <section class="panel pila" aria-labelledby="h-gens"><h2 id="h-gens">Las 9 generaciones</h2><p class="sub">Cada generación trajo Pokémon nuevos y una región para explorar.</p>
@@ -747,12 +751,56 @@ const PRONTO = {
   escaner: { t: 'El escáner de cartas está en construcción', p: 'Muy pronto vas a poder sacarle una foto a tu carta y BRUNI te va a decir cuál es y la va a guardar en tu álbum.', a: '#colecciones', b: 'Mientras tanto, marcá tus cartas a mano' },
   academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Lupi.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
 };
+/* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
+V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
+  <section class="panel pila esc-guia"><div class="fila" style="flex-wrap:nowrap;align-items:flex-start">${icono('lupi', 'style="width:72px;height:72px;flex:none"')}<div class="pila" style="gap:6px"><p><b>Poné la carta sobre una mesa, con buena luz, y sacale una foto de frente.</b></p><p class="peq sub">Que se vean el nombre arriba y el número abajo (por ejemplo 58/102). Sin flash, para que no brille.</p></div></div>
+   <div class="fila"><label class="boton pri" for="foto-camara">${icono('i-cam')}Sacar foto</label><input type="file" id="foto-camara" accept="image/*" capture="environment" class="oculto"><label class="boton" for="foto-galeria">Elegir de mis fotos</label><input type="file" id="foto-galeria" accept="image/*" class="oculto"></div></section>
+  <section class="pila" id="esc-estado" aria-live="polite"></section>
+  <p class="peq sub">La foto no sale de este dispositivo: BRUNI la lee acá mismo. La primera vez descarga el lector de texto (unos 23 MB) y después funciona sin internet.</p></div>`;
+const Escaner = { listo: null, catalogo: null };
+function cargarScript(src) { return new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => mal(new Error(src)); document.head.append(sc); }); }
+async function catalogoCompleto(paso) {
+  if (Escaner.catalogo) return Escaner.catalogo;
+  const lista = []; let n = 0;
+  for (const e of D.col.expansiones) { const cs = await cartasDe(e.id); cs.forEach(c => lista.push({ id: c.id, set: e.id, num: c.num, nombre: c.nombre, dex: c.dex, ps: c.ps, ataques: c.ataques, habs: c.habs })); paso(++n, D.col.expansiones.length); }
+  return (Escaner.catalogo = lista);
+}
+function lienzo(fuente, w, h, lado) { const k = Math.min(1, lado / Math.max(w, h)); const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height); return c; }
+async function escanearFoto(file) {
+  const caja = $('#esc-estado'); if (!caja) return;
+  const msg = (t, extra = '') => { caja.innerHTML = `<div class="panel pila"><p><b>${esc(t)}</b></p>${extra}</div>`; };
+  let foto;
+  try { const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); foto = lienzo(bmp, bmp.width, bmp.height, 1600); }
+  catch (e) { msg('No pude abrir esa foto. Probá con otra.'); return; }
+  try {
+    if (!Escaner.listo) { msg('Preparando el lector de cartas…'); Escaner.listo = cargarScript('escaner/escaner.js'); }
+    await Escaner.listo;
+    const chica = lienzo(foto, foto.width, foto.height, 800); const d = chica.getContext('2d').getImageData(0, 0, chica.width, chica.height);
+    const q = window.BruniEscaner.assessQuality({ data: d.data, width: d.width, height: d.height }, Math.max(foto.width, foto.height));
+    const consejo = q.verdict === 'repetir' ? `<p class="nota">${esc((q.checks.find(c => c.level === 'bad') || {}).tip || 'La foto salió difícil de leer. Si no la encuentro, probá con más luz.')}</p>` : '';
+    msg('Leyendo la carta…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div>${consejo}`);
+    const ocr = await window.BruniEscaner.readCard(foto, p => { const b = $('#esc-barra'); if (b) b.style.width = Math.max(2, Math.round(p * 100)) + '%'; });
+    msg('Buscando la carta en las colecciones…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div><p class="peq sub" id="esc-paso"></p>`);
+    const cat = await catalogoCompleto((n, t) => { const b = $('#esc-barra'); if (b) b.style.width = Math.round(n / t * 100) + '%'; const x = $('#esc-paso'); if (x) x.textContent = `${n} de ${t} colecciones`; });
+    const r = window.BruniEscaner.identificarLocal(ocr.text, cat, D.col.expansiones);
+    mostrarCandidatas(r);
+  } catch (e) { console.error(e); Escaner.listo = null; msg('No pude leer la carta. Revisá la conexión la primera vez y volvé a intentar.'); }
+}
+function mostrarCandidatas(r) {
+  const caja = $('#esc-estado'); if (!caja) return;
+  const titulo = { alta: '¡La encontré!', media: 'Creo que es una de estas', baja: 'No estoy muy seguro. ¿Es alguna de estas?', 'sin-resultado': 'No pude reconocer la carta' }[r.confianza];
+  const cands = r.candidatas.slice(0, r.confianza === 'alta' ? 1 : 3);
+  caja.innerHTML = `<h2 tabindex="-1" id="esc-titulo">${esc(titulo)}</h2>${cands.length ? `<div class="esc-cands">${cands.map(c => { const e = D.expPorId[c.carta.set]; const full = (D.cartas[c.carta.set] || []).find(x => x.id === c.carta.id) || c.carta;
+    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p></div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+   <div class="fila"><label class="boton" for="foto-camara">Probar con otra foto</label><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
+  $('#esc-titulo').focus();
+}
 V.pronto = (arg) => { const x = PRONTO[arg]; if (!x) return V.noEncontrado();
   return `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:110px;height:110px"')}<h1>${esc(x.t)}</h1><p style="max-width:34em">${esc(x.p)}</p><div class="fila" style="justify-content:center"><a class="boton pri" href="${x.a}">${esc(x.b)}</a><a class="boton" href="#inicio">Volver al inicio</a></div></div>`; };
 V.noEncontrado = () => `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h1>No encontramos esa página</h1><a class="boton pri" href="#inicio">Ir al inicio</a></div>`;
 
 /* ---------- Enrutador ---------- */
-const NAV = { inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { escanear: 'inicio', pronto: 'inicio', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Colecciones', album: 'Mi álbum', mas: 'Más' };
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
@@ -791,6 +839,7 @@ document.addEventListener('click', async ev => {
   if (d.vcol) { vistaCol = d.vcol; ruta(); return; }
   if (d.modo) { filtroAlbum.modo = d.modo; document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.ver) { filtroAlbum.ver = d.ver; document.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
+  if (d.sumar) { const r = registro(d.sumar); r.c = (r.c || 0) + 1; guardar(); aviso('¡Carta sumada a tu álbum!'); location.hash = 'carta-' + encodeURIComponent(d.sumar); return; }
   if (d.marcar) { const r = registro(d.marcar); r.c = r.c > 0 ? 0 : 1; limpiar(d.marcar); guardar(); aviso(r.c ? '¡Carta agregada a tu álbum!' : 'Carta quitada del álbum'); await pintarAlbum(); const nb = document.querySelector(`[data-marcar="${CSS.escape(d.marcar)}"]`); if (nb) nb.focus(); return; }
   const id = (location.hash.match(/^#carta-(.+)$/) || [])[1];
   if (d.copias && id) { const r = registro(decodeURIComponent(id)); r.c = Math.max(0, (r.c || 0) + +d.copias); $('#copias').textContent = r.c; $('#copias-txt').textContent = r.c > 1 ? 'copias (repetida)' : r.c === 1 ? 'copia' : 'me falta'; limpiar(decodeURIComponent(id)); guardar(); return; }
@@ -818,6 +867,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', async ev => {
   const t = ev.target;
+  if ((t.id === 'foto-camara' || t.id === 'foto-galeria') && t.files[0]) { escanearFoto(t.files[0]); t.value = ''; return; }
   if (t.id === 'aj-apodo') estado.aj.apodo = t.value.replace(/[<>]/g, '').trim().slice(0, 20);
   if (t.id === 'aj-modo') estado.aj.modo = t.value;
   if (t.id === 'aj-tema') estado.aj.tema = t.value;
