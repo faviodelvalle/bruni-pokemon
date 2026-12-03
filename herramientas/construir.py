@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arma las dos salidas de BRUNI Pokémon:
   dist/pwa/      web instalable (index.html + manifest + service worker + datos + fuentes + íconos)
-  dist/artifact/ página para la vista previa en claude.ai (mismos datos al lado, sin service worker)"""
+  dist/artifact/ página de vista previa embebida (mismos datos al lado, sin service worker)"""
 import os, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda *p: os.path.join(R, 'src', *p)
@@ -16,6 +16,7 @@ for destino, cabeza in (('pwa', pwa_head), ('artifact', '')):
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(os.path.join(R, 'datos'), os.path.join(d, 'datos'))
     shutil.copytree(S('fuentes'), os.path.join(d, 'fuentes'))
+    shutil.copytree(S('iq'), os.path.join(d, 'iq'))  # IQ Bruno Pokémon (copia construida desde iq-bruno-pokemon/dist)
     html = base.replace('<!--PWA-->', cabeza)
     if destino == 'artifact':  # el visor de artifacts agrega su propio esqueleto
         html = html.split('<head>', 1)[1].replace('</head>', '').replace('<body>', '').replace('</body>', '').replace('</html>', '')

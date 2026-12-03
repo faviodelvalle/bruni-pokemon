@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['pronto-escaner', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -84,6 +84,12 @@ async function revisar(p) {
   await p.selectOption('#aj-tema', 'auto');
   await p.goto(BASE + 'index.html#inicio'); await p.reload(); await p.waitForSelector('body[data-listo]'); await p.keyboard.press('Tab'); t('enlace saltar al contenido con teclado', (await p.evaluate(() => document.activeElement.className)) === 'saltar');
   await p.keyboard.press('Enter'); t('saltar lleva al contenido sin cambiar de página', (await p.evaluate(() => document.activeElement.id + location.hash)) === 'main#inicio');
+  await p.goto(BASE + 'index.html#inicio'); await p.waitForSelector('body[data-listo]');
+  await p.click('a.loseta[href="#pronto-escaner"]'); t('escanear muestra próximamente', await p.waitForSelector('h1:has-text("en construcción")', { timeout: 5000 }).then(() => true, () => false));
+  await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="#pronto-academia"]'); t('academia muestra próximamente', await p.waitForSelector('h1:has-text("Academia")', { timeout: 5000 }).then(() => true, () => false));
+  await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="iq/index.html"]'); await p.waitForLoadState('load'); await p.waitForTimeout(800);
+  t('IQ Bruno abre dentro del sitio', /IQ Bruno/.test(await p.title()) && await p.locator('.volver-bruni').count() === 1);
+  await p.click('.volver-bruni'); await p.waitForSelector('body[data-listo]'); t('volver de IQ Bruno a BRUNI', (await p.textContent('h1')) === 'Inicio');
   await ctx.close();
   // Sin conexión (service worker)
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c2.newPage();
@@ -96,6 +102,7 @@ async function revisar(p) {
   t('sin conexión: Pokédex completa', (await q.textContent('h1')) === 'Mewtwo');
   const man = await q.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).display);
   t('manifest instalable (standalone)', man === 'standalone');
+  await q.goto(BASE + 'iq/index.html').catch(() => {}); await q.waitForTimeout(1500); t('sin conexión: IQ Bruno', await q.locator('.volver-bruni').count() === 1);
   await c2.close(); await b.close();
   console.log(`${ok} de ${ok + mal} comprobaciones aprobadas`); fallas.slice(0, 60).forEach(f => console.log('FALLA', f));
   process.exit(mal ? 1 : 0);

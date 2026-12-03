@@ -12,7 +12,7 @@ const COLOR_TIPO = { 1: '#D9D6C8', 2: '#F4B39A', 3: '#C9D8FF', 4: '#DDB8EE', 5: 
 const ICONO_TIPO = { 1: '○', 2: '✊', 3: '〜', 4: '☠', 5: '⛰', 6: '◆', 7: '✿', 8: '☾', 9: '⚙', 10: '♨', 11: '💧', 12: '❦', 13: 'ϟ', 14: '✺', 15: '❄', 16: '◈', 17: '●', 18: '✧' };
 const COLOR_ENERGIA = { Grass: ['#7CC66B', '#E6F7DF'], Fire: ['#F08A5D', '#FFE5D9'], Water: ['#5AA9E6', '#DDF0FF'], Lightning: ['#F2C531', '#FFF6CF'], Psychic: ['#B27CD9', '#F2E6FB'], Fighting: ['#C9834B', '#F8E6D6'], Darkness: ['#5F6B7A', '#E3E7EC'], Metal: ['#9AA8B5', '#EEF2F5'], Fairy: ['#EE8FC0', '#FDE6F2'], Dragon: ['#B59A3E', '#F5EED6'], Colorless: ['#C9C3B5', '#F6F4EE'] };
 const IMG_ESPECIE = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
-const ENLACES = { iq: 'https://claude.ai/artifact/9S3Gkw92DbwRmrHVVoi5EC', escaner: 'https://claude.ai/artifact/SmQ4vATomKb8nDTesvNuU9' };
+const ENLACES = { iq: 'iq/index.html' };
 
 /* ---------- Almacén local (adaptador reemplazable por IndexedDB) ---------- */
 const Almacen = {
@@ -104,8 +104,8 @@ V.inicio = () => {
    <a class="loseta l2" href="#colecciones">${icono('i-cols')}<div><b>Ver colecciones</b><span>${D.col.expansiones.length} expansiones desde 1999</span></div></a>
    <a class="loseta l4" href="#album">${icono('i-album')}<div><b>Mi álbum</b><span>${tengo ? `Tenés ${miles(tengo)} cartas` : 'Marcá las cartas que tenés'}</span></div></a>
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas</span></div></a>
-   <a class="loseta l5" href="${ENLACES.escaner}">${icono('i-cam')}<div><b>Escanear una carta</b><span>Prototipo del escáner</span></div></a>
-   <div class="loseta l7 prox" aria-disabled="true">${icono('i-gorro')}<div><b>Academia y Partida guiada</b><span>Próximamente (Fase 3)</span></div></div>
+   <a class="loseta l5 prox" href="#pronto-escaner">${icono('i-cam')}<div><b>Escanear una carta</b><span>Próximamente</span></div></a>
+   <a class="loseta l7 prox" href="#pronto-academia">${icono('i-gorro')}<div><b>Academia y Partida guiada</b><span>Próximamente</span></div></a>
   </nav>
   <section class="panel pila" aria-labelledby="h-gens"><h2 id="h-gens">Las 9 generaciones</h2><p class="sub">Cada generación trajo Pokémon nuevos y una región para explorar.</p>
    <div class="gens">${D.pokedex.generaciones.map(g => { const x = D.espPorN[g.desde]; return `<a class="gen" href="#pokedex-g${g.gen}">${fotoEspecie(x, false)}<span><b>Generación ${ROMANO[g.gen]}</b><span class="peq">${esc(g.region)} · ${g.especies} Pokémon</span></span></a>`; }).join('')}</div></section></div>
@@ -285,7 +285,7 @@ V.album = () => {
 V.mas = () => {
   const g = D.pokedex.generaciones;
   const informe = [151, 100, 135, 107, 156, 72, 88, 96, 120];
-  const sw = 'serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude|claudeusercontent/.test(location.hostname);
+  const sw = puedeInstalar();
   return `<div class="pila"><h1>Más</h1><div class="dos">
   <section class="panel pila" aria-labelledby="h-aj"><h2 id="h-aj">Ajustes</h2><form class="form-aj" id="ajustes">
    <div><label for="aj-apodo">Apodo</label><br><input type="text" id="aj-apodo" maxlength="20" value="${esc(estado.aj.apodo)}" autocomplete="off"></div>
@@ -308,6 +308,12 @@ V.mas = () => {
   <section class="panel pila"><h2>Acerca de</h2><p>BRUNI Pokémon v${VERSION} · Fase 1 de BRUNI-INC-001: Pokédex, colecciones, álbum y navegación entre Pokémon y cartas. Proyecto personal y familiar, sin publicidad ni compras.</p></section>
   </div></div>`;
 };
+const PRONTO = {
+  escaner: { t: 'El escáner de cartas está en construcción', p: 'Muy pronto vas a poder sacarle una foto a tu carta y BRUNI te va a decir cuál es y la va a guardar en tu álbum.', a: '#colecciones', b: 'Mientras tanto, marcá tus cartas a mano' },
+  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Lupi.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
+};
+V.pronto = (arg) => { const x = PRONTO[arg]; if (!x) return V.noEncontrado();
+  return `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:110px;height:110px"')}<h1>${esc(x.t)}</h1><p style="max-width:34em">${esc(x.p)}</p><div class="fila" style="justify-content:center"><a class="boton pri" href="${x.a}">${esc(x.b)}</a><a class="boton" href="#inicio">Volver al inicio</a></div></div>`; };
 V.noEncontrado = () => `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h1>No encontramos esa página</h1><a class="boton pri" href="#inicio">Ir al inicio</a></div>`;
 
 /* ---------- Enrutador ---------- */
@@ -410,6 +416,8 @@ async function guardarImagenes() {
   } catch (e) { t.textContent = 'No se pudieron guardar las imágenes.'; }
 }
 
+// La versión instalable corre como página principal; la vista previa corre dentro de un marco y no admite service worker.
+function puedeInstalar() { let arriba = false; try { arriba = window.top === window; } catch (e) {} return 'serviceWorker' in navigator && location.protocol.startsWith('http') && arriba; }
 async function iniciar() {
   document.documentElement.lang = 'es';
   aplicarAjustes();
@@ -417,7 +425,7 @@ async function iniciar() {
   window.addEventListener('hashchange', ruta);
   await ruta();
   document.body.dataset.listo = '1';
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (puedeInstalar()) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 iniciar();
 }
