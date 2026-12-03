@@ -244,3 +244,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (min-width:1000px){.gens{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:767px){.carta-grande{max-width:230px}}
 @media (max-width:767px){.hola{grid-template-columns:auto minmax(0,1fr);padding:16px}.hola svg.lupi{width:72px;height:72px}}
+
+.esc-cands{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:768px){.esc-cands{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
+.esc-cand .carta-img{max-width:220px;width:100%;margin:0 auto}

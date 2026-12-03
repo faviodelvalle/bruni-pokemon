@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['pronto-escaner', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -85,7 +85,12 @@ async function revisar(p) {
   await p.goto(BASE + 'index.html#inicio'); await p.reload(); await p.waitForSelector('body[data-listo]'); await p.keyboard.press('Tab'); t('enlace saltar al contenido con teclado', (await p.evaluate(() => document.activeElement.className)) === 'saltar');
   await p.keyboard.press('Enter'); t('saltar lleva al contenido sin cambiar de página', (await p.evaluate(() => document.activeElement.id + location.hash)) === 'main#inicio');
   await p.goto(BASE + 'index.html#inicio'); await p.waitForSelector('body[data-listo]');
-  await p.click('a.loseta[href="#pronto-escaner"]'); t('escanear muestra próximamente', await p.waitForSelector('h1:has-text("en construcción")', { timeout: 5000 }).then(() => true, () => false));
+  await p.click('a.loseta[href="#escanear"]'); await p.waitForSelector('h1:has-text("Escanear")');
+  await p.setInputFiles('#foto-galeria', __dirname + '/fixtures/carta-sintetica.png');
+  const encontrada = await p.waitForSelector('[data-sumar]', { timeout: 180000 }).then(() => true, () => false);
+  t('escáner: encuentra candidatas para la foto de prueba', encontrada, await p.textContent('#esc-estado'));
+  if (encontrada) { const ids = await p.$$eval('[data-sumar]', b => b.map(x => x.dataset.sumar)); t('escáner: Pikachu 58/102 de Base entre las candidatas', ids.includes('base1-58'), ids.join());
+    await p.click('[data-sumar="base1-58"]').catch(() => {}); await p.waitForSelector('#copias', { timeout: 8000 }).catch(() => {}); t('escáner: suma la carta y abre su ficha', (await p.textContent('#copias').catch(() => '0')).trim() === '1'); }
   await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="#pronto-academia"]'); t('academia muestra próximamente', await p.waitForSelector('h1:has-text("Academia")', { timeout: 5000 }).then(() => true, () => false));
   await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="iq/index.html"]'); await p.waitForLoadState('load'); await p.waitForTimeout(800);
   t('IQ Bruno abre dentro del sitio', /IQ Bruno/.test(await p.title()) && await p.locator('.volver-bruni').count() === 1);
