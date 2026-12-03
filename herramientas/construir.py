@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Arma las dos salidas de BRUNI Pokémon:
+  dist/pwa/      web instalable (index.html + manifest + service worker + datos + fuentes + íconos)
+  dist/artifact/ página para la vista previa en claude.ai (mismos datos al lado, sin service worker)"""
+import os, shutil
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S = lambda *p: os.path.join(R, 'src', *p)
+css = open(S('estilos.css'), encoding='utf-8').read()
+js = open(S('modelo.js'), encoding='utf-8').read() + '\n' + open(S('app.js'), encoding='utf-8').read()
+base = open(S('plantilla.html'), encoding='utf-8').read().replace('/*CSS*/', css).replace('/*JS*/', js)
+pwa_head = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="iconos/icono-192.png">\n'
+            '<link rel="apple-touch-icon" href="iconos/icono-180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="BRUNI">')
+for destino, cabeza in (('pwa', pwa_head), ('artifact', '')):
+    d = os.path.join(R, 'dist', destino)
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(os.path.join(R, 'datos'), os.path.join(d, 'datos'))
+    shutil.copytree(S('fuentes'), os.path.join(d, 'fuentes'))
+    html = base.replace('<!--PWA-->', cabeza)
+    if destino == 'artifact':  # el visor de artifacts agrega su propio esqueleto
+        html = html.split('<head>', 1)[1].replace('</head>', '').replace('<body>', '').replace('</body>', '').replace('</html>', '')
+        html = html.replace('<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n', '')
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(html)
+    if destino == 'pwa':
+        shutil.copy(S('sw.js'), d); shutil.copy(S('manifest.webmanifest'), d)
+        shutil.copytree(S('iconos'), os.path.join(d, 'iconos'))
+print('ok')
