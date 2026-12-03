@@ -1,0 +1,141 @@
+/* BRUNI Pokémon · modelo de datos (sin interfaz, probado en Node).
+   Relaciona especies, expansiones, cartas y la colección personal.
+   Nada de este archivo inventa datos: solo ordena, cuenta y traduce etiquetas. */
+(function (raiz) {
+  'use strict';
+
+  // Rarezas: la etiqueta oficial (en inglés) se conserva; se agrega nombre en español y qué clase de dato es.
+  // clase: rareza (oficial), mecanica (tipo de carta con reglas propias), acabado, promo
+  const RAREZAS = {
+    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Poco común', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
+    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Doble rara', 'rareza', 5],
+    'Ultra Rare': ['Ultra rara', 'rareza', 6], 'Rare Ultra': ['Ultra rara', 'rareza', 6],
+    'Illustration Rare': ['Ilustración rara', 'rareza', 6], 'Special Illustration Rare': ['Ilustración especial rara', 'rareza', 7],
+    'Hyper Rare': ['Hiper rara', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
+    'Mega Hyper Rare': ['Mega hiper rara', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
+    'Rare Shiny': ['Rara variocolor', 'rareza', 6], 'Rare Shiny GX': ['Rara variocolor GX', 'mecanica', 7], 'Rare Shining': ['Shining (brillante)', 'rareza', 6],
+    'Rare Holo Star': ['Estrella dorada (Gold Star)', 'rareza', 7], 'Promo': ['Promocional', 'promo', 0],
+    'Rare Holo EX': ['Pokémon-EX / ex', 'mecanica', 5], 'Rare Holo ex': ['Pokémon ex', 'mecanica', 5], 'Rare Holo GX': ['Pokémon-GX', 'mecanica', 5],
+    'Rare Holo V': ['Pokémon V', 'mecanica', 5], 'Holo Rare V': ['Pokémon V', 'mecanica', 5], 'Rare Holo VMAX': ['Pokémon VMAX', 'mecanica', 6],
+    'Holo Rare VMAX': ['Pokémon VMAX', 'mecanica', 6], 'Rare Holo VSTAR': ['Pokémon VSTAR', 'mecanica', 6], 'Holo Rare VSTAR': ['Pokémon VSTAR', 'mecanica', 6],
+    'Rare Holo LV.X': ['Pokémon LV.X', 'mecanica', 6], 'Rare BREAK': ['Pokémon BREAK', 'mecanica', 6], 'Rare Prime': ['Pokémon Prime', 'mecanica', 5],
+    'LEGEND': ['Pokémon LEYENDA', 'mecanica', 6], 'Rare Prism Star': ['Estrella prisma', 'mecanica', 6], 'Rare ACE': ['AS TÁCTICO', 'mecanica', 5],
+    'ACE SPEC Rare': ['AS TÁCTICO', 'mecanica', 5], 'Radiant Rare': ['Radiante', 'mecanica', 6], 'Amazing Rare': ['Asombrosa', 'rareza', 6],
+    'Trainer Gallery Rare Holo': ['Galería de Entrenadores', 'rareza', 5], 'Classic Collection': ['Colección clásica', 'rareza', 5],
+    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Mega ataque rara', 'rareza', 6],
+    'Black White Rare': ['Rara Black White', 'rareza', 7], 'Futuristic Rare': ['Rara futurista', 'rareza', 6]
+  };
+  const CLASE_RAREZA = { rareza: 'Rareza oficial', mecanica: 'Tipo de carta con reglas propias', promo: 'Carta promocional' };
+
+  // Tipos de energía del TCG (no son los 18 tipos de los videojuegos).
+  const ENERGIAS = {
+    Grass: 'Planta', Fire: 'Fuego', Water: 'Agua', Lightning: 'Rayo', Psychic: 'Psíquico', Fighting: 'Lucha',
+    Darkness: 'Oscuridad', Metal: 'Metálico', Fairy: 'Hada', Dragon: 'Dragón', Colorless: 'Incoloro'
+  };
+  const SUPERTIPO = { P: 'Pokémon', E: 'Entrenador', N: 'Energía' };
+
+  function rareza(r) {
+    if (!r) return { es: 'Sin rareza registrada', clase: 'rareza', claseTexto: 'Sin dato en la fuente', nivel: 0, oficial: '' };
+    const x = RAREZAS[r];
+    if (!x) return { es: r, clase: 'rareza', claseTexto: CLASE_RAREZA.rareza, nivel: 3, oficial: r };
+    return { es: x[0], clase: x[1], claseTexto: CLASE_RAREZA[x[1]], nivel: x[2], oficial: r };
+  }
+
+  function numeroCarta(num) { const m = /^(\d+)/.exec(num); return m ? +m[1] : null; }
+
+  // Debilidades y resistencias de las especies según los videojuegos (matriz 18×18 de PokéAPI, factor en %).
+  function defensaJuego(tiposEspecie, matriz) {
+    const out = [];
+    for (let a = 1; a <= 18; a++) {
+      let f = 1;
+      for (const t of tiposEspecie) f *= matriz[a - 1][t - 1] / 100;
+      if (f !== 1) out.push({ tipo: a, factor: f });
+    }
+    return {
+      debil: out.filter(x => x.factor > 1).sort((a, b) => b.factor - a.factor),
+      resiste: out.filter(x => x.factor > 0 && x.factor < 1).sort((a, b) => a.factor - b.factor),
+      inmune: out.filter(x => x.factor === 0)
+    };
+  }
+  function ataqueJuego(tipo, matriz) {
+    const fila = matriz[tipo - 1];
+    return {
+      fuerte: fila.map((f, i) => ({ tipo: i + 1, f })).filter(x => x.f > 100).map(x => x.tipo),
+      flojo: fila.map((f, i) => ({ tipo: i + 1, f })).filter(x => x.f > 0 && x.f < 100).map(x => x.tipo),
+      nada: fila.map((f, i) => ({ tipo: i + 1, f })).filter(x => x.f === 0).map(x => x.tipo)
+    };
+  }
+
+  // Cadena evolutiva completa como lista de etapas (cada etapa, lista de especies).
+  function cadenaEvolutiva(especie, especies) {
+    const miembros = especies.filter(e => e.cadena === especie.cadena);
+    const etapas = [];
+    let actual = miembros.filter(e => !e.de || !miembros.some(m => m.n === e.de));
+    const vistos = new Set();
+    while (actual.length) {
+      etapas.push(actual);
+      actual.forEach(e => vistos.add(e.n));
+      actual = miembros.filter(e => !vistos.has(e.n) && actual.some(a => a.n === e.de));
+    }
+    return etapas;
+  }
+
+  // Cartas de una especie, en orden cronológico de la expansión y luego por número.
+  function cartasDeEspecie(n, indice, expPorId) {
+    const lista = (indice[String(n)] || []).map(([set, num, nombre, rar, id]) => ({ set, num, nombre, rar, id: id || set + '-' + num, exp: expPorId[set] }));
+    return lista.filter(c => c.exp).sort((a, b) => a.exp.fecha.localeCompare(b.exp.fecha) || a.exp.id.localeCompare(b.exp.id) || (numeroCarta(a.num) || 0) - (numeroCarta(b.num) || 0));
+  }
+
+  // Agrupar expansiones por serie, series en orden cronológico de su primera expansión.
+  function porSerie(expansiones) {
+    const m = new Map();
+    for (const e of [...expansiones].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+      if (!m.has(e.serie)) m.set(e.serie, { serie: e.serie, orden: e.ordenSerie, desde: e.fecha.slice(0, 4), hasta: e.fecha.slice(0, 4), lista: [] });
+      const g = m.get(e.serie); g.lista.push(e); g.hasta = e.fecha.slice(0, 4);
+    }
+    return [...m.values()].sort((a, b) => (a.orden >= 50) - (b.orden >= 50) || a.orden - b.orden);
+  }
+
+  /* Colección personal: { [idCarta]: { c: copias, f: favorita, p: pendiente de identificar, v: [variantes] } } */
+  const MODALIDADES = {
+    base: { nombre: 'Base', texto: 'Las cartas de la numeración impresa (sin secretas).' },
+    numerada: { nombre: 'Numerada', texto: 'Todas las cartas numeradas, incluidas las secretas.' },
+    personal: { nombre: 'Personal', texto: 'Solo las cartas que marcaste como favoritas.' }
+  };
+  function alcance(cartas, exp, modo, coleccion) {
+    if (modo === 'base') return cartas.filter(c => !c.sec && (numeroCarta(c.num) === null || numeroCarta(c.num) <= exp.base));
+    if (modo === 'personal') return cartas.filter(c => (coleccion[c.id] || {}).f);
+    return cartas;
+  }
+  function progreso(cartas, coleccion) {
+    const total = cartas.length;
+    const tengo = cartas.filter(c => (coleccion[c.id] || {}).c > 0).length;
+    const pct = total ? Math.round(tengo / total * 10000) / 100 : 0;
+    return { total, tengo, faltan: total - tengo, pct };
+  }
+  function estadoCarta(reg) {
+    reg = reg || {};
+    const e = [];
+    if (reg.c > 0) e.push('obtenida'); else e.push('faltante');
+    if (reg.c > 1) e.push('repetida');
+    if (reg.f) e.push('favorita');
+    if (reg.p) e.push('pendiente');
+    if (reg.v && reg.v.length) e.push('variante');
+    return e;
+  }
+  function porcentajeTexto(p) { return p.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' %'; }
+
+  function buscarEspecies(especies, { texto = '', tipo = 0, gen = 0 } = {}, tiposNombre = []) {
+    const q = normalizar(texto.trim());
+    const num = /^\d+$/.test(q) ? +q : null;
+    return especies.filter(e =>
+      (!tipo || e.tipos.includes(tipo)) && (!gen || e.gen === gen) &&
+      (!q || num === e.n || normalizar(e.nombre).includes(q) || normalizar(e.en || '').includes(q) ||
+        e.tipos.some(t => normalizar(tiposNombre[t - 1] || '') === q)));
+  }
+  function normalizar(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+  const api = { RAREZAS, ENERGIAS, SUPERTIPO, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
+    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, normalizar };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
+})(this);
