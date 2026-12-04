@@ -90,7 +90,7 @@
   function filtrar(banco, o) {
     return banco.filter(function (q) {
       if (o.modo === 'multiple' && q.tipo !== 'multiple') return false;
-      if (o.modo === 'silueta' && !q.imagen) return false;
+      if (o.modo === 'silueta' && !(q.imagen && q.imagen.modo === 'silueta')) return false;
       if (o.sinImagenes && q.imagen) return false;
       if (o.modo === 'vf' && q.tipo !== 'vf') return false;
       if (o.categoria && q.categoria !== o.categoria) return false;
@@ -208,7 +208,7 @@
     { id: 'constancia', nombre: 'Tres días seguidos', meta: 3, pista: 'Jugá al menos una partida 3 días seguidos.',
       cuenta: function (e) { return (e.dias && e.dias.seguidos) || 0; } },
     { id: 'ojo-entrenador', nombre: 'Ojo de entrenador', meta: 10, pista: 'Adiviná 10 Pokémon por su silueta.',
-      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen; }); } },
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen && q.imagen.modo === 'silueta'; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
     { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',

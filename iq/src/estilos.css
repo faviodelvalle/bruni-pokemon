@@ -340,3 +340,13 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .modo-chicos .resp .letra{width:44px;height:44px;font-size:1.25rem}
 .modo-chicos .devolucion{font-size:1.25rem}
 .chicos-nota{font-weight:700;font-size:1rem}
+
+/* ---------- «¿Cuál de estos es…?»: respuestas con imágenes ---------- */
+.respuestas.con-imagenes{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1024px){.respuestas.con-imagenes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.resp.resp-img{position:relative;flex-direction:column;justify-content:center;gap:6px;min-height:150px;padding:28px 10px 12px;text-align:center}
+.resp.resp-img .letra{position:absolute;top:8px;left:8px;width:32px;height:32px}
+.resp.resp-img img{width:min(100%,132px);height:auto;aspect-ratio:1;object-fit:contain}
+.resp.resp-img .txt{flex:none}
+.resp.resp-img .estado{white-space:normal;justify-content:center}
+.nombre-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

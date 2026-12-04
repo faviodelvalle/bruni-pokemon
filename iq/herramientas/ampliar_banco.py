@@ -463,6 +463,38 @@ for sid, dif in [(1, "facil"), (4, "facil"), (7, "facil"), (25, "facil"), (39, "
         f"La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a {N(sid)} lo pone en el grupo «{c}».",
         f_especie(sid, ["pokemon_species", "pokemon_color_names"]), kt(sid))
 
+# ---------- Tanda 8: «¿Cuál de estos es…?» con 4 imágenes (ilustración oficial de PokeAPI/sprites) ----------
+# Las opciones son imágenes; los distractores son de otra familia evolutiva y de otro color de la Pokédex, para que no se confundan.
+ELEGIR = [(25, "facil"), (1, "facil"), (4, "facil"), (7, "facil"), (39, "facil"), (52, "facil"), (54, "facil"), (94, "facil"),
+          (129, "facil"), (133, "facil"), (143, "facil"), (150, "facil"), (151, "facil"), (35, "facil"), (113, "facil"), (131, "facil"),
+          (6, "facil"), (9, "facil"), (3, "facil"), (175, "facil"), (172, "facil"), (152, "intermedio"), (155, "intermedio"),
+          (158, "intermedio"), (252, "intermedio"), (255, "intermedio"), (258, "intermedio"), (393, "intermedio"), (448, "intermedio"),
+          (700, "intermedio"), (778, "intermedio"), (906, "intermedio"), (909, "intermedio"), (912, "intermedio"), (197, "intermedio"),
+          (196, "intermedio")]
+for sid, dif in ELEGIR:
+    col = species[sid]["color_id"]
+    pool = [s for s in FAMOSOS if chain(s) != chain(sid) and species[s]["color_id"] != col]
+    d = rnd.sample(pool, 3)
+    assert len({species[x]["color_id"] for x in d} | {col}) >= 2
+    add("Conocé los Pokémon", "¿Cuál de estos es?", dif, "multiple", f"¿Cuál de estos es {N(sid)}?", N(sid), [N(x) for x in d],
+        f"¡Este es {N(sid)}! Tiene el número {sid} en la Pokédex Nacional y es de tipo {tipos_txt(sid)}.", f_imagen(sid), kt(sid) + ["elegir-imagen"],
+        imagen={"especie": sid, "modo": "elegir", "url": IMG.format(sid)})
+    q = Q[-1]
+    ids = {N(x): x for x in d + [sid]}
+    q["imagen"]["opciones"] = [IMG.format(ids[o]) for o in q["opciones"]]
+
+# ---------- Revisión humana de FAVIO (4/12/2026, doc «Revisión de preguntas de IQ Bruno») ----------
+# Se aplica al final para no alterar el orden aleatorio ni los IDs. FAVIO revisó la muestra sin marcar errores.
+REVISADAS = ['IQB-0302', 'IQB-0152', 'IQB-0332', 'IQB-0299', 'IQB-0271', 'IQB-0322', 'IQB-0338', 'IQB-0502', 'IQB-0306', 'IQB-0238', 'IQB-0304', 'IQB-0446', 'IQB-0183', 'IQB-0259', 'IQB-0171', 'IQB-0251', 'IQB-0248', 'IQB-0282', 'IQB-0226', 'IQB-0128', 'IQB-0294', 'IQB-0340', 'IQB-0252', 'IQB-0443', 'IQB-0307', 'IQB-0212', 'IQB-0342', 'IQB-0072', 'IQB-0110', 'IQB-0018', 'IQB-0038', 'IQB-0054', 'IQB-0019']
+CORRECCIONES = {"IQB-0302": ("Pikachu, la película", "Pokémon Héroes")}  # duda de Claude: el distractor se parecía a otro título de la 1.ª película
+for q in base["preguntas"] + Q:
+    if q["id"] in CORRECCIONES:
+        viejo, nuevo = CORRECCIONES[q["id"]]
+        q["opciones"] = [nuevo if o == viejo else o for o in q["opciones"]]
+        q["historial"] = q.get("historial", []) + [{"fecha": "2026-12-04", "cambio": f"Distractor «{viejo}» cambiado por «{nuevo}» tras la revisión"}]
+    if q["id"] in REVISADAS:
+        q["revisionHumana"] = "revisada por FAVIO (2026-12-04)"
+
 # ---------- Validación y salida ----------
 todas = base["preguntas"] + Q
 claves = set()

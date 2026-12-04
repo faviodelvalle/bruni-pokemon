@@ -253,6 +253,19 @@ function empezar(opciones, origen, delDia) {
   if (location.hash === '#partida') render(); else location.hash = 'partida';
 }
 
+/* Botones de respuesta: texto, o imagen cuando la pregunta es «¿Cuál de estos es…?» (el nombre se muestra al responder). */
+const esElegir = q => !!(q.imagen && q.imagen.modo === 'elegir');
+const respuestasHTML = (q, letras) => '<ul class="respuestas' + (esElegir(q) ? ' con-imagenes' : '') + '" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, k) =>
+  '<li><button class="resp' + (esElegir(q) ? ' resp-img' : '') + '" data-k="' + k + '"><span class="letra" aria-hidden="true">' + letras[k] + '</span>' +
+  (esElegir(q) ? '<img src="' + esc(q.imagen.opciones[k]) + '" alt="" width="160" height="160" decoding="async"><span class="txt sr nombre-oculto">' + esc(o) + '</span>' : '<span class="txt">' + esc(o) + '</span>') +
+  '<span class="estado"></span></button></li>').join('') + '</ul>';
+const silueta = q => q.imagen && q.imagen.modo === 'silueta';
+/* En «¿Cuál de estos es…?» Bruni lee solo la pregunta: leer los nombres de las opciones daría la respuesta. */
+const leerPregunta = (q, letras) => esElegir(q) ? q.enunciado : q.enunciado + '. ' + q.opciones.map((o, k) => letras[k] + ': ' + o).join('. ');
+/* Sin conexión o si una imagen no carga, se muestra el nombre en su lugar. */
+const activarImagenes = () => document.querySelectorAll('.resp-img img').forEach(i => { i.onerror = () => { i.hidden = true; i.nextElementSibling.classList.remove('sr', 'nombre-oculto'); }; });
+const mostrarNombres = () => document.querySelectorAll('.nombre-oculto').forEach(e => e.classList.remove('sr', 'nombre-oculto'));
+
 V.partida = () => {
   if (!partida) { location.replace('#jugar'); return; }
   const q = partida.preguntas[partida.i], total = partida.preguntas.length, nro = partida.i + 1;
@@ -264,26 +277,26 @@ V.partida = () => {
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
     '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' +
-    (q.imagen ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
+    (silueta(q) ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
     (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
-    (q.imagen ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
+    (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' + (partida.opciones.chicos && nro === 1 && E.config.voz && vozDisponible() ? '<p class="chicos-nota">' + esc(T.chicosVoz) + '</p>' : '') +
     '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
     (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
-    '<ul class="respuestas" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, k) => '<li><button class="resp" data-k="' + k + '"><span class="letra" aria-hidden="true">' + letras[k] + '</span><span class="txt">' + esc(o) + '</span><span class="estado"></span></button></li>').join('') + '</ul>' +
+    respuestasHTML(q, letras) +
     '<div id="devol" aria-live="polite"></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'b-salir') return confirmar(T.salirT, T.salirD, T.salirSi, () => { const ru = partida.ruleta; partida = null; location.hash = ru ? 'ruleta' : 'inicio'; });
-    if (b.id === 'b-voz') return hablar(q.enunciado + '. ' + q.opciones.map((o, k) => letras[k] + ': ' + o).join('. '));
+    if (b.id === 'b-voz') return hablar(leerPregunta(q, letras));
     if (b.id === 'b-voz2') return hablar($('#devol h2').textContent + '. ' + q.explicacion);
     if (b.id === 'b-ayuda') return usarAyuda(q, b);
     if (b.id === 'b-seguir') { if (partida.ruleta) return volverRuleta(); partida.i++; if (partida.i >= total) { terminar(); } else render(); return; }
     if (b.classList.contains('resp') && !b.disabled) elegir(q, +b.dataset.k);
   };
-  const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
+  activarImagenes(); const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
-  if (partida.opciones.chicos && E.config.voz) hablar(q.enunciado + '. ' + q.opciones.map((o, k) => letras[k] + ': ' + o).join('. '));  // lectura automática para los que recién aprenden a leer
+  if (partida.opciones.chicos && E.config.voz) hablar(leerPregunta(q, letras));  // lectura automática para los que recién aprenden a leer
 };
 
 const rachaHTML = () => '<span class="pill racha" id="p-racha"' + (partida.racha >= 2 ? '' : ' hidden') + '>' + ico('racha') + esc(T.racha) + ' ' + num(partida.racha) + '</span>';
@@ -310,7 +323,7 @@ function elegir(q, k) {
   const pxp = $('#p-xp'); if (pxp) pxp.innerHTML = ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP';
   const pr = $('#p-racha'); if (pr) { pr.outerHTML = rachaHTML(); }
   const ay = $('#b-ayuda'); if (ay) ay.disabled = true;
-  const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
+  mostrarNombres(); const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
   document.querySelectorAll('.resp').forEach(b => {
     const j = +b.dataset.k; b.disabled = true; b.setAttribute('aria-disabled', 'true');
     b.classList.remove('descartada');
@@ -559,16 +572,16 @@ V.duelo = () => {
     marcadorDuelo() +
     '<p class="turno jug-' + k + '">' + ico('amigos') + esc(T.turnoDe.replace('{n}', jug.nombre)) + '</p>' +
     '<section class="pregunta ' + catTinta(q.categoria) + '" aria-labelledby="enun"><div class="meta"><span class="pill">' + esc(q.categoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span></div>' +
-    (q.imagen ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
+    (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     (E.config.voz && vozDisponible() ? '<div><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
-    '<ul class="respuestas" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, n) => '<li><button class="resp" data-k="' + n + '"><span class="letra" aria-hidden="true">' + letras[n] + '</span><span class="txt">' + esc(o) + '</span><span class="estado"></span></button></li>').join('') + '</ul>' +
+    respuestasHTML(q, letras) +
     '<div id="devol" aria-live="polite"></div></div>', T.areas.amigos[0]);
-  const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
+  activarImagenes(); const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'b-salir') return confirmar(T.salirT, T.salirDueloD, T.salirSi, () => { duelo = null; location.hash = 'amigos'; });
-    if (b.id === 'b-voz') return hablar(q.enunciado + '. ' + q.opciones.map((o, n) => letras[n] + ': ' + o).join('. '));
+    if (b.id === 'b-voz') return hablar(leerPregunta(q, letras));
     if (b.id === 'b-seguir') { duelo.respondida = false; render(); return; }
     if (b.classList.contains('resp') && !b.disabled && !duelo.respondida) elegirDuelo(q, +b.dataset.k);
   };
@@ -584,7 +597,7 @@ function elegirDuelo(q, k) {
     else if (j === k) { b.classList.add('es-mal'); b.querySelector('.estado').innerHTML = ico('mal') + esc(T.tuRespuesta); }
     else b.classList.add('apagada');
   });
-  const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
+  mostrarNombres(); const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
   const m = document.querySelector('.duelo-marcador'); if (m) m.outerHTML = marcadorDuelo();
   const sig = duelo.jugadores[M.turnoDuelo(duelo)].nombre;
   $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(r.correcta ? T.bien[Math.floor(Math.random() * T.bien.length)] : T.casi) + '<span class="sr">.</span></h2>' +
