@@ -18,6 +18,7 @@ Tanda 5 (4/12/2026): Repaso de Bruni (repetición espaciada por cajas): la pregu
 Tanda 6 (4/12/2026): modo «Para los más chicos» (Inicio y Jugar): 5 preguntas fáciles sin fechas ni colecciones de cartas (filtro chicos en el motor), letra y botones más grandes, 2 ayudas, Bruni lee sola cada pregunta y la explicación (si la lectura en voz alta está activada).
 Tanda 7 (4/12/2026): 42 preguntas nuevas «Según la Pokédex, ¿de qué color es…?» (dato color_id de PokéAPI; solo Pokémon cuyo color coincide claramente con su dibujo y distractores que no se parecen). 18 son fáciles y entran en el modo para los más chicos. Banco: 542 preguntas; los IDs anteriores no cambiaron.
 Tanda 8 (4/12/2026): 36 preguntas «¿Cuál de estos es…?» con 4 imágenes como respuestas (ilustración oficial de PokeAPI/sprites; distractores de otra familia y otro color). El nombre aparece al responder, la voz lee solo la pregunta y sin conexión se excluyen; si una imagen no carga se muestra el nombre. Revisión humana de FAVIO de 33 preguntas (campo revisionHumana) y corrección de un distractor de IQB-0302. Banco: 578.
+Tanda 9 (4/12/2026): test de conocimiento (#test): el día 1 se ofrece en Inicio; 12 preguntas, 2 por tema de la ruleta (fácil e intermedia), sin imágenes, distintas en cada repetición mientras haya; no suma XP ni toca el repaso. Resultado por tema y, en Progreso, gráfico de evolución y tabla primer test contra último. Medalla Me superé.
 
 ---
 
