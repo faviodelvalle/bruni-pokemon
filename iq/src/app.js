@@ -130,7 +130,7 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
@@ -586,7 +586,28 @@ V.medallas = () => {
       return '<li class="medalla' + (m.ganada ? ' ganada' : '') + '">' + medallaSVG(i, m.ganada) + '<div><h2 style="font-size:1.1rem">' + esc(m.nombre) + '</h2><p class="estado-m">' +
         esc(m.ganada ? T.ganada : T.pendiente) + '</p><p style="font-size:.9375rem">' + esc(m.pista) + '</p>' +
         (m.ganada ? '' : '<div class="barra" role="progressbar" aria-label="' + esc(m.nombre) + '" aria-valuemin="0" aria-valuemax="' + m.meta + '" aria-valuenow="' + m.cuenta + '"><i style="width:' + pct + '%"></i></div><p style="font-size:.875rem">' + num(m.cuenta) + ' / ' + num(m.meta) + '</p>') + '</div></li>';
-    }).join('') + '</ul><p class="muted">' + esc(T.diplomas) + '</p>', T.nav.medallas);
+    }).join('') + '</ul><div class="tarjeta dip-aviso"><p>' + esc(T.diplomas) + '</p><a class="btn" href="#diploma">' + ico('ficha') + esc(T.verDiploma) + '</a></div>', T.nav.medallas);
+};
+
+/* Diploma imprimible: nivel, datos aprendidos, medallas y temas dominados. Solo el apodo, nada más. */
+const fechaLarga = f => { try { return new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return f; } };
+V.diploma = () => {
+  const d = M.diploma(E, BANCO, hoy());
+  const lista = (arr, vacio) => arr.length ? '<ul class="dip-lista">' + arr.map(x => '<li>' + ico('estrella') + '<span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="muted">' + esc(vacio) + '</p>';
+  vista('diploma', '<div class="cab no-imp"><div><h1>' + esc(T.diplomaT) + '</h1><p class="muted">' + esc(T.diplomaSub) + '</p></div></div>' +
+    '<article class="diploma nv-' + d.indice + '" aria-labelledby="dip-t"><div class="dip-marco">' +
+    '<div class="dip-cab">' + BRU + '<div><p class="dip-lema">' + esc(T.dipLema) + '</p><h2 id="dip-t" class="dip-titulo">' + esc(T.dipTitulo.replace('{nivel}', d.nivel)) + '</h2></div></div>' +
+    '<p class="dip-para">' + esc(T.dipPara) + '</p><p class="dip-nombre">' + esc(d.apodo || T.dipSinApodo) + '</p>' +
+    '<p class="dip-por">' + esc((d.aprendidas === 1 ? T.dipPor1 : T.dipPor).replace('{n}', num(d.aprendidas)).replace('{nivel}', d.nivel).replace('{xp}', num(d.xp))) + '</p>' +
+    '<div class="dip-datos"><div><b>' + num(d.aprendidas) + '</b><span>' + esc(d.aprendidas === 1 ? T.datoAprendido : T.datosAprendidos) + '</span></div><div><b>' + num(d.medallas.length) + '</b><span>' + esc(d.medallas.length === 1 ? T.medalla1 : T.nav.medallas.toLowerCase()) + '</span></div><div><b>' + num(d.mejorRacha) + '</b><span>' + esc(T.mejorRachaPartida) + '</span></div></div>' +
+    '<div class="dip-cols"><section aria-labelledby="dip-m"><h3 id="dip-m">' + esc(T.dipMedallas.replace('{g}', d.medallas.length).replace('{n}', d.totalMedallas)) + '</h3>' + lista(d.medallas, T.dipSinMedallas) + '</section>' +
+    (d.dominadas.length ? '<section aria-labelledby="dip-d"><h3 id="dip-d">' + esc(T.dipDominadas) + '</h3>' + lista(d.dominadas, '') + '</section>' : '') + '</div>' +
+    '<p class="dip-meta">' + esc(d.siguiente ? T.dipSiguiente.replace('{nivel}', d.siguiente) : T.dipMaximo) + '</p>' +
+    '<div class="dip-pie"><div><span class="dip-linea">' + esc(fechaLarga(d.fecha)) + '</span><small>' + esc(T.dipFecha) + '</small></div><div><span class="dip-linea dip-firma">Bruni</span><small>' + esc(T.dipFirma) + '</small></div></div>' +
+    '<p class="dip-nota">' + esc(T.dipNoIQ) + '</p></div></article>' +
+    '<div class="fila no-imp"><button type="button" class="btn" id="b-imprimir">' + esc(T.dipImprimir) + '</button>' + (d.apodo ? '' : '<a class="btn sec" href="#ajustes">' + esc(T.dipApodo) + '</a>') + '<a class="btn sec" href="#medallas">' + esc(T.volver) + '</a></div>' +
+    '<p class="muted no-imp">' + esc(T.dipComoPDF) + '</p>', T.diplomaT);
+  $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
 V.progreso = () => {
@@ -600,7 +621,7 @@ V.progreso = () => {
     '<section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-cat"><h2 id="t-cat">' + esc(T.porCategoria) + '</h2><ul class="cat-prog">' + est.map(c => {
       const pct = Math.round(c.aprendidas / c.total * 100);
       return '<li><div class="l"><span>' + esc(c.categoria) + '</span><span>' + esc(etiqueta[c.estado]) + ' · ' + c.aprendidas + ' / ' + c.total + '</span></div><div class="barra" role="progressbar" aria-label="' + esc(c.categoria) + '" aria-valuemin="0" aria-valuemax="' + c.total + '" aria-valuenow="' + c.aprendidas + '"><i style="width:' + pct + '%"></i></div></li>';
-    }).join('') + '</ul><p class="muted">' + esc(T.noIQ) + '</p></section></div>', T.nav.progreso);
+    }).join('') + '</ul><p class="muted">' + esc(T.noIQ) + '</p></section></div><div class="tarjeta dip-aviso"><p>' + esc(T.diplomas) + '</p><a class="btn" href="#diploma">' + ico('ficha') + esc(T.verDiploma) + '</a></div>', T.nav.progreso);
 };
 
 V.ajustes = () => {

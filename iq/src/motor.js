@@ -292,11 +292,22 @@
     return errores;
   }
 
+  /* Diploma: resumen imprimible de lo aprendido. Solo usa el apodo (nunca otros datos personales). */
+  function diploma(estado, banco, fecha) {
+    var nv = nivelDe(estado.xp);
+    var aprendidas = banco.filter(function (q) { var p = estado.preguntas[q.id]; return p && p.aprendida; }).length;
+    var medallas = progresoMedallas(estado, banco).filter(function (m) { return m.ganada; }).map(function (m) { return m.nombre; });
+    var dominadas = estadisticas(estado, banco).filter(function (c) { return c.estado === 'dominada'; }).map(function (c) { return c.categoria; });
+    return { apodo: limpiarAlias(estado.alias), nivel: nv.actual.nombre, indice: nv.indice, siguiente: nv.siguiente ? nv.siguiente.nombre : null,
+      xp: estado.xp, aprendidas: aprendidas, total: banco.length, partidas: estado.partidas, mejorRacha: estado.mejorRacha || 0,
+      medallas: medallas, totalMedallas: MEDALLAS.length, dominadas: dominadas, fecha: fecha };
+  }
+
   return {
     NIVELES: NIVELES, XP_DIF: XP_DIF, MEDALLAS: MEDALLAS, RULETA: RULETA, segmentoDe: segmentoDe, registrarDia: registrarDia,
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });

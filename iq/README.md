@@ -13,6 +13,7 @@ Tanda 1 de mejora continua (4/12/2026): Ruleta de Bruni (6 temas, una estrella p
 Tanda 2 (4/12/2026): «¿Quién es ese Pokémon?» (69 siluetas con la ilustración oficial de PokeAPI/sprites, la misma que muestra la Pokédex de BRUNI; sin conexión se omiten), tipos de Pokémon famosos de las generaciones II a IX, evoluciones de Eevee, etapas finales de los iniciales, legendarios verdadero o falso y la medalla Ojo de entrenador. Banco: 500 preguntas.
 
 Tanda 3 (4/12/2026): Duelo en familia en lugar de «Jugar con amigos» (Próximamente): dos apodos, 3, 5 o 10 preguntas por jugador, turnos alternados en el mismo dispositivo, sin reloj ni internet, no suma XP al perfil, revancha y medalla Duelo en familia.
+Tanda 4 (4/12/2026): diploma imprimible (#diploma, desde Medallas y Progreso): nivel, datos aprendidos, medallas ganadas, temas dominados, fecha y firma de Bruni; solo lleva el apodo; entra en una hoja A4 o carta, también en tema oscuro y con texto grande.
 
 ---
 
