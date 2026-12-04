@@ -190,6 +190,7 @@ V.inicio = () => {
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
     '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + repasoArea() +
+    '<button class="area tinta-celeste" data-jugar="chicos">' + ico('estrella') + '<span><b>' + esc(T.modos.chicos[0]) + '</b><small>' + esc(T.modos.chicos[1]) + '</small></span></button>' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
       '</a>').join('') + '</div></section>' +
@@ -201,6 +202,7 @@ V.inicio = () => {
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.jugar === 'repaso') empezarRepaso();
+    if (b.dataset.jugar === 'chicos') empezar({ modo: 'combinado', chicos: true, n: 5 }, 'inicio');
     if (b.dataset.jugar === 'silueta') empezar({ modo: 'silueta', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'continuar') empezar({ modo: 'combinado', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'dia') empezar({ ids: dia }, 'dia', true);
@@ -209,7 +211,7 @@ V.inicio = () => {
 };
 
 V.jugar = () => {
-  const modos = [['combinado', 'capas', T.modos.combinado], ['silueta', 'ojo', T.modos.silueta], ['multiple', 'jugar', T.modos.multiple], ['vf', 'vf', T.modos.vf], ['cartas', 'colecciones', T.modos.cartas]];
+  const modos = [['combinado', 'capas', T.modos.combinado], ['chicos', 'estrella', T.modos.chicos], ['silueta', 'ojo', T.modos.silueta], ['multiple', 'jugar', T.modos.multiple], ['vf', 'vf', T.modos.vf], ['cartas', 'colecciones', T.modos.cartas]];
   const radio = (name, val, txt, sub, chk) => '<label class="radio"><input type="radio" name="' + name + '" value="' + esc(val) + '"' + (chk ? ' checked' : '') + '><span class="marca-r"></span><span><b>' + esc(txt) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></label>';
   vista('jugar',
     '<div class="cab"><div><h1>' + esc(T.jugarT) + '</h1><p class="muted">' + esc(T.jugarSub) + '</p></div></div>' +
@@ -217,7 +219,7 @@ V.jugar = () => {
     '<div class="areas repaso-jugar">' + repasoArea() + '</div><p class="muted">' + esc(T.repasoRegla) + '</p>' +
     '<form id="f-jugar" class="grid" style="gap:28px" novalidate>' +
     '<fieldset><legend>' + esc(T.elegiModo) + '</legend><div class="opciones-modo">' + modos.map((m, i) => radio('modo', m[0], m[2][0], m[2][1], i === 0)).join('') + '</div></fieldset>' +
-    '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, '', true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], '', false)).join('') + '</div></fieldset>' +
+    '<fieldset id="fs-dif"><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, '', true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], '', false)).join('') + '</div></fieldset>' +
     '<fieldset id="fs-cat"><legend>' + esc(T.categoria) + '</legend><div class="segm">' + radio('cat', '', T.todas, '', true) + CATEGORIAS.map(c => radio('cat', c, c, '', false)).join('') + '</div></fieldset>' +
     '<fieldset><legend>' + esc(T.cuantas) + '</legend><div class="segm">' + [5, 10, 15].map(n => radio('n', n, n + ' ' + T.preguntas, '', n === 10)).join('') + '</div></fieldset>' +
     '<div class="fila"><button class="btn" type="submit" id="b-empezar">' + ico('jugar') + esc(T.empezar) + '</button><p id="disp" class="muted" role="status"></p></div></form>',
@@ -225,13 +227,15 @@ V.jugar = () => {
   const f = $('#f-jugar');
   const leer = () => {
     const fd = new FormData(f), modo = fd.get('modo');
-    const sinCat = modo === 'cartas' || modo === 'silueta';
+    const sinCat = modo === 'cartas' || modo === 'silueta' || modo === 'chicos';
+    if (modo === 'chicos') return { modo: 'combinado', chicos: true, n: +fd.get('n'), sinCat: true, sinDif: true };
     return { modo: modo === 'cartas' ? 'combinado' : modo, grupo: modo === 'cartas' ? 'cartas' : null, dificultad: fd.get('dif'), categoria: sinCat ? null : (fd.get('cat') || null), n: +fd.get('n'), sinCat: sinCat };
   };
   const actualizar = () => {
     const o = leer(); if (!navigator.onLine) o.sinImagenes = true;
     const n = M.filtrar(BANCO, o).length;
     $('#fs-cat').disabled = o.sinCat; $('#fs-cat').style.opacity = o.sinCat ? .5 : 1;
+    $('#fs-dif').disabled = !!o.sinDif; $('#fs-dif').style.opacity = o.sinDif ? .5 : 1;
     $('#disp').textContent = n ? T.disponibles.replace('{n}', n) : T.sinPreguntas;
     $('#b-empezar').disabled = !n;
   };
@@ -244,7 +248,7 @@ function empezar(opciones, origen, delDia) {
   if (!navigator.onLine && !opciones.ids) opciones = Object.assign({}, opciones, { sinImagenes: true });  // sin conexión no hay siluetas
   const lista = M.seleccionar(BANCO, opciones, E);
   if (!lista.length) { avisar(T.sinPreguntas); return; }
-  partida = { preguntas: lista, i: 0, respuestas: [], xp: 0, origen: origen, delDia: !!delDia, opciones: opciones, racha: 0, mejor: 0, ayudas: lista.length >= 10 ? 2 : 1 };
+  partida = { preguntas: lista, i: 0, respuestas: [], xp: 0, origen: origen, delDia: !!delDia, opciones: opciones, racha: 0, mejor: 0, ayudas: lista.length >= 10 || opciones.chicos ? 2 : 1 };
   if (opciones.ruleta) { const r = E.ruletaActual; partida.ruleta = opciones.ruleta; partida.racha = r.racha; partida.ayudas = r.ayudas; }
   if (location.hash === '#partida') render(); else location.hash = 'partida';
 }
@@ -255,7 +259,7 @@ V.partida = () => {
   const pct = Math.round((partida.i) / total * 100);
   const letras = q.tipo === 'vf' ? ['V', 'F'] : ['A', 'B', 'C', 'D'];
   vista('partida',
-    '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
+    '<div class="juego' + (partida.opciones.chicos ? ' modo-chicos' : '') + '"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
     '<div class="info"><span>' + esc(partida.ruleta ? T.ruletaT + ' · ' + seg(partida.ruleta).nombre : T.preguntaN.replace('{i}', nro).replace('{n}', total) + ' · ' + q.categoria) + '</span>' +
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
@@ -263,7 +267,7 @@ V.partida = () => {
     (q.imagen ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
     (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
     (q.imagen ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
-    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
+    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' + (partida.opciones.chicos && nro === 1 && E.config.voz && vozDisponible() ? '<p class="chicos-nota">' + esc(T.chicosVoz) + '</p>' : '') +
     '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
     (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
     '<ul class="respuestas" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, k) => '<li><button class="resp" data-k="' + k + '"><span class="letra" aria-hidden="true">' + letras[k] + '</span><span class="txt">' + esc(o) + '</span><span class="estado"></span></button></li>').join('') + '</ul>' +
@@ -279,6 +283,7 @@ V.partida = () => {
   };
   const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
+  if (partida.opciones.chicos && E.config.voz) hablar(q.enunciado + '. ' + q.opciones.map((o, k) => letras[k] + ': ' + o).join('. '));  // lectura automática para los que recién aprenden a leer
 };
 
 const rachaHTML = () => '<span class="pill racha" id="p-racha"' + (partida.racha >= 2 ? '' : ' hidden') + '>' + ico('racha') + esc(T.racha) + ' ' + num(partida.racha) + '</span>';
@@ -327,6 +332,7 @@ function elegir(q, k) {
     '<div class="fila"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
     (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + esc(T.escucharExp) + '</button>' : '') + '</div></div>';
   $('#b-seguir').focus();
+  if (partida.opciones.chicos && E.config.voz) hablar(titulo + '. ' + (r.correcta ? '' : T.laCorrecta + ': ' + q.opciones[q.correcta] + '. ') + q.explicacion);
 }
 
 let ultimoResultado = null;
@@ -526,7 +532,7 @@ V.amigos = () => {
     [0, 1].map(k => '<label class="campo jug-' + k + '" for="d-n' + k + '">' + esc(T.apodoDe.replace('{n}', k ? T.jugador2 : T.jugador1)) +
       '<input id="d-n' + k + '" maxlength="20" autocomplete="off" value="' + esc(nombresDuelo[k]) + '" placeholder="' + esc(k ? T.jugador2 : T.jugador1) + '"></label>').join('') + '</div>' +
     '<fieldset><legend>' + esc(T.porJugador) + '</legend><div class="segm">' + [3, 5, 10].map(n => radio('n', n, String(n), n === 5)).join('') + '</div></fieldset>' +
-    '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], false)).join('') + '</div></fieldset>' +
+    '<fieldset id="fs-dif"><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], false)).join('') + '</div></fieldset>' +
     '<p class="muted">' + esc(T.dueloNoXP) + '</p>' +
     '<div class="fila"><button class="btn grande" type="submit" id="b-duelo">' + ico('amigos') + esc(T.empezarDuelo) + '</button></div></form>' +
     '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + ico('candado') + ' ' + esc(T.amigosSeguro) + '</h2><ul class="saber">' + T.amigosReglas.map(r => '<li>' + ico('ok') + '<span>' + esc(r) + '</span></li>').join('') + '</ul></div>', T.areas.amigos[0]);

@@ -97,6 +97,8 @@
       if (o.categorias && o.categorias.indexOf(q.categoria) < 0) return false;
       if (o.excluir && o.excluir.indexOf(q.id) >= 0) return false;
       if (o.grupo === 'cartas' && CARTAS.indexOf(q.categoria) < 0) return false;
+      /* Para los más chicos (6 y 7 años): solo fáciles y sin fechas ni colecciones de cartas. */
+      if (o.chicos && (q.dificultad !== 'facil' || CARTAS.indexOf(q.categoria) >= 0)) return false;
       if (o.dificultad && o.dificultad !== 'mixta' && q.dificultad !== o.dificultad) return false;
       return true;
     });

@@ -15,6 +15,7 @@ Tanda 2 (4/12/2026): «¿Quién es ese Pokémon?» (69 siluetas con la ilustraci
 Tanda 3 (4/12/2026): Duelo en familia en lugar de «Jugar con amigos» (Próximamente): dos apodos, 3, 5 o 10 preguntas por jugador, turnos alternados en el mismo dispositivo, sin reloj ni internet, no suma XP al perfil, revancha y medalla Duelo en familia.
 Tanda 4 (4/12/2026): diploma imprimible (#diploma, desde Medallas y Progreso): nivel, datos aprendidos, medallas ganadas, temas dominados, fecha y firma de Bruni; solo lleva el apodo; entra en una hoja A4 o carta, también en tema oscuro y con texto grande.
 Tanda 5 (4/12/2026): Repaso de Bruni (repetición espaciada por cajas): la pregunta fallada vuelve hoy y, al acertarla, en 1, 3 y 7 días; tarjeta con contador en Inicio y Jugar, aviso después de responder y medalla Memoria de Bruni (5 repasadas). Los progresos guardados antes también entran al repaso.
+Tanda 6 (4/12/2026): modo «Para los más chicos» (Inicio y Jugar): 5 preguntas fáciles sin fechas ni colecciones de cartas (filtro chicos en el motor), letra y botones más grandes, 2 ayudas, Bruni lee sola cada pregunta y la explicación (si la lectura en voz alta está activada).
 
 ---
 

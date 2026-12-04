@@ -185,5 +185,12 @@ t('repaso: los estados viejos con falladas entran a la caja 0', () => {
   const q = B[0]; const e = M.normalizar({ v: 1, xp: 0, preguntas: { [q.id]: { ok: 0, fallos: 2, aprendida: false } }, config: {} });
   assert.deepStrictEqual(M.repasoPendiente(e, B, '2026-12-04'), [q.id]); assert.strictEqual(e.repasos, 0);
 });
+t('modo para los más chicos: solo fáciles, sin cartas, y alcanza para varias partidas', () => {
+  const l = M.filtrar(B, { chicos: true });
+  assert.ok(l.length >= 100, l.length); assert.ok(l.every(q => q.dificultad === 'facil'));
+  assert.ok(!l.some(q => ['Colecciones de cartas', 'Años de lanzamiento', 'Expansiones'].includes(q.categoria)));
+  assert.ok(l.some(q => q.tipo === 'vf') && l.some(q => q.tipo === 'multiple'));
+  assert.strictEqual(M.seleccionar(B, { chicos: true, n: 5 }, M.estadoInicial(), M.rng(3)).length, 5);
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);

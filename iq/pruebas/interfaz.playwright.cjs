@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'chicos', 'chicos-respondida', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -64,6 +64,11 @@ async function irA(p, v) {
     for (let i = 1; i < 6; i++) { await p.click('#b-seguir'); await p.click('.resp >> nth=0'); }
     await p.click('#b-seguir'); await p.waitForSelector('#t-res'); return;
   }
+  if (v === 'chicos' || v === 'chicos-respondida') {
+    await p.goto(URL + '#medallas'); await p.goto(URL + '#inicio'); await p.click('[data-jugar="chicos"]'); await p.waitForSelector('.modo-chicos .resp');
+    if (v === 'chicos-respondida') { await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir'); await p.waitForTimeout(500); }
+    return;
+  }
   if (v === 'silueta' || v === 'silueta-respondida') {
     await p.goto(URL + '#medallas'); await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
     await p.waitForFunction(() => { const i = document.querySelector('#q-img'); return i.complete || i.hidden; }, null, { timeout: 15000 }).catch(() => {});
@@ -96,7 +101,7 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (['inicio', 'chicos', 'chicos-respondida', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -179,6 +184,18 @@ async function funcional(nav) {
   registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp) === xpAntes, 'duelo: no suma XP al perfil');
   registrar(await p.evaluate(() => !!JSON.parse(localStorage.getItem('iqbruno.estado.v1')).medallas['duelo-familia']), 'duelo: medalla Duelo en familia');
   await p.click('#b-revancha'); registrar(await p.locator('.turno').count() === 1, 'duelo: revancha con los mismos jugadores');
+  // Para los más chicos: 5 preguntas fáciles, sin cartas, 2 ayudas y lectura automática
+  await p.evaluate(() => { window.__dichos = []; window.speechSynthesis.speak = u => window.__dichos.push(u.text); });
+  await p.goto(URL + '#inicio'); await p.click('[data-jugar="chicos"]'); await p.waitForSelector('.modo-chicos .resp');
+  registrar((await p.locator('.info span').first().innerText()).startsWith('Pregunta 1 de 5'), 'chicos: partida de 5 preguntas');
+  registrar((await p.locator('.pregunta .meta').innerText()).includes('Fácil'), 'chicos: la pregunta es fácil');
+  const dichos = await p.evaluate(() => window.__dichos); registrar(dichos.length >= 1 && dichos[0].startsWith(await p.locator('#enun').innerText()), 'chicos: Bruni lee la pregunta sola');
+  if (await p.locator('#b-ayuda').count()) registrar((await p.locator('#b-ayuda').innerText()).includes('(2)'), 'chicos: 2 ayudas');
+  await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir');
+  registrar((await p.evaluate(() => window.__dichos.length)) >= 2, 'chicos: también lee la explicación');
+  await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="chicos"])');
+  registrar(await p.locator('#fs-dif[disabled]').count() === 1 && await p.locator('#fs-cat[disabled]').count() === 1, 'chicos: en Jugar se bloquean dificultad y categoría');
+  registrar(!(await p.locator('#b-empezar').isDisabled()), 'chicos: se puede empezar desde Jugar');
   // ¿Quién es ese Pokémon?: la silueta se ve negra y se revela al responder
   await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
   registrar(await p.locator('#q-img.es-silueta').count() === 1, 'silueta: la imagen empieza como silueta');
