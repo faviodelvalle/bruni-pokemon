@@ -48,6 +48,21 @@ const CAT = {
   'Años de lanzamiento': ['calendario', 'celeste'], 'Colecciones de cartas': ['colecciones', 'rojo'], 'Expansiones': ['capas', 'verde']
 };
 const catIco = c => (CAT[c] || ['estrella'])[0];
+/* Bruni (la lupa mascota) con el icono del tema en una insignia; se mueve solo con las animaciones activadas. */
+const bruni = icono => '<div class="ilus bruni" data-humor="espera"><svg class="bruni-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+  '<defs><radialGradient id="bl" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9F8FF"/><stop offset="1" stop-color="#9FD8F5"/></radialGradient>' +
+  '<linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA36E"/><stop offset="1" stop-color="#E8602A"/></linearGradient></defs>' +
+  '<ellipse class="bruni-sombra" cx="56" cy="112" rx="30" ry="5" fill="#1E2A44" opacity=".15"/>' +
+  '<g class="bruni-cuerpo"><rect x="74" y="74" width="16" height="38" rx="8" transform="rotate(-40 82 93)" fill="url(#bm)" stroke="#1E2A44" stroke-width="4"/>' +
+  '<circle cx="52" cy="50" r="40" fill="#BDEBFF" stroke="#1E2A44" stroke-width="5"/><circle cx="52" cy="50" r="31" fill="url(#bl)"/>' +
+  '<path class="bruni-brillo" d="M30 34 a26 26 0 0 1 18 -12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<g class="bruni-ojos"><circle cx="41" cy="50" r="6" fill="#1E2A44"/><circle cx="63" cy="50" r="6" fill="#1E2A44"/><circle cx="43" cy="48" r="2" fill="#fff"/><circle cx="65" cy="48" r="2" fill="#fff"/></g>' +
+  '<path class="bruni-feliz" d="M35 51 q6 -7 12 0 M57 51 q6 -7 12 0" stroke="#1E2A44" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '<circle cx="33" cy="60" r="5" fill="#FF9DB0"/><circle cx="71" cy="60" r="5" fill="#FF9DB0"/><path d="M44 62 q8 8 16 0" stroke="#1E2A44" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>' +
+  '<span class="bruni-tema">' + ico(icono) + '</span></div>';
+/* Texto largo en pantallas anchas y corto en celulares chicos (se lee el visible). */
+const dosTextos = (largo, corto) => '<span class="t-largo">' + esc(largo) + '</span><span class="t-corto">' + esc(corto) + '</span>';
+const humorBruni = ok => { const b = document.querySelector('.ilus.bruni'); if (b) b.dataset.humor = ok ? 'feliz' : 'piensa'; };
 const catTinta = c => 'tinta-' + (CAT[c] || [0, 'amarillo'])[1];
 const CATEGORIAS = Object.keys(CAT).filter(c => BANCO.some(q => q.categoria === c));
 const DIF = { facil: 'Fácil', intermedio: 'Intermedio', avanzado: 'Avanzado' };
@@ -130,14 +145,14 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', camino: 'aprender', etapa: 'aprender', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
 
 /* ---------- vistas ---------- */
 const V = {};
-const vista = (id, html, titulo) => { document.title = (titulo ? titulo + ' · ' : '') + 'IQ Bruno Pokémon'; $('#main').innerHTML = html + pie(); };
+const vista = (id, html, titulo) => { document.title = (titulo ? titulo + ' · ' : '') + 'IQ Bruno Pokémon'; $('#main').innerHTML = html + pie(); const antes = document.body.classList.contains('jugando'), ahora = !!document.querySelector('#main .juego'); document.body.classList.toggle('jugando', ahora); if (antes && !ahora) window.scrollTo({ top: 0, behavior: 'instant' }); };
 const pie = () => '<footer class="pie"><p>' + esc(T.pie1) + '</p><p>' + esc(T.pie2) + ' <a href="https://pokeapi.co/">PokéAPI</a> · <a href="https://github.com/tcgdex/cards-database">TCGdex</a>. ' + esc(T.pie3) + '</p></footer>';
 const nivelHTML = () => {
   const nv = M.nivelDe(E.xp), pct = Math.round(nv.progreso * 100);
@@ -189,7 +204,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + testArea() + repasoArea() +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + caminoArea() + testArea() + repasoArea() +
     '<button class="area tinta-celeste" data-jugar="chicos">' + ico('estrella') + '<span><b>' + esc(T.modos.chicos[0]) + '</b><small>' + esc(T.modos.chicos[1]) + '</small></span></button>' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
@@ -277,14 +292,14 @@ V.partida = () => {
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
     '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' +
-    (silueta(q) ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
+    (silueta(q) ? '<span></span>' : '' + bruni(catIco(q.categoria)) + '') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
     (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
     (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' + (partida.opciones.chicos && nro === 1 && E.config.voz && vozDisponible() ? '<p class="chicos-nota">' + esc(T.chicosVoz) + '</p>' : '') +
-    '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
-    (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
-    respuestasHTML(q, letras) +
-    '<div id="devol" aria-live="polite"></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
+    '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + dosTextos(T.escuchar, T.escucharCorto) + '</button>' : '') +
+    (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + dosTextos(T.ayuda.replace('{n}', partida.ayudas), T.ayudaCorta.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div id="devol" aria-live="polite"></div></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'b-salir') return confirmar(T.salirT, T.salirD, T.salirSi, () => { const ru = partida.ruleta; partida = null; location.hash = ru ? 'ruleta' : 'inicio'; });
@@ -299,6 +314,26 @@ V.partida = () => {
   if (partida.opciones.chicos && E.config.voz) hablar(leerPregunta(q, letras));  // lectura automática para los que recién aprenden a leer
 };
 
+/* Tras responder: el botón queda fijo abajo en celular y tablet, y se acerca la explicación si quedó fuera de la vista. */
+function verDevolucion() {
+  const b = $('#b-seguir'); if (!b) return; b.focus({ preventScroll: true });
+  const d = $('#devol .devolucion'); if (!d) return;
+  const barra = $('.acciones-juego'), fija = barra && getComputedStyle(barra).position === 'fixed';
+  const alto = window.innerHeight - (fija ? barra.offsetHeight : 0) - 12, r = d.getBoundingClientRect();
+  const suave = document.body.classList.contains('anim') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'auto';
+  if (fija) {
+    if (r.top <= alto - 96) return;
+    let dy = r.top - Math.max(80, alto - r.height);
+    // que el encabezado del juego no quede a medias debajo de la barra superior (botones tapados a medias)
+    const cab = ($('.top') || {}).offsetHeight || 0, tope = r.top - cab - 8;
+    for (const el of document.querySelectorAll('#main .juego-top, #main .pregunta button')) {
+      const t = el.getBoundingClientRect(); if (t.top - dy < cab && t.bottom - dy > cab) dy = Math.min(Math.max(dy, t.bottom - cab + 2), tope);
+    }
+    window.scrollBy({ top: dy, behavior: suave }); return;
+  }
+  const s = b.getBoundingClientRect();  // en escritorio: que se vean el botón y, en lo posible, el comienzo de la explicación
+  if (s.bottom > window.innerHeight - 12) window.scrollBy({ top: Math.min(s.bottom - window.innerHeight + 24, r.top - 84), behavior: suave });
+}
 const rachaHTML = () => '<span class="pill racha" id="p-racha"' + (partida.racha >= 2 ? '' : ' hidden') + '>' + ico('racha') + esc(T.racha) + ' ' + num(partida.racha) + '</span>';
 function usarAyuda(q, boton) {
   if (partida.ayudas <= 0 || boton.disabled) return;
@@ -342,17 +377,22 @@ function elegir(q, k) {
     '<p>' + esc(q.explicacion) + (xpTxt ? ' <b>' + esc(xpTxt) + '</b>' : '') + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a> · ' + esc(T.verificada) + ' ' + esc(q.fechaVerificacion) + '</p>' +
     (partida.ruleta && r.correcta ? '<p class="gana-estrella">' + ico('estrella') + esc(T.ganasteEstrella.replace('{c}', seg(partida.ruleta).nombre)) + '</p>' : '') +
-    '<div class="fila"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
-    (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + esc(T.escucharExp) + '</button>' : '') + '</div></div>';
-  $('#b-seguir').focus();
+    '<div class="fila acciones-juego"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
+    (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + dosTextos(T.escucharExp, T.escucharExpCorto) + '</button>' : '') + '</div></div>';
+  humorBruni(r.correcta); verDevolucion();
   if (partida.opciones.chicos && E.config.voz) hablar(titulo + '. ' + (r.correcta ? '' : T.laCorrecta + ': ' + q.opciones[q.correcta] + '. ') + q.explicacion);
 }
 
 let ultimoResultado = null;
 function terminar() {
+  let etapa = null;
+  if (partida.opciones.etapa !== undefined) {
+    const n = partida.opciones.etapa, ok = partida.respuestas.filter(r => r.correcta).length;
+    etapa = { n: n, aprobo: M.registrarEtapa(E, M.CAMINO[n].id, ok, hoy()) };
+  }
   const nuevas = M.terminarPartida(E, BANCO, null, partida.delDia, hoy());
   guardar();
-  ultimoResultado = { partida: partida, nuevas: nuevas, ruleta: false };
+  ultimoResultado = { partida: partida, nuevas: nuevas, ruleta: false, etapa: etapa };
   partida = null;
   location.hash = 'resultado';
 }
@@ -424,6 +464,14 @@ function volverRuleta() {
   } else { guardar(); location.hash = 'ruleta'; }
 }
 
+const etapaResHTML = et => {
+  if (!et) return '';
+  const sig = M.CAMINO[et.n + 1];
+  const txt = !et.aprobo ? T.etFalta : sig ? T.etAprobo.replace('{i}', et.n + 1).replace('{e}', sig.nombre) : T.etAproboFin;
+  return '<div class="tarjeta etapa-res ' + (et.aprobo ? 'aprobo' : 'falta') + '">' + ico(et.aprobo ? 'ok' : 'bombilla') + '<p><b>' + esc(txt) + '</b></p><div class="fila">' +
+    (et.aprobo && sig ? '<a class="btn" href="#etapa-' + (et.n + 1) + '">' + esc(T.etSigue.replace('{i}', et.n + 2)) + '</a>' : '') +
+    (!et.aprobo ? '<a class="btn" href="#etapa-' + et.n + '">' + esc(T.etRepetir) + '</a>' : '') + '<a class="btn sec" href="#camino">' + ico('mapa') + esc(T.etVolverCamino) + '</a></div></div>';
+};
 V.resultado = () => {
   if (!ultimoResultado) { location.replace('#inicio'); return; }
   const p = ultimoResultado.partida, ok = p.respuestas.filter(r => r.correcta).length, total = p.respuestas.length;
@@ -431,6 +479,7 @@ V.resultado = () => {
   const porId = id => BANCO.find(q => q.id === id);
   vista('resultado',
     '<div class="cab"><div><h1 id="t-res" tabindex="-1">' + esc(ultimoResultado.ruleta ? T.ruletaCompleta : ok === total ? T.resPerfecto : ok >= total / 2 ? T.resBien : T.resSigue) + '</h1><p class="muted">' + esc(T.resSub) + '</p></div></div>' +
+    etapaResHTML(ultimoResultado.etapa) +
     '<div class="marcador"><div class="dato tinta-verde"><b>' + ok + ' / ' + total + '</b><span>' + esc(T.aciertos) + '</span></div>' +
     '<div class="dato tinta-amarillo"><b>+' + num(p.xp) + '</b><span>' + esc(T.xpGanada) + '</span></div>' +
     '<div class="dato tinta-celeste"><b>' + num(aprendidas()) + '</b><span>' + esc(T.datosAprendidos) + '</span></div>' +
@@ -459,6 +508,7 @@ V.aprender = (param) => {
   if (!cat) {
     vista('aprender', '<div class="cab"><div><h1>' + esc(T.aprenderT) + '</h1><p class="muted">' + esc(T.aprenderSub) + '</p></div>' +
       '<div class="fila"><a class="btn sec" href="#enciclopedia">' + ico('enciclopedia') + esc(T.areas.enciclopedia[0]) + '</a><a class="btn sec" href="#colecciones">' + ico('colecciones') + esc(T.areas.colecciones[0]) + '</a></div></div>' +
+      '<div class="areas repaso-jugar">' + caminoArea() + '</div>' +
       '<div class="areas">' + CATEGORIAS.map(c => {
         const tot = BANCO.filter(q => q.categoria === c).length, ap = BANCO.filter(q => q.categoria === c && E.preguntas[q.id] && E.preguntas[q.id].aprendida).length;
         return '<a class="area ' + catTinta(c) + '" href="#aprender-' + CATEGORIAS.indexOf(c) + '">' + ico(catIco(c)) + '<span><b>' + esc(c) + '</b><small>' + esc(T.fichasN.replace('{n}', tot).replace('{a}', ap)) + '</small></span></a>';
@@ -575,8 +625,8 @@ V.duelo = () => {
     (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     (E.config.voz && vozDisponible() ? '<div><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
-    respuestasHTML(q, letras) +
-    '<div id="devol" aria-live="polite"></div></div>', T.areas.amigos[0]);
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div id="devol" aria-live="polite"></div></div></div>', T.areas.amigos[0]);
   activarImagenes(); const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -603,8 +653,8 @@ function elegirDuelo(q, k) {
   $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(r.correcta ? T.bien[Math.floor(Math.random() * T.bien.length)] : T.casi) + '<span class="sr">.</span></h2>' +
     (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') + '<p>' + esc(q.explicacion) + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p>' +
-    '<div class="fila"><button class="btn" id="b-seguir">' + esc(r.terminado ? T.verGanador : T.siguienteTurno.replace('{n}', sig)) + '</button></div></div>';
-  $('#b-seguir').focus();
+    '<div class="fila acciones-juego"><button class="btn" id="b-seguir">' + esc(r.terminado ? T.verGanador : T.siguienteTurno.replace('{n}', sig)) + '</button></div></div>';
+  verDevolucion();
 }
 function resultadoDuelo() {
   const g = M.ganadorDuelo(duelo), porId = id => BANCO.find(x => x.id === id);
@@ -652,6 +702,40 @@ V.diploma = () => {
   $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
+/* ---------- Camino de aprendizaje desde cero ---------- */
+const caminoArea = () => {
+  const c = M.estadoCamino(E), act = c.find(x => x.estado === 'actual');
+  return '<a class="area tinta-verde" href="#camino">' + ico('mapa') + '<span><b>' + esc(T.caminoT) + '</b><small>' +
+    esc(act ? T.caminoVas.replace('{i}', act.indice + 1).replace('{n}', c.length).replace('{e}', act.nombre) : T.caminoListo) + '</small></span></a>';
+};
+V.camino = () => {
+  const c = M.estadoCamino(E), hechas = c.filter(x => x.estado === 'hecha').length;
+  const est = { hecha: T.etHecha, actual: T.etActual, bloqueada: T.etBloq };
+  vista('camino', '<div class="cab"><div><h1>' + esc(T.caminoT) + '</h1><p class="muted">' + esc(T.caminoSub) + '</p></div></div>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.caminoT) + '" aria-valuemin="0" aria-valuemax="' + c.length + '" aria-valuenow="' + hechas + '"><i style="width:' + Math.round(hechas / c.length * 100) + '%"></i></div>' +
+    '<ol class="camino">' + c.map(x => {
+      const cuerpo = '<span class="paso-num" aria-hidden="true">' + (x.estado === 'hecha' ? ico('ok') : x.estado === 'bloqueada' ? ico('candado') : x.indice + 1) + '</span><span><small>' + esc(T.etapaN.replace('{i}', x.indice + 1)) + ' · ' + esc(est[x.estado]) + '</small><b>' + esc(x.nombre) + '</b>' +
+        (x.mejor ? '<small>' + esc(T.etMejor.replace('{m}', x.mejor)) + '</small>' : '') + '</span>';
+      return '<li class="paso ' + x.estado + '"' + (x.estado === 'actual' ? ' aria-current="step"' : '') + '>' + (x.estado === 'bloqueada' ? '<div class="paso-in">' + cuerpo + '</div>' : '<a class="paso-in" href="#etapa-' + x.indice + '">' + cuerpo + '</a>') + '</li>';
+    }).join('') + '</ol>', T.caminoT);
+};
+V.etapa = (_, n) => {
+  const c = M.estadoCamino(E), x = c[n];
+  if (!x) { location.replace('#camino'); return; }
+  if (x.estado === 'bloqueada') {
+    vista('etapa', '<div class="cab"><div><h1>' + esc(T.etapaN.replace('{i}', n + 1) + ': ' + x.nombre) + '</h1><p>' + esc(T.etBloqTxt) + '</p></div></div><a class="btn" href="#camino">' + ico('mapa') + esc(T.etVolverCamino) + '</a>', x.nombre);
+    return;
+  }
+  const et = M.CAMINO[n], qs = M.etapaPreguntas(BANCO, et);
+  vista('etapa', '<div class="cab"><div><a class="btn suave" href="#camino">' + ico('atras') + esc(T.etVolverCamino) + '</a></div></div>' +
+    '<div class="cab"><div><p class="muted">' + esc(T.etapaN.replace('{i}', n + 1)) + ' · ' + esc(x.estado === 'hecha' ? T.etHecha : T.etActual) + '</p><h1>' + esc(x.nombre) + '</h1><p>' + esc(T.caminoIntros[et.id]) + '</p></div></div>' +
+    '<section aria-labelledby="t-fichas" style="display:grid;gap:14px"><h2 id="t-fichas">' + esc(T.etFichas) + '</h2><ol class="fichas fichas-camino">' + qs.map(q =>
+      '<li class="ficha"><span class="num">' + esc(q.subcategoria) + '</span><p>' + esc(M.textoFicha(q)) + '</p><p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p></li>').join('') + '</ol></section>' +
+    '<div class="fila"><button class="btn" id="b-etapa">' + ico('jugar') + esc(T.etDesafio) + '</button>' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz-f">' + ico('voz') + esc(T.escuchar) + '</button>' : '') + '</div>', x.nombre);
+  $('#b-etapa').onclick = () => empezar({ ids: M.mezclar(qs.map(q => q.id), Math.random), etapa: n }, 'camino');
+  const v = $('#b-voz-f'); if (v) v.onclick = () => hablar(T.caminoIntros[et.id] + ' ' + qs.map(q => M.textoFicha(q)).join(' '));
+};
+
 /* ---------- Test de conocimiento (día 1 y repeticiones para medir el avance) ---------- */
 let test = null;
 const testArea = () => {
@@ -676,12 +760,12 @@ V.test = () => {
   vista('test', '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
     '<div class="info"><span>' + esc(T.testT + ' · ' + T.preguntaN.replace('{i}', test.i + 1).replace('{n}', n)) + '</span>' +
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + test.i + '"><i style="width:' + Math.round(test.i / n * 100) + '%"></i></div></div></div>' +
-    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div class="ilus">' + ico(catIco(q.categoria)) + '</div>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' + bruni(catIco(q.categoria)) + '' +
     '<div class="meta"><span class="pill">' + esc(nombreTema(p.tema)) + '</span></div></div>' +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     (E.config.voz && vozDisponible() ? '<div class="fila"><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
-    respuestasHTML(q, letras) +
-    '<div class="fila"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div>', T.testT);
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div class="fila acciones-juego"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div></div>', T.testT);
   const marcar = k => document.querySelectorAll('.resp').forEach(b => { const si = +b.dataset.k === k; b.classList.toggle('elegida', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); b.querySelector('.estado').textContent = si ? T.testElegida : ''; });
   document.querySelectorAll('.resp').forEach(b => b.setAttribute('aria-pressed', 'false'));
   if (elegida !== undefined) marcar(elegida);
@@ -777,7 +861,7 @@ function render() {
   if (nombre !== 'partida' && vozDisponible()) try { speechSynthesis.cancel(); } catch (e) { }
   $('#main').onclick = null;
   pintarMarco(nombre);
-  V[nombre](param);
+  V[nombre](param, m && m[2] !== undefined ? +m[2] : null);
   if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo' && !(nombre === 'test' && test)) { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
   render.previo = nombre;
 }
