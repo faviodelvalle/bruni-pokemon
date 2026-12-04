@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo;
-const VERSION = '0.2.0';
+const VERSION = '0.5.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -98,21 +98,13 @@ V.inicio = () => {
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
-  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Tu Pokédex, tu álbum de cartas y tu academia. ¿Qué querés hacer hoy?</p></div></section>
-  <nav class="mosaico" aria-label="Qué querés hacer">
-   <a class="loseta l1" href="#pokedex">${icono('i-dex')}<div><b>Explorar la Pokédex</b><span>${miles(D.pokedex.especies.length)} Pokémon de 9 generaciones</span></div></a>
-   <a class="loseta l2" href="#colecciones">${icono('i-cols')}<div><b>Ver colecciones</b><span>${D.col.expansiones.length} expansiones desde 1999</span></div></a>
-   <a class="loseta l4" href="#album">${icono('i-album')}<div><b>Mi álbum</b><span>${tengo ? `Tenés ${miles(tengo)} cartas` : 'Marcá las cartas que tenés'}</span></div></a>
-   <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas</span></div></a>
-   <a class="loseta l5" href="#escanear">${icono('i-cam')}<div><b>Escanear una carta</b><span>Sacale una foto y BRUNI la busca</span></div></a>
-   <a class="loseta l7 prox" href="#pronto-academia">${icono('i-gorro')}<div><b>Academia y Partida guiada</b><span>Próximamente</span></div></a>
-  </nav>
-  <section class="panel pila" aria-labelledby="h-gens"><h2 id="h-gens">Las 9 generaciones</h2><p class="sub">Cada generación trajo Pokémon nuevos y una región para explorar.</p>
-   <div class="gens">${D.pokedex.generaciones.map(g => { const x = D.espPorN[g.desde]; return `<a class="gen" href="#pokedex-g${g.gen}">${fotoEspecie(x, false)}<span><b>Generación ${ROMANO[g.gen]}</b><span class="peq">${esc(g.region)} · ${g.especies} Pokémon</span></span></a>`; }).join('')}</div></section></div>
+  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Explorá el mundo Pokémon. Elegí por dónde empezar.</p></div></section>
+  <nav class="areas" aria-label="Las seis áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
+  <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
   <aside class="pila" aria-label="Para descubrir">
    <section class="panel pila"><h2>Pokémon del día</h2><a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a></section>
    <section class="panel pila"><h2>Mi progreso</h2><div class="cifras"><div class="cifra"><b>${miles(tengo)}</b><span>cartas en mi álbum</span></div><div class="cifra"><b>${empezadas}</b><span>colecciones empezadas</span></div></div></section>
-   <section class="panel pila"><h2>Colecciones destacadas</h2><div class="pila">${dest.slice(0, 4).map(tarjetaExp).join('')}</div><a class="boton" href="#colecciones">Ver las ${dest.length} destacadas</a></section>
+   <section class="panel pila"><h2>Colecciones destacadas</h2><div class="pila">${dest.slice(0, 3).map(tarjetaExp).join('')}</div><a class="boton" href="#colecciones">Ver las ${dest.length} destacadas</a></section>
   </aside></div>`;
 };
 
@@ -190,12 +182,14 @@ function tarjetaExp(e) {
   return `<a class="exp" href="#coleccion-${esc(e.id)}">${siglaExp(e)}<div><b>${esc(e.nombre)}</b><span class="peq sub">${e.fecha.slice(0, 4)} · ${miles(e.total)} cartas${e.prioritaria ? ' · <span class="estrella">★ destacada</span>' : ''}</span>${ids ? `<div class="barra-prog" role="img" aria-label="Tenés ${ids} de ${e.total}"><span style="width:${pct}%"></span></div>` : ''}</div></a>`;
 }
 let vistaCol = 'destacadas';
-V.colecciones = () => {
+V.colecciones = async (arg) => {
+  if (arg === 'japon') { vistaCol = 'japon'; await extra('japon'); await extra('historia'); }
+  else if (vistaCol === 'japon') vistaCol = 'destacadas';
   const grupos = M.porSerie(D.col.expansiones);
   const dest = D.col.expansiones.filter(x => x.prioritaria);
-  return `<div class="pila"><h1>Colecciones de cartas</h1><p class="sub">Expansiones internacionales en inglés, ordenadas por fecha. Las japonesas llegan con la investigación BRUNI-INC-002.</p>
-  <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Todas por época</button></div>
-  ${vistaCol === 'destacadas' ? `<section class="era"><h2>Destacadas <small>${dest.length} colecciones</small></h2><div class="lista-exp">${dest.map(tarjetaExp).join('')}</div></section>` :
+  return `<div class="pila"><h1>Universo de cartas</h1><p class="sub">${vistaCol === 'japon' ? 'Expansiones japonesas, con su nombre original y su fecha en Japón.' : 'Expansiones internacionales en inglés, ordenadas por fecha.'} Japón y el resto del mundo tienen catálogos distintos.</p>
+  <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Internacionales por época</button><a class="chip" href="#colecciones-japon" ${vistaCol === 'japon' ? 'aria-current="true"' : ''}>Japón</a></div>
+  ${vistaCol === 'japon' ? vistaJapon() : vistaCol === 'destacadas' ? `<section class="era"><h2>Destacadas <small>${dest.length} colecciones</small></h2><div class="lista-exp">${dest.map(tarjetaExp).join('')}</div></section>` :
     grupos.map(g => `<section class="era"><h2>${esc(g.serie)} <small>${g.desde === g.hasta ? g.desde : g.desde + '–' + g.hasta} · ${g.lista.length} ${g.lista.length === 1 ? 'expansión' : 'expansiones'}</small></h2><div class="lista-exp">${g.lista.map(tarjetaExp).join('')}</div></section>`).join('')}</div>`;
 };
 
@@ -275,7 +269,8 @@ V.album = () => {
   const tengo = ids.filter(id => estado.col[id].c > 0);
   const rep = ids.filter(id => estado.col[id].c > 1).length, fav = ids.filter(id => estado.col[id].f).length;
   const sets = Object.keys(porSet).map(s => D.expPorId[s]).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return `<div class="pila"><h1>Mi álbum</h1>
+  return `<div class="pila"><h1>Mi colección</h1>
+  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#colecciones">Buscar en las colecciones</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
   ${sets.length ? `<section class="era"><h2>Mis colecciones</h2><div class="lista-exp">${sets.map(tarjetaExp).join('')}</div></section>` :
     `<section class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h2>Tu álbum está vacío</h2><p>Entrá a una colección y tocá <b>+ La tengo</b> en cada carta que tengas.</p><a class="boton pri" href="#colecciones">Elegir una colección</a></section>`}
@@ -286,7 +281,8 @@ V.mas = () => {
   const g = D.pokedex.generaciones;
   const informe = [151, 100, 135, 107, 156, 72, 88, 96, 120];
   const sw = puedeInstalar();
-  return `<div class="pila"><h1>Más</h1><div class="dos">
+  return `<div class="pila"><h1>Más</h1>
+  <nav class="fila mas-areas" aria-label="Otras áreas"><a class="boton" href="#historia">${icono('i-reloj')}Historia</a><a class="boton" href="#academia">${icono('i-gorro')}Academia</a><a class="boton" href="#jugar">${icono('i-jugar')}Jugar TCG</a></nav><div class="dos">
   <section class="panel pila" aria-labelledby="h-aj"><h2 id="h-aj">Ajustes</h2><form class="form-aj" id="ajustes">
    <div><label for="aj-apodo">Apodo</label><br><input type="text" id="aj-apodo" maxlength="20" value="${esc(estado.aj.apodo)}" autocomplete="off"></div>
    <div><label for="aj-modo">Modo</label><br><select id="aj-modo"><option value="nino" ${estado.aj.modo === 'nino' ? 'selected' : ''}>Infantil (simple)</option><option value="adulto" ${adulto() ? 'selected' : ''}>Avanzado (para adultos)</option></select></div>
@@ -305,7 +301,8 @@ V.mas = () => {
    <li><b>Pokédex:</b> ${esc(D.pokedex.fuente.nombre)}, commit ${esc(D.pokedex.fuente.commit.slice(0, 10))}, consultado el 3/12/2026.</li>
    ${D.col.fuentes.map(f => `<li><b>${esc(f.nombre)}:</b> ${esc(f.nota)}</li>`).join('')}
    <li><b>Imágenes de Pokémon:</b> ilustraciones oficiales servidas por el repositorio PokeAPI/sprites. <b>Imágenes de cartas y logos:</b> images.pokemontcg.io. Se muestran como referencia para uso personal y familiar; no se copian ni se redistribuyen. © Nintendo, Creatures, GAME FREAK y The Pokémon Company.</li></ul></section>
-  <section class="panel pila"><h2>Acerca de</h2><p>BRUNI Pokémon v${VERSION} · Fase 1 de BRUNI-INC-001: Pokédex, colecciones, álbum y navegación entre Pokémon y cartas. Proyecto personal y familiar, sin publicidad ni compras.</p></section>
+  <section class="panel pila"><h2>Fuentes y verificación de datos</h2><p>Qué comprobamos del informe BRUNI-INC-002 y de dónde sale cada dato.</p><a class="boton" href="#fuentes">Ver fuentes y verificación</a></section>
+  <section class="panel pila"><h2>Acerca de</h2><p>BRUNI Pokémon v${VERSION} · Seis áreas: Pokédex, Historia, Universo de cartas, Mi colección, Academia y Jugar TCG. Proyecto personal y familiar, sin publicidad ni compras.</p></section>
   </div></div>`;
 };
 const PRONTO = {
@@ -360,9 +357,134 @@ V.pronto = (arg) => { const x = PRONTO[arg]; if (!x) return V.noEncontrado();
   return `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:110px;height:110px"')}<h1>${esc(x.t)}</h1><p style="max-width:34em">${esc(x.p)}</p><div class="fila" style="justify-content:center"><a class="boton pri" href="${x.a}">${esc(x.b)}</a><a class="boton" href="#inicio">Volver al inicio</a></div></div>`; };
 V.noEncontrado = () => `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h1>No encontramos esa página</h1><a class="boton pri" href="#inicio">Ir al inicio</a></div>`;
 
+/* ---------- BRUNI-INC-002: seis áreas (Historia, Academia, Jugar TCG) y procedencia de los datos ---------- */
+async function extra(nombre) {
+  if (!D[nombre]) D[nombre] = await json('datos/' + nombre + '.json');
+  return D[nombre];
+}
+const ESTADO_CLASE = { 'Verificado oficialmente': 'ok', 'Contrastado con fuentes secundarias': 'ok', 'Estimación': 'aviso', 'Pendiente de verificación': 'aviso', 'Información contradictoria': 'no', 'No disponible': 'no' };
+const ESTADO_CORTO = { 'Verificado oficialmente': 'Fuente oficial', 'Contrastado con fuentes secundarias': 'Contrastado', 'Estimación': 'Estimación', 'Pendiente de verificación': 'Pendiente de verificación', 'Información contradictoria': 'Fuentes no coinciden', 'No disponible': 'No disponible' };
+const etqEstado = e => `<span class="etq ${ESTADO_CLASE[e] || 'aviso'}">${esc(ESTADO_CORTO[e] || e)}</span>`;
+function citar(ids) {
+  const F = D.historia.fuentes;
+  return ids.map(id => F.find(f => f.id === id)).filter(Boolean).map(f => f.url ? `<a class="enlace-t" href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)).join('');
+}
+const fechaHito = f => f.length === 10 ? fecha(f) : f.length === 7 ? new Date(Date.UTC(+f.slice(0, 4), +f.slice(5) - 1, 1)).toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : f;
+const AREAS = [
+  { id: 'pokedex', cls: 'l1', ico: 'i-dex', t: 'Pokédex', s: () => `Conocé los ${miles(D.pokedex.especies.length)} Pokémon` },
+  { id: 'historia', cls: 'l3', ico: 'i-reloj', t: 'Historia Pokémon', s: () => 'Cómo nació todo, desde 1996' },
+  { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
+  { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · escaneá más` : 'Tu álbum y el escáner'; } },
+  { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
+  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Tu primera partida · Próximamente' }
+];
+const tileArea = a => `<a class="area ${a.cls}" href="#${a.id}">${icono(a.ico)}<span><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span></a>`;
+const pestanas = (base, lista, actual) => `<nav class="chips pestanas" aria-label="Secciones">${lista.map(([id, t]) => `<a class="chip" href="#${base}${id ? '-' + id : ''}" ${actual === id ? 'aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
+
+/* Historia */
+const H_TABS = [['', 'Cómo nació'], ['linea', 'Línea de tiempo'], ['generaciones', 'Generaciones'], ['cartas', 'Las cartas: Japón y el mundo']];
+const CAT_HITO = { videojuego: ['Videojuegos', 'i-jugar'], anime: ['Anime y películas', 'i-tele'], 'tcg-jp': ['Cartas · Japón', 'i-cols'], 'tcg-int': ['Cartas · internacional', 'i-cols'], empresa: ['Empresa', 'i-home'] };
+let filtroHito = '';
+V.historia = async (arg = '') => {
+  await extra('historia');
+  const tab = H_TABS.some(t => t[0] === arg) ? arg : '';
+  let cuerpo = '';
+  if (tab === '') {
+    cuerpo = `<p class="sub">${adulto() ? 'Versión para familias: con más detalles y fuentes.' : 'Tocá «Escuchar» para que BRUNI te lo lea.'}</p>
+    <ol class="cuento">${D.historia.origen.map((c, i) => `<li class="panel pila capitulo"><div class="fila cap-cab"><span class="cap-n" aria-hidden="true">${i + 1}</span><h2>${esc(c.titulo)}</h2></div>
+     <p>${esc(adulto() ? c.adulto : c.nino)}</p>
+     ${adulto() ? '' : `<details><summary>Para los grandes</summary><p class="peq">${esc(c.adulto)}</p></details>`}
+     <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(c.titulo + '. ' + (adulto() ? c.adulto : c.nino))}">${icono('i-voz')}Escuchar</button>${etqEstado(c.estado)}</div>
+     <p class="peq sub fuente">Fuente: ${citar(c.fuentes)}</p></li>`).join('')}</ol>`;
+  } else if (tab === 'linea') {
+    const hs = D.historia.hitos.filter(h => !filtroHito || h.cat === filtroHito);
+    cuerpo = `<p class="sub">Las fechas de Japón y las del resto del mundo son distintas: cada hito dice su mercado.</p>
+    <div class="chips" role="group" aria-label="Filtrar hitos"><button type="button" class="chip" data-hito="" aria-pressed="${!filtroHito}">Todo</button>${Object.entries(CAT_HITO).map(([k, [t]]) => `<button type="button" class="chip" data-hito="${k}" aria-pressed="${filtroHito === k}">${esc(t)}</button>`).join('')}</div>
+    <ol class="linea">${hs.map(h => `<li class="hito h-${h.cat}"><span class="punto" aria-hidden="true">${icono(CAT_HITO[h.cat][1])}</span><div class="panel pila"><p class="cuando"><b>${esc(fechaHito(h.fecha))}</b> · ${esc(h.mercado)}</p><h2>${esc(h.titulo)}</h2><p>${esc(h.texto)}</p><div class="fila">${etqEstado(h.estado)}<span class="etq">${esc(CAT_HITO[h.cat][0])}</span></div><p class="peq sub fuente">Fuente: ${citar(h.fuentes)}</p></div></li>`).join('')}</ol>`;
+  } else if (tab === 'generaciones') {
+    cuerpo = `<p class="sub">Una generación es un grupo de juegos que trae Pokémon nuevos y una región nueva. Las formas regionales (como Vulpix de Alola) no cuentan como especies nuevas.</p>
+    <div class="gens grande">${D.pokedex.generaciones.map(g => { const x = D.espPorN[g.desde]; const h = D.historia.generaciones.find(y => y.gen === g.gen) || {}; return `<a class="gen" href="#pokedex-g${g.gen}">${fotoEspecie(x, false)}<span><b>Generación ${ROMANO[g.gen]} · ${h.anio || 'Pendiente de verificación'}</b><span class="peq">${esc(h.regionExtra || g.region)} · ${g.especies} Pokémon nuevos</span><span class="peq">${esc(h.juegos || '')}${h.fecha ? ' · ' + esc(fecha(h.fecha)) : ''}</span></span></a>`; }).join('')}</div>
+    <p class="peq sub">Cantidad de especies: PokéAPI (1.025 en total, hasta Pecharunt). Las generaciones nuevas se agregan solo con confirmación oficial.</p><p class="peq sub fuente">Fechas del primer juego: ${citar(['tpc', 'wiki-juegos'])}</p>`;
+  } else {
+    const jp = await extra('japon');
+    cuerpo = `<section class="panel pila"><h2>Japón e internacional no son iguales</h2><p>Las cartas Pokémon nacieron en Japón en 1996. Cuando llegan a otros países, a veces una expansión internacional junta cartas de varias japonesas, y las fechas y cantidades cambian.</p>
+     <div class="compara"><div class="cifra"><b>${miles(jp.expansiones.length)}</b><span>expansiones japonesas en BRUNI (catálogo parcial)</span></div><div class="cifra"><b>${miles(D.col.expansiones.length)}</b><span>expansiones internacionales en inglés</span></div></div>
+     <div class="fila"><a class="boton pri" href="#colecciones-japon">Ver las de Japón</a><a class="boton" href="#colecciones">Ver las internacionales</a></div></section>
+     <section class="panel pila"><h2>Un ejemplo: los fósiles</h2><div class="compara"><div class="cifra"><b>48 cartas</b><span>Japón · 21 de junio de 1997</span></div><div class="cifra"><b>62 cartas</b><span>Fossil en inglés · 10 de octubre de 1999</span></div></div><p class="peq sub fuente">Fuente: ${citar(['tcgdex', 'ptcgdata'])}</p></section>
+     <section class="panel pila"><h2>Expansiones que se combinan</h2><ul class="pila sin-vineta">${D.historia.relaciones.map(r => `<li><p>${esc(r.texto)}</p>${etqEstado(r.estado)}</li>`).join('')}</ul></section>`;
+  }
+  return `<div class="pila"><h1>Historia Pokémon</h1>${pestanas('historia', H_TABS, tab)}${cuerpo}<p class="peq"><a class="enlace-t" href="#fuentes">Ver todas las fuentes y la verificación de datos</a></p></div>`;
+};
+
+/* Universo de cartas · catálogo japonés */
+function vistaJapon() {
+  const jp = D.japon; const eras = [];
+  jp.expansiones.forEach(e => { let g = eras.find(x => x.era === e.era); if (!g) eras.push(g = { era: e.era, lista: [] }); g.lista.push(e); });
+  return `<section class="panel pila nota-jp"><p><b>Catálogo japonés en construcción.</b> ${esc(jp.cobertura.nota)}</p><p class="peq sub fuente">Importado el ${esc(fecha(jp.generado))} de: ${citar(['tcgdex'])}</p></section>
+  ${eras.map(g => `<section class="era"><h2>${esc(g.era)} <small>${g.lista[0].fecha ? g.lista[0].fecha.slice(0, 4) : ''} · ${g.lista.length} ${g.lista.length === 1 ? 'expansión' : 'expansiones'}</small></h2><div class="lista-exp">${g.lista.map(e => `<div class="exp jp"><span class="sigla" style="background:#FFE1E2" aria-hidden="true">${esc(e.id)}</span><div><b lang="ja">${esc(e.nombreJa)}</b><span class="peq sub">${e.fecha ? esc(fecha(e.fecha)) : 'Fecha: pendiente de verificación'} · ${e.numeradas ? miles(e.numeradas) + ' numeradas' : 'cantidad pendiente'}</span></div></div>`).join('')}</div></section>`).join('')}`;
+}
+
+/* Academia */
+V.academia = async () => {
+  return `<div class="pila"><h1>Academia</h1><p class="sub">Aprendé jugando, a tu ritmo. Sin apuros y sin compras.</p>
+  <div class="mosaico">
+   <a class="loseta l6" href="#tipos">${icono('i-tipos')}<div><b>Academia de tipos</b><span>Los 18 tipos de los videojuegos y los del juego de cartas</span></div></a>
+   <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas sobre Pokémon</span></div></a>
+   <div class="loseta prox">${icono('i-cols')}<div><b>Lecciones del juego de cartas</b><span>10 niveles, de conocer las cartas a tu primera partida · Próximamente</span></div></div>
+   <div class="loseta prox">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Juegos de azar con fichas de colores · Próximamente</span></div></div>
+  </div>
+  <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
+};
+
+/* Academia de tipos (videojuegos ≠ juego de cartas) */
+V.tipos = async (arg) => {
+  await extra('historia');
+  const T = D.pokedex.tipos; const t = +arg || 0; const nombre = id => D.tiposNombre[id - 1];
+  const grilla = `<div class="tipos-grilla">${T.map(x => `<a class="tipo-bot" href="#tipos-${x.id}" style="background:${COLOR_TIPO[x.id]}" ${t === x.id ? 'aria-current="true"' : ''}><i aria-hidden="true">${ICONO_TIPO[x.id]}</i>${esc(x.nombre)}</a>`).join('')}</div>`;
+  let ficha = '';
+  if (t >= 1 && t <= 18) {
+    const at = M.ataqueJuego(t, D.pokedex.efectividad); const df = M.defensaJuego([t], D.pokedex.efectividad);
+    const lista = (ids, vacio) => ids.length ? `<span class="fila">${ids.map(tipoChip).join('')}</span>` : `<span class="sub">${vacio}</span>`;
+    const ej = D.pokedex.especies.filter(e => e.tipos[0] === t && !e.leg && !e.sing).slice(0, 6);
+    ficha = `<section class="panel pila" aria-labelledby="h-tipo"><div class="fila"><span class="tipo grande" style="background:${COLOR_TIPO[t]}"><i aria-hidden="true">${ICONO_TIPO[t]}</i></span><h2 id="h-tipo">Tipo ${esc(nombre(t))}</h2><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(`El tipo ${nombre(t)} es fuerte contra ${at.fuerte.map(nombre).join(', ') || 'ningún tipo'}. Es débil contra ${df.debil.map(x => nombre(x.tipo)).join(', ') || 'ningún tipo'}.`)}">${icono('i-voz')}Escuchar</button></div>
+     <div class="efec dos"><div><h3>Sus ataques son muy eficaces contra</h3>${lista(at.fuerte, 'Ningún tipo')}</div><div><h3>Sus ataques no afectan a</h3>${lista(at.nada, 'Ninguno: afecta a todos')}</div>
+     <div><h3>Le hacen mucho daño los ataques de tipo</h3>${lista(df.debil.map(x => x.tipo), 'Ninguno')}</div><div><h3>Resiste ataques de tipo</h3>${lista(df.resiste.map(x => x.tipo), 'Ninguno')}</div>
+     ${df.inmune.length ? `<div><h3>No le afectan los ataques de tipo</h3>${lista(df.inmune.map(x => x.tipo), '')}</div>` : ''}</div>
+     <h3>Algunos Pokémon de tipo ${esc(nombre(t))}</h3><div class="lista-esp">${ej.map(e => `<a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`).join('')}</div>
+     <a class="boton" href="#pokedex-t${t}">Ver todos los de tipo ${esc(nombre(t))}</a>
+     <p class="peq sub">Tabla de eficacia de los videojuegos: PokéAPI. Vale para un Pokémon de un solo tipo; con dos tipos, mirá su ficha.</p></section>`;
+  }
+  return `<div class="pila"><h1>Academia de tipos</h1>
+  ${ficha}
+  <section class="panel pila"><h2>${ficha ? 'Elegí otro tipo' : 'Los 18 tipos de los videojuegos'}</h2><p>Cada Pokémon tiene uno o dos tipos. Tocá un tipo para ver contra quién es fuerte y contra quién es débil.</p>${grilla}</section>
+  <section class="panel pila" aria-labelledby="h-tcg"><h2 id="h-tcg">Ojo: el juego de cartas usa otros tipos</h2>
+   <p>En las cartas hay 11 tipos de energía, no 18. Y la debilidad y la resistencia <b>se leen en cada carta</b>: no salen de esta tabla.</p>
+   <div class="fila">${Object.entries(M.ENERGIAS).map(([en, es]) => `<span class="tipo" style="background:${COLOR_ENERGIA[en][1]};border:2px solid ${COLOR_ENERGIA[en][0]}">${esc(es)}</span>`).join('')}</div>
+   <p class="peq sub">El tipo Hada se usó en las cartas desde XY hasta Sol y Luna y no se agregó en cartas nuevas desde Espada y Escudo. No hay Energía básica Dragón ni Incolora: los Pokémon Dragón usan energías de otros tipos.</p><p class="peq sub fuente">Fuente: ${citar(['ptcgdata'])}</p></section>
+  <p class="sub">Los teratipos (como el teratipo Astral) son una mecánica especial de Escarlata y Púrpura, no un tipo número 19.</p></div>`;
+};
+
+/* Jugar TCG */
+V.jugar = () => `<div class="pila"><h1>Jugar TCG</h1>
+  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Muy pronto vas a jugar con Lupi!</h2><p>Estamos preparando un tablero para aprender a jugar al juego de cartas paso a paso, gratis y sin compras.</p></div></section>
+  <div class="mosaico">${[['Modo aprendizaje', 'Lupi te guía en cada paso de la partida.'], ['Modo práctica', 'Vos decidís y Lupi te da pistas.'], ['Modo desafío', 'Resolvé situaciones de juego.'], ['Partida', 'Jugá contra la computadora con un mazo listo.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
+  <section class="panel pila"><h2>Mientras tanto</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
+  <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. Las reglas se van a cargar desde el reglamento oficial vigente (pendiente de verificación).</p></div>`;
+
+/* Fuentes y verificación de BRUNI-INC-002 */
+const RES = { coincide: ['ok', 'Coincide'], corrige: ['no', 'Corregido'], contradictorio: ['no', 'Fuentes no coinciden'], pendiente: ['aviso', 'Pendiente de verificación'], revisar: ['no', 'Revisar'] };
+V.fuentes = async () => {
+  await extra('historia');
+  const H = D.historia;
+  return `<div class="pila"><h1>Fuentes y verificación</h1><p class="sub">Cada dato de BRUNI dice de dónde sale. Lo que no se pudo comprobar aparece como «Pendiente de verificación».</p>
+  <section class="panel pila"><h2>Estados de un dato</h2><div class="fila">${H.estados.map(etqEstado).join('')}</div></section>
+  <section class="panel pila"><h2>Qué comprobamos del informe BRUNI-INC-002</h2><ul class="verif pila sin-vineta">${H.verificacion.map(x => `<li class="panel-int"><p><span class="etq ${RES[x.resultado][0]}">${RES[x.resultado][1]}</span> <b>${esc(x.apartado)} · ${esc(x.afirmacion)}</b></p><p class="peq">${esc(x.detalle)}</p><p class="peq sub fuente">Fuente: ${citar(x.fuentes)}</p></li>`).join('')}</ul></section>
+  <section class="panel pila"><h2>Fuentes consultadas</h2><ul class="pila sin-vineta">${H.fuentes.map(f => `<li><b>${f.url ? `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)}</b><br><span class="peq sub">Nivel ${f.nivel} · ${esc(f.tipo)}${f.licencia ? ' · ' + esc(f.licencia) : ''} · consultada el ${esc(fecha(f.consultado))}${f.nota ? ' · ' + esc(f.nota) : ''}</span></li>`).join('')}</ul></section></div>`;
+};
+
 /* ---------- Enrutador ---------- */
-const NAV = { escanear: 'inicio', pronto: 'inicio', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
-const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Colecciones', album: 'Mi álbum', mas: 'Más' };
+const NAV = { escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   const i = h.indexOf('-'); const vista = i < 0 ? h : h.slice(0, i); const arg = i < 0 ? '' : h.slice(i + 1);
@@ -397,7 +519,8 @@ document.addEventListener('click', async ev => {
   if (d.gen) { filtro.gen = +d.gen; filtro.mostrar = 60; document.querySelectorAll('[data-gen]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
-  if (d.vcol) { vistaCol = d.vcol; ruta(); return; }
+  if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
+  if (d.hito !== undefined) { filtroHito = d.hito; ruta(); return; }
   if (d.modo) { filtroAlbum.modo = d.modo; document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.ver) { filtroAlbum.ver = d.ver; document.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.sumar) { const r = registro(d.sumar); r.c = (r.c || 0) + 1; guardar(); aviso('¡Carta sumada a tu álbum!'); location.hash = 'carta-' + encodeURIComponent(d.sumar); return; }
