@@ -41,6 +41,7 @@
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
       config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
     };
@@ -57,6 +58,9 @@
     if (!e.dias || typeof e.dias !== 'object') e.dias = { ultimo: null, seguidos: 0 };
     e.mejorRacha = Math.max(0, Number(e.mejorRacha) || 0);
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
+    e.repasos = Math.max(0, Number(e.repasos) || 0);
+    /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
+    for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
   }
 
@@ -125,10 +129,41 @@
 
   /* Registra una respuesta. Solo da XP la primera vez que una pregunta se responde bien,
      así repetir la misma pregunta no acumula experiencia sin aprendizaje. */
-  function responder(estado, q, indice, ahora) {
+  /* Repaso de Bruni (repetición espaciada simple, tipo cajas de Leitner):
+     fallar una pregunta la pone en la caja 0 (para repasar hoy). Acertarla cuando le toca la pasa a la caja
+     siguiente y la vuelve a traer en 1, 3 y 7 días. Al acertarla en la última caja, queda repasada. */
+  var REPASO_DIAS = [1, 3, 7];
+  function sumarDias(fecha, n) { return new Date(Date.parse(fecha + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function leTocaRepaso(p, fecha) { return p && p.caja !== undefined && (!p.repasar || p.repasar <= fecha); }
+  function actualizarRepaso(estado, p, ok, fecha) {
+    if (!ok) { p.caja = 0; p.repasar = fecha; return 'fallada'; }
+    if (!leTocaRepaso(p, fecha)) return null;
+    if (p.caja >= REPASO_DIAS.length) { delete p.caja; delete p.repasar; estado.repasos = (estado.repasos || 0) + 1; return 'repasada'; }
+    p.caja++; p.repasar = sumarDias(fecha, REPASO_DIAS[p.caja - 1]);
+    return 'subio';
+  }
+  /* Preguntas que tocan hoy, primero las de cajas más bajas (las más recientes de fallar). */
+  function repasoPendiente(estado, banco, fecha, max) {
+    return banco.filter(function (q) { return leTocaRepaso(estado.preguntas[q.id], fecha); })
+      .sort(function (a, b) { return estado.preguntas[a.id].caja - estado.preguntas[b.id].caja; })
+      .slice(0, max || 10).map(function (q) { return q.id; });
+  }
+  /* Resumen para la pantalla: cuántas tocan hoy, cuántas esperan y la próxima fecha. */
+  function resumenRepaso(estado, banco, fecha) {
+    var hoyN = 0, esperan = 0, proxima = null, cajas = [0, 0, 0, 0];
+    banco.forEach(function (q) {
+      var p = estado.preguntas[q.id]; if (!p || p.caja === undefined) return;
+      cajas[Math.min(p.caja, 3)]++;
+      if (leTocaRepaso(p, fecha)) hoyN++; else { esperan++; if (!proxima || p.repasar < proxima) proxima = p.repasar; }
+    });
+    return { hoy: hoyN, esperan: esperan, proxima: proxima, cajas: cajas, repasadas: estado.repasos || 0 };
+  }
+
+  function responder(estado, q, indice, ahora, fechaLocal) {
     var ok = indice === q.correcta;
     var p = estado.preguntas[q.id] || (estado.preguntas[q.id] = { ok: 0, fallos: 0, aprendida: false, ultima: null });
     p.ultima = ahora || new Date().toISOString();
+    var repaso = actualizarRepaso(estado, p, ok, fechaLocal || p.ultima.slice(0, 10));
     var xp = 0, primera = false;
     if (ok) {
       p.ok++;
@@ -138,7 +173,7 @@
         estado.ultimos = [q.id].concat(estado.ultimos.filter(function (x) { return x !== q.id; })).slice(0, 12);
       }
     } else p.fallos++;
-    return { correcta: ok, xp: xp, primeraVez: primera };
+    return { correcta: ok, xp: xp, primeraVez: primera, repaso: repaso };
   }
 
   function contarAprendidas(estado, banco, pred) {
@@ -174,6 +209,8 @@
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
+      cuenta: function (e) { return e.repasos || 0; } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
       cuenta: function (e) { return e.xp; } }
   ];
@@ -308,6 +345,6 @@
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });

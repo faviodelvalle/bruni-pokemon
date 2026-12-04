@@ -341,6 +341,15 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
  .dip-cab .bru{width:64px;height:64px}
 }
 
+/* ---------- Repaso de Bruni ---------- */
+.repaso-jugar{grid-template-columns:minmax(0,1fr)!important}
+.area.repaso-hoy{border-width:3px}
+.cuenta-repaso{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .4em;margin-left:6px;border-radius:999px;background:#1E2A44;color:#FFF9EF;font:800 .9375rem/1 Nunito,system-ui,sans-serif;vertical-align:.1em}
+:root[data-theme=dark] .cuenta-repaso{background:#FFE28A;color:#141B2B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cuenta-repaso{background:#FFE28A;color:#141B2B}}
+.repaso-nota{display:flex;align-items:flex-start;gap:8px;font-weight:700}
+.repaso-nota .ico{width:1.3em;height:1.3em;margin-top:.1em}
+
 </style>
 <style>.volver-bruni{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px max(16px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:#1E2A44;color:#fff;font:800 16px/1.2 Nunito,system-ui,sans-serif;text-decoration:none}.volver-bruni:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}</style>
 <a class="volver-bruni" href="../index.html#inicio">← Volver a BRUNI</a>
@@ -391,6 +400,12 @@ window.IQ_TEXTOS.es = {
   racha: 'Racha', mejorRacha: 'Mejor racha', mejorRachaPartida: 'mejor racha', diaSeguido: 'día seguido jugando', diasSeguidos: 'días seguidos jugando',
   rachas: { 3: '¡Racha de 3 seguidas!', 5: '¡Racha de 5! ¡Imparable!', 10: '¡Racha de 10! ¡Sos un experto!' },
   ayuda: 'Ayuda de Bruni ({n})', ayudaUsada: 'Ayuda usada', ayudaAviso: 'Bruni quitó dos respuestas incorrectas.', descartada: 'Bruni la descartó',
+  repasoT: 'Repaso de Bruni', repasoHoy: '{n} preguntas para repasar hoy', repasoHoy1: '1 pregunta para repasar hoy',
+  repasoNada: 'Nada para repasar hoy. El próximo repaso es el {f}.', repasoVacio: 'Las preguntas que falles vuelven acá para que no se te olviden.',
+  repasoVacioAviso: 'Todavía no hay preguntas para repasar. ¡Cuando falles una, Bruni la guarda acá!',
+  repasoVuelve: 'Bruni la guarda en tu Repaso para que la practiques de nuevo.', repasoSube: 'Bruni te la vuelve a preguntar en {n} para que no se te olvide.',
+  repasoListo: '¡Repasada! Esta ya no se te olvida.', dias1: '1 día', diasN: '{n} días',
+  repasoRegla: 'Las preguntas que fallás vuelven hoy, después en 1 día, en 3 días y en 7 días. Así se aprende de verdad.',
   hola: '¡Hola, {n}!',
   holaSub: 'Jugá, aprendé y descubrí. Cada respuesta te enseña algo nuevo.',
   continuar: 'Continuar aprendiendo',
@@ -529,6 +544,7 @@ window.IQ_TEXTOS.es = {
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
       config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
     };
@@ -545,6 +561,9 @@ window.IQ_TEXTOS.es = {
     if (!e.dias || typeof e.dias !== 'object') e.dias = { ultimo: null, seguidos: 0 };
     e.mejorRacha = Math.max(0, Number(e.mejorRacha) || 0);
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
+    e.repasos = Math.max(0, Number(e.repasos) || 0);
+    /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
+    for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
   }
 
@@ -613,10 +632,41 @@ window.IQ_TEXTOS.es = {
 
   /* Registra una respuesta. Solo da XP la primera vez que una pregunta se responde bien,
      así repetir la misma pregunta no acumula experiencia sin aprendizaje. */
-  function responder(estado, q, indice, ahora) {
+  /* Repaso de Bruni (repetición espaciada simple, tipo cajas de Leitner):
+     fallar una pregunta la pone en la caja 0 (para repasar hoy). Acertarla cuando le toca la pasa a la caja
+     siguiente y la vuelve a traer en 1, 3 y 7 días. Al acertarla en la última caja, queda repasada. */
+  var REPASO_DIAS = [1, 3, 7];
+  function sumarDias(fecha, n) { return new Date(Date.parse(fecha + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function leTocaRepaso(p, fecha) { return p && p.caja !== undefined && (!p.repasar || p.repasar <= fecha); }
+  function actualizarRepaso(estado, p, ok, fecha) {
+    if (!ok) { p.caja = 0; p.repasar = fecha; return 'fallada'; }
+    if (!leTocaRepaso(p, fecha)) return null;
+    if (p.caja >= REPASO_DIAS.length) { delete p.caja; delete p.repasar; estado.repasos = (estado.repasos || 0) + 1; return 'repasada'; }
+    p.caja++; p.repasar = sumarDias(fecha, REPASO_DIAS[p.caja - 1]);
+    return 'subio';
+  }
+  /* Preguntas que tocan hoy, primero las de cajas más bajas (las más recientes de fallar). */
+  function repasoPendiente(estado, banco, fecha, max) {
+    return banco.filter(function (q) { return leTocaRepaso(estado.preguntas[q.id], fecha); })
+      .sort(function (a, b) { return estado.preguntas[a.id].caja - estado.preguntas[b.id].caja; })
+      .slice(0, max || 10).map(function (q) { return q.id; });
+  }
+  /* Resumen para la pantalla: cuántas tocan hoy, cuántas esperan y la próxima fecha. */
+  function resumenRepaso(estado, banco, fecha) {
+    var hoyN = 0, esperan = 0, proxima = null, cajas = [0, 0, 0, 0];
+    banco.forEach(function (q) {
+      var p = estado.preguntas[q.id]; if (!p || p.caja === undefined) return;
+      cajas[Math.min(p.caja, 3)]++;
+      if (leTocaRepaso(p, fecha)) hoyN++; else { esperan++; if (!proxima || p.repasar < proxima) proxima = p.repasar; }
+    });
+    return { hoy: hoyN, esperan: esperan, proxima: proxima, cajas: cajas, repasadas: estado.repasos || 0 };
+  }
+
+  function responder(estado, q, indice, ahora, fechaLocal) {
     var ok = indice === q.correcta;
     var p = estado.preguntas[q.id] || (estado.preguntas[q.id] = { ok: 0, fallos: 0, aprendida: false, ultima: null });
     p.ultima = ahora || new Date().toISOString();
+    var repaso = actualizarRepaso(estado, p, ok, fechaLocal || p.ultima.slice(0, 10));
     var xp = 0, primera = false;
     if (ok) {
       p.ok++;
@@ -626,7 +676,7 @@ window.IQ_TEXTOS.es = {
         estado.ultimos = [q.id].concat(estado.ultimos.filter(function (x) { return x !== q.id; })).slice(0, 12);
       }
     } else p.fallos++;
-    return { correcta: ok, xp: xp, primeraVez: primera };
+    return { correcta: ok, xp: xp, primeraVez: primera, repaso: repaso };
   }
 
   function contarAprendidas(estado, banco, pred) {
@@ -662,6 +712,8 @@ window.IQ_TEXTOS.es = {
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
+      cuenta: function (e) { return e.repasos || 0; } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
       cuenta: function (e) { return e.xp; } }
   ];
@@ -796,7 +848,7 @@ window.IQ_TEXTOS.es = {
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });
 
@@ -954,6 +1006,25 @@ const aprendidas = () => BANCO.filter(q => E.preguntas[q.id] && E.preguntas[q.id
 const diasSeguidos = () => { const d = E.dias || {}; if (!d.ultimo) return 0; const ayer = new Date(Date.now() - 864e5); const a = ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0'); return d.ultimo === hoy() || d.ultimo === a ? d.seguidos : 0; };
 const logrosHTML = () => '<ul class="logros"><li>' + ico('racha') + '<span><b>' + num(diasSeguidos()) + '</b> ' + esc(diasSeguidos() === 1 ? T.diaSeguido : T.diasSeguidos) + '</span></li><li>' + ico('rayo') + '<span>' + esc(T.mejorRacha) + ': <b>' + num(E.mejorRacha || 0) + '</b></span></li></ul>';
 
+/* Repaso de Bruni: texto corto después de responder y tarjeta para el inicio y Jugar. */
+const repasoTxt = (r, q) => {
+  if (r.repaso === 'fallada') return T.repasoVuelve;
+  if (r.repaso === 'repasada') return T.repasoListo;
+  if (r.repaso === 'subio') { const p = E.preguntas[q.id], n = M.REPASO_DIAS[p.caja - 1]; return T.repasoSube.replace('{n}', n === 1 ? T.dias1 : T.diasN.replace('{n}', n)); }
+  return '';
+};
+const fechaCorta = f => { try { return new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return f; } };
+const repasoArea = () => {
+  const r = M.resumenRepaso(E, BANCO, hoy());
+  const sub = r.hoy ? (r.hoy === 1 ? T.repasoHoy1 : T.repasoHoy.replace('{n}', num(Math.min(r.hoy, 10)))) : (r.proxima ? T.repasoNada.replace('{f}', fechaCorta(r.proxima)) : T.repasoVacio);
+  return '<button class="area tinta-verde' + (r.hoy ? ' repaso-hoy' : '') + '" data-jugar="repaso">' + ico('bombilla') + '<span><b>' + esc(T.repasoT) + (r.hoy ? ' <span class="cuenta-repaso" aria-hidden="true">' + num(Math.min(r.hoy, 10)) + '</span>' : '') + '</b><small>' + esc(sub) + '</small></span></button>';
+};
+function empezarRepaso() {
+  const ids = M.repasoPendiente(E, BANCO, hoy(), 10);
+  if (!ids.length) { const r = M.resumenRepaso(E, BANCO, hoy()); avisar(r.proxima ? T.repasoNada.replace('{f}', fechaCorta(r.proxima)) : T.repasoVacioAviso); return; }
+  empezar({ ids: ids }, 'repaso');
+}
+
 V.inicio = () => {
   const nombre = E.alias || T.explorador;
   const dia = M.desafioDelDia(BANCO, hoy()), diaHecho = E.diaCompletado === hoy();
@@ -974,7 +1045,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + repasoArea() +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
       '</a>').join('') + '</div></section>' +
@@ -985,6 +1056,7 @@ V.inicio = () => {
     T.nav.inicio);
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.jugar === 'repaso') empezarRepaso();
     if (b.dataset.jugar === 'silueta') empezar({ modo: 'silueta', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'continuar') empezar({ modo: 'combinado', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'dia') empezar({ ids: dia }, 'dia', true);
@@ -998,6 +1070,7 @@ V.jugar = () => {
   vista('jugar',
     '<div class="cab"><div><h1>' + esc(T.jugarT) + '</h1><p class="muted">' + esc(T.jugarSub) + '</p></div></div>' +
     '<a class="area tinta-amarillo ruleta-promo" href="#ruleta">' + ico('ruleta') + '<span><b>' + esc(T.ruletaT) + '</b><small>' + esc(T.ruletaCorto) + '</small></span></a>' +
+    '<div class="areas repaso-jugar">' + repasoArea() + '</div><p class="muted">' + esc(T.repasoRegla) + '</p>' +
     '<form id="f-jugar" class="grid" style="gap:28px" novalidate>' +
     '<fieldset><legend>' + esc(T.elegiModo) + '</legend><div class="opciones-modo">' + modos.map((m, i) => radio('modo', m[0], m[2][0], m[2][1], i === 0)).join('') + '</div></fieldset>' +
     '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, '', true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], '', false)).join('') + '</div></fieldset>' +
@@ -1020,6 +1093,7 @@ V.jugar = () => {
   };
   f.onchange = actualizar; actualizar();
   f.onsubmit = ev => { ev.preventDefault(); empezar(leer(), 'jugar'); };
+  $('.repaso-jugar button').onclick = empezarRepaso;
 };
 
 function empezar(opciones, origen, delDia) {
@@ -1077,7 +1151,7 @@ function usarAyuda(q, boton) {
   const libre = document.querySelector('.resp:not([disabled])'); if (libre) libre.focus();
 }
 function elegir(q, k) {
-  const r = M.responder(E, q, k);
+  const r = M.responder(E, q, k, undefined, hoy());
   partida.respuestas.push({ id: q.id, elegida: k, correcta: r.correcta, xp: r.xp });
   partida.xp += r.xp;
   partida.racha = M.sumarRacha(E, partida.racha, r.correcta);
@@ -1102,6 +1176,7 @@ function elegir(q, k) {
   const xpTxt = r.correcta ? (r.xp ? ' +' + r.xp + ' XP' : ' ' + T.yaSabias) : '';
   $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(titulo) + '<span class="sr">.</span></h2>' +
     (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') +
+    (repasoTxt(r, q) ? '<p class="repaso-nota">' + ico('bombilla') + '<span>' + esc(repasoTxt(r, q)) + '</span></p>' : '') +
     '<p>' + esc(q.explicacion) + (xpTxt ? ' <b>' + esc(xpTxt) + '</b>' : '') + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a> · ' + esc(T.verificada) + ' ' + esc(q.fechaVerificacion) + '</p>' +
     (partida.ruleta && r.correcta ? '<p class="gana-estrella">' + ico('estrella') + esc(T.ganasteEstrella.replace('{c}', seg(partida.ruleta).nombre)) + '</p>' : '') +

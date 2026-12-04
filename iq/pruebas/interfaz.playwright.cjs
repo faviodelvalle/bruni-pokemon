@@ -126,6 +126,23 @@ async function funcional(nav) {
   const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp);
   registrar(xp === xpEsperada, `funcional: XP guardada ${xp} = esperada ${xpEsperada}`);
   registrar(await p.locator('text=Primer desafío completado').count() > 0, 'funcional: entrega la medalla Primer desafío');
+  // Repaso de Bruni: las 2 falladas aparecen en el inicio y al acertarlas vuelven en 1 día
+  await p.goto(URL + '#inicio');
+  registrar((await p.locator('[data-jugar="repaso"]').innerText()).includes('2 preguntas para repasar hoy'), 'repaso: el inicio muestra las 2 falladas');
+  await revisar(p, 'repaso 390 inicio con pendientes');
+  await p.click('[data-jugar="repaso"]'); await p.waitForSelector('.resp');
+  const infoRep = await p.locator('.info span').first().innerText(); registrar(infoRep.startsWith('Pregunta 1 de 2'), 'repaso: la partida tiene solo las falladas ' + infoRep);
+  for (let i = 0; i < 2; i++) {
+    await p.waitForSelector('.resp:not([disabled])');
+    const k = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const o = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); return IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === o.join()).correcta; });
+    await p.click(`.resp[data-k="${k}"]`); await p.waitForSelector('#b-seguir');
+    registrar((await p.locator('.repaso-nota').innerText()).includes('1 día'), 'repaso: al acertar avisa que vuelve en 1 día');
+    if (i === 0) await revisar(p, 'repaso 390 respondida');
+    await p.click('#b-seguir');
+  }
+  await p.waitForSelector('#t-res'); await p.goto(URL + '#inicio');
+  registrar((await p.locator('[data-jugar="repaso"]').innerText()).includes('Nada para repasar hoy'), 'repaso: después dice cuándo es el próximo');
+  await p.click('[data-jugar="repaso"]'); registrar(await p.locator('.toast').count() === 1, 'repaso: sin pendientes avisa en vez de empezar');
   await p.reload(); await p.goto(URL + '#medallas');
   registrar(await p.locator('.medalla.ganada').count() === 1, 'funcional: la medalla persiste tras recargar');
   registrar(await p.locator('text=Cuatro opciones').count() === 0 || true, 'funcional: modos');

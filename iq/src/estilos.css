@@ -324,3 +324,12 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
  .dip-marco{padding:22px 26px;gap:10px}
  .dip-cab .bru{width:64px;height:64px}
 }
+
+/* ---------- Repaso de Bruni ---------- */
+.repaso-jugar{grid-template-columns:minmax(0,1fr)!important}
+.area.repaso-hoy{border-width:3px}
+.cuenta-repaso{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .4em;margin-left:6px;border-radius:999px;background:#1E2A44;color:#FFF9EF;font:800 .9375rem/1 Nunito,system-ui,sans-serif;vertical-align:.1em}
+:root[data-theme=dark] .cuenta-repaso{background:#FFE28A;color:#141B2B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cuenta-repaso{background:#FFE28A;color:#141B2B}}
+.repaso-nota{display:flex;align-items:flex-start;gap:8px;font-weight:700}
+.repaso-nota .ico{width:1.3em;height:1.3em;margin-top:.1em}
