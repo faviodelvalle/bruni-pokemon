@@ -5,7 +5,9 @@ Pokédex, historia, cartas, colección y academia para que los chicos aprendan P
 **Abrir la app:** https://faviodelvalle.github.io/bruni-pokemon/
 
 ## Qué tiene
-Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, Mi colección, Academia y Jugar TCG** (partida guiada con Bruni: Pikachu contra Psyduck; y partida libre contra la computadora con dos mazos de práctica de 20 cartas y 3 Premios, reglas oficiales y pistas de Bruni, con el motor en `src/motor.js` y sus pruebas en `pruebas/motor.test.cjs`; desafío y modo familiar, próximamente). Cada área tiene una guía «¿Cómo funciona?».
+Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, Mi colección, Academia y Jugar TCG** (partida guiada con Bruni: Pikachu contra Psyduck; y partida libre contra la computadora con dos mazos de práctica de 20 cartas y 3 Premios, reglas oficiales, ataques con efectos (monedas, parálisis, protección) traducidos de cada carta y pistas de Bruni, con el motor en `src/motor.js` y sus pruebas en `pruebas/motor.test.cjs`; desafío y modo familiar, próximamente). Cada área tiene una guía «¿Cómo funciona?».
+
+«¿Qué trae cada producto?» (en Universo de cartas): sobre de Escarlata y Púrpura, Elite Trainer Box de Escarlata y Púrpura y Battle Academy 2024, cada uno con su fuente (`datos/historia.json`, sección `productos`).
 - Historia: cómo nació Pokémon contado para chicos y para adultos, línea de tiempo (videojuegos, anime, cartas de Japón e internacionales, empresa) y las 9 generaciones. Cada dato muestra su fuente y su estado de verificación.
 - Universo de cartas: catálogo internacional y catálogo japonés (en construcción, importado de TCGdex).
 - Academia: «Aprender a jugar» (10 niveles del juego de cartas con explicaciones simples, ejercicios y progreso guardado), álbum Pokémon 151 (especies y cartas), academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas) e IQ Bruno.
@@ -26,7 +28,7 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 - `docs/`: el sitio publicado (GitHub Pages, rama `main`, carpeta `/docs`).
 - `src/`: código de la app (`app.js` interfaz, `modelo.js` lógica, `sw.js` funcionamiento sin conexión).
 - `datos/`: Pokédex, colecciones y cartas; `historia.json` (fuentes, origen, hitos, generaciones, verificación) y `japon.json` (expansiones japonesas con procedencia).
-- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX) y `construir.py` (arma el sitio).
+- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX), `nombrar_formas.py` (nombres legibles de formas alternativas) y `construir.py` (arma el sitio).
 - `pruebas/`: pruebas del modelo y de la interfaz (Playwright + axe).
 
 ## Fuentes
