@@ -3,7 +3,7 @@
 Desde el 4/12/2026 el código fuente de la trivia vive en esta carpeta del repositorio de BRUNI.
 
 - `src/`: motor (`motor.js`), interfaz (`app.js`), estilos, textos (`i18n/es.js`) y plantilla.
-- `datos/banco-preguntas.v1.json`: las 126 preguntas originales. `datos/banco-preguntas.v2.json`: banco en uso (500 preguntas).
+- `datos/banco-preguntas.v1.json`: las 126 preguntas originales. `datos/banco-preguntas.v2.json`: banco en uso (542 preguntas).
 - `herramientas/ampliar_banco.py <carpeta CSV de PokéAPI>`: genera el v2 desde el v1 + PokéAPI (commit fijo) + `datos/historia.json` + `datos/colecciones.json`. Cada respuesta sale del dato y los distractores se comprueban contra la misma fuente.
 - `herramientas/construir.py`: arma `src/iq/index.html` (después se copia a `docs/iq/`).
 - `pruebas/motor.test.cjs` (34 pruebas) y `pruebas/interfaz.playwright.cjs <html> <capturas> <axe.min.js>` (1.681 comprobaciones en 12 tamaños, teclado, tema oscuro, axe WCAG 2.2 AA, ruleta completa, ayuda, siluetas y duelo).
@@ -16,6 +16,7 @@ Tanda 3 (4/12/2026): Duelo en familia en lugar de «Jugar con amigos» (Próxima
 Tanda 4 (4/12/2026): diploma imprimible (#diploma, desde Medallas y Progreso): nivel, datos aprendidos, medallas ganadas, temas dominados, fecha y firma de Bruni; solo lleva el apodo; entra en una hoja A4 o carta, también en tema oscuro y con texto grande.
 Tanda 5 (4/12/2026): Repaso de Bruni (repetición espaciada por cajas): la pregunta fallada vuelve hoy y, al acertarla, en 1, 3 y 7 días; tarjeta con contador en Inicio y Jugar, aviso después de responder y medalla Memoria de Bruni (5 repasadas). Los progresos guardados antes también entran al repaso.
 Tanda 6 (4/12/2026): modo «Para los más chicos» (Inicio y Jugar): 5 preguntas fáciles sin fechas ni colecciones de cartas (filtro chicos en el motor), letra y botones más grandes, 2 ayudas, Bruni lee sola cada pregunta y la explicación (si la lectura en voz alta está activada).
+Tanda 7 (4/12/2026): 42 preguntas nuevas «Según la Pokédex, ¿de qué color es…?» (dato color_id de PokéAPI; solo Pokémon cuyo color coincide claramente con su dibujo y distractores que no se parecen). 18 son fáciles y entran en el modo para los más chicos. Banco: 542 preguntas; los IDs anteriores no cambiaron.
 
 ---
 

@@ -444,6 +444,25 @@ for sid in [243, 149, 377, 130, 480, 448, 638, 445, 785, 248, 245, 658, 482, 376
        f"Según PokéAPI, {N(sid)} es legendario y debutó en la {gen_es[int(species[sid]['generation_id'])]}." if species[sid]["is_legendary"] == "1"
        else f"Según PokéAPI, {N(sid)} no es legendario.", f_especie(sid, ["pokemon_species"]))
 
+# ---------- Tanda 7: color de la Pokédex (dato color_id de PokéAPI) ----------
+# Solo Pokémon cuyo color de la Pokédex coincide claramente con su dibujo, y distractores que no se parecen al correcto.
+col_es = {int(r["pokemon_color_id"]): r["name"] for r in rows("pokemon_color_names") if r["local_language_id"] == ES}
+PARECIDOS = {"Rojo": {"Rosa", "Marrón"}, "Rosa": {"Rojo", "Morado", "Blanco"}, "Morado": {"Rosa", "Azul"}, "Azul": {"Morado", "Gris"},
+             "Marrón": {"Rojo", "Amarillo", "Gris", "Negro"}, "Amarillo": {"Marrón", "Blanco"}, "Gris": {"Blanco", "Negro", "Azul", "Marrón"},
+             "Blanco": {"Gris", "Rosa", "Amarillo"}, "Negro": {"Gris", "Marrón", "Morado"}, "Verde": set()}
+for sid, dif in [(1, "facil"), (4, "facil"), (7, "facil"), (25, "facil"), (39, "facil"), (94, "facil"), (151, "facil"), (35, "facil"),
+                 (113, "facil"), (129, "facil"), (130, "facil"), (131, "facil"), (133, "facil"), (54, "facil"), (95, "facil"), (150, "facil"),
+                 (172, "facil"), (175, "facil"), (92, "intermedio"), (104, "intermedio"), (144, "intermedio"), (145, "intermedio"),
+                 (152, "intermedio"), (158, "intermedio"), (183, "intermedio"), (197, "intermedio"), (196, "intermedio"), (249, "intermedio"),
+                 (250, "intermedio"), (243, "intermedio"), (252, "intermedio"), (255, "intermedio"), (258, "intermedio"), (387, "intermedio"),
+                 (393, "intermedio"), (448, "intermedio"), (470, "intermedio"), (471, "intermedio"), (700, "intermedio"), (778, "intermedio"),
+                 (906, "intermedio"), (909, "intermedio")]:
+    c = col_es[int(species[sid]["color_id"])]
+    d = rnd.sample(sorted(v for v in col_es.values() if v != c and v not in PARECIDOS[c]), 3)
+    add("Conocé los Pokémon", "Colores de la Pokédex", dif, "multiple", f"Según la Pokédex, ¿de qué color es {N(sid)}?", c, d,
+        f"La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a {N(sid)} lo pone en el grupo «{c}».",
+        f_especie(sid, ["pokemon_species", "pokemon_color_names"]), kt(sid))
+
 # ---------- Validación y salida ----------
 todas = base["preguntas"] + Q
 claves = set()
