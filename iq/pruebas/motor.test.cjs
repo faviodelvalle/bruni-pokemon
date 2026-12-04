@@ -198,5 +198,12 @@ t('colores de la Pokédex: 42 preguntas, fáciles para los más chicos incluidas
   assert.ok(c.every(q => /pokemon-species\/\d+\/$/.test(q.fuente.url) && q.explicacion.includes('«' + q.opciones[q.correcta] + '»')));
   assert.strictEqual(B.find(q => q.enunciado === 'Según la Pokédex, ¿de qué color es Pikachu?').opciones.find((o, i, a) => i === B.find(q => q.enunciado.endsWith('Pikachu?') && q.subcategoria === 'Colores de la Pokédex').correcta), 'Amarillo');
 });
+t('«¿Cuál de estos es…?»: 36 preguntas con 4 imágenes y la correcta en su lugar', () => {
+  const e = B.filter(q => q.imagen && q.imagen.modo === 'elegir');
+  assert.strictEqual(e.length, 36);
+  e.forEach(q => { assert.strictEqual(q.imagen.opciones.length, 4); assert.strictEqual(q.imagen.opciones[q.correcta], q.imagen.url); assert.strictEqual(new Set(q.imagen.opciones).size, 4); assert.ok(q.enunciado.endsWith(q.opciones[q.correcta] + '?')); });
+  assert.ok(!M.filtrar(B, { modo: 'silueta' }).some(q => q.imagen.modo !== 'silueta'), 'el modo silueta no las mezcla');
+  assert.ok(!M.filtrar(B, { sinImagenes: true }).some(q => q.imagen), 'sin conexión se excluyen');
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);
