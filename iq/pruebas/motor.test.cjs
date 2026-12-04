@@ -205,5 +205,18 @@ t('«¿Cuál de estos es…?»: 36 preguntas con 4 imágenes y la correcta en su
   assert.ok(!M.filtrar(B, { modo: 'silueta' }).some(q => q.imagen.modo !== 'silueta'), 'el modo silueta no las mezcla');
   assert.ok(!M.filtrar(B, { sinImagenes: true }).some(q => q.imagen), 'sin conexión se excluyen');
 });
+t('test de conocimiento: 12 preguntas, 2 por tema, sin imágenes y distintas en el segundo test', () => {
+  const e = M.estadoInicial(), t1 = M.nuevoTest(B, e, M.rng(5));
+  assert.strictEqual(t1.preguntas.length, 12); assert.ok(t1.preguntas.every(p => !p.q.imagen));
+  M.RULETA.forEach(s => assert.strictEqual(t1.preguntas.filter(p => p.tema === s.id).length, 2, s.id));
+  t1.elegidas = t1.preguntas.map((p, i) => i < 5 ? p.q.correcta : (p.q.correcta + 1) % p.q.opciones.length);
+  const xp = e.xp, r1 = M.terminarTest(e, t1, '2026-12-04');
+  assert.strictEqual(r1.aciertos, 5); assert.strictEqual(e.xp, xp, 'no suma XP'); assert.deepStrictEqual(e.preguntas, {}, 'no cambia el progreso');
+  const t2 = M.nuevoTest(B, e, M.rng(6)); assert.ok(!t2.preguntas.some(p => r1.ids.includes(p.q.id)), 'no repite preguntas del primer test');
+  t2.elegidas = t2.preguntas.map((p, i) => i < 9 ? p.q.correcta : -1); M.terminarTest(e, t2, '2026-12-11');
+  const ev = M.evolucionTests(e); assert.strictEqual(ev.mejora, 4); assert.strictEqual(ev.cantidad, 2);
+  assert.strictEqual(Object.values(ev.temas).reduce((s, x) => s + x.total, 0), 12);
+  assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'me-supere'));
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);

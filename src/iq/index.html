@@ -367,6 +367,16 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .resp.resp-img .estado{white-space:normal;justify-content:center}
 .nombre-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* ---------- Test de conocimiento y evolución ---------- */
+.resp.elegida{border-width:3px;border-color:var(--focus);background:var(--celeste)}
+.resp.elegida .estado{color:var(--ink)}
+.test-res{display:grid;gap:12px;justify-items:start}
+.test-res .bru{width:84px;height:84px}
+.evol-graf{width:100%;max-width:520px;height:auto;color:var(--ink)}
+.evol-tabla{width:100%;border-collapse:collapse;font-size:1rem}
+.evol-tabla th,.evol-tabla td{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left}
+.evol-tabla td .ico{width:1.1em;height:1.1em;color:var(--ok);vertical-align:-.15em}
+
 </style>
 <style>.volver-bruni{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px max(16px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:#1E2A44;color:#fff;font:800 16px/1.2 Nunito,system-ui,sans-serif;text-decoration:none}.volver-bruni:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}</style>
 <a class="volver-bruni" href="../index.html#inicio">← Volver a BRUNI</a>
@@ -424,6 +434,18 @@ window.IQ_TEXTOS.es = {
   repasoListo: '¡Repasada! Esta ya no se te olvida.', dias1: '1 día', diasN: '{n} días',
   repasoRegla: 'Las preguntas que fallás vuelven hoy, después en 1 día, en 3 días y en 7 días. Así se aprende de verdad.',
   chicosSub: 'Ideal para 6 y 7 años: 5 preguntas fáciles, letras grandes, 2 ayudas y Bruni lee cada pregunta.', chicosVoz: 'Bruni lee la pregunta en voz alta. Tocá «Escuchar» para oírla otra vez.',
+  testT: 'Test de conocimiento', testDia1: 'Test del día 1: ¿cuánto sabés de Pokémon?', testDia1Sub: '12 preguntas para saber desde dónde empezás.',
+  testOtra: 'Repetí el test y mirá cuánto avanzaste', testUltimo: 'Último test: {a} de {n}.',
+  testSub: 'Son 12 preguntas de los 6 temas. No hay reloj y no suma ni resta XP. Si no sabés una, elegí la que te parezca: el test sirve para ver cuánto vas aprendiendo.',
+  testRepetir: 'Cada vez que lo repetís salen preguntas nuevas del mismo nivel. Lo ideal es hacerlo una vez por semana.',
+  testEmpezar: 'Empezar el test', testSiguiente: 'Siguiente', testVerRes: 'Ver mi resultado', testElegida: 'Elegida',
+  testRes: 'Sacaste {a} de {n}', testResPrimero: '¡Listo! Este es tu punto de partida. Repetilo en unos días para ver cuánto aprendiste.',
+  testResMejor: '¡Mejoraste! Sacaste {d} más que en tu primer test.', testResIgual: 'Igual que en tu primer test. ¡Seguí jugando y aprendiendo!',
+  testResMenos: 'Esta vez salieron preguntas más difíciles para vos. ¡Seguí practicando!', testPorTema: 'Por tema', testRespuestas: 'Las respuestas del test',
+  testTuRespuesta: 'Elegiste', testVerEvol: 'Ver mi evolución', testSalirD: 'El test no se guarda si salís ahora.',
+  evolT: 'Tu evolución en el test', evolVacio: 'Todavía no hiciste el test de conocimiento. Hacelo hoy y repetilo en unos días para ver cuánto aprendés.',
+  evolResumen: 'Primer test: {p} de {n} · Último: {u} de {n}', evolGrafico: 'Respuestas correctas en cada test', evolPrimero: 'Primero', evolUltimo: 'Último',
+  evolTema: 'Tema', evolHacer: 'Hacer el test',
   hola: '¡Hola, {n}!',
   holaSub: 'Jugá, aprendé y descubrí. Cada respuesta te enseña algo nuevo.',
   continuar: 'Continuar aprendiendo',
@@ -563,6 +585,7 @@ window.IQ_TEXTOS.es = {
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      tests: [],              // tests de conocimiento: {fecha, aciertos, total, temas:{id:[ok,total]}, ids}
       repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
       config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
@@ -581,6 +604,7 @@ window.IQ_TEXTOS.es = {
     e.mejorRacha = Math.max(0, Number(e.mejorRacha) || 0);
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
     e.repasos = Math.max(0, Number(e.repasos) || 0);
+    if (!Array.isArray(e.tests)) e.tests = [];
     /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
     for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
@@ -733,6 +757,8 @@ window.IQ_TEXTOS.es = {
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen && q.imagen.modo === 'silueta'; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'me-supere', nombre: 'Me superé', meta: 1, pista: 'Repetí el test de conocimiento y sacá más que la primera vez.',
+      cuenta: function (e) { var t = e.tests || []; return t.length >= 2 && t[t.length - 1].aciertos > t[0].aciertos ? 1 : 0; } },
     { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
       cuenta: function (e) { return e.repasos || 0; } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
@@ -799,6 +825,46 @@ window.IQ_TEXTOS.es = {
   function ganadorDuelo(d) {
     var a = d.jugadores[0].puntos, b = d.jugadores[1].puntos;
     return a === b ? -1 : (a > b ? 0 : 1);
+  }
+
+  /* Test de conocimiento: 12 preguntas, 2 por cada tema de la ruleta (una fácil y una intermedia),
+     sin imágenes (funciona sin conexión). Cada test usa preguntas distintas de los anteriores mientras se pueda,
+     así se mide lo que el chico sabe y no lo que memorizó del test. No suma XP ni cambia el repaso. */
+  var TEST_DIFS = ['facil', 'intermedio'];
+  function nuevoTest(banco, estado, r) {
+    r = r || Math.random;
+    var usadas = {};
+    (estado.tests || []).forEach(function (t) { (t.ids || []).forEach(function (id) { usadas[id] = 1; }); });
+    var preguntas = [];
+    RULETA.forEach(function (seg) {
+      TEST_DIFS.forEach(function (dif) {
+        var pool = banco.filter(function (q) { return !q.imagen && q.dificultad === dif && seg.categorias.indexOf(q.categoria) >= 0 && preguntas.indexOf(q) < 0; });
+        if (!pool.length) pool = banco.filter(function (q) { return !q.imagen && seg.categorias.indexOf(q.categoria) >= 0 && preguntas.indexOf(q) < 0; });
+        var nuevas = pool.filter(function (q) { return !usadas[q.id]; });
+        var q = mezclar(nuevas.length ? nuevas : pool, r)[0];
+        if (q) preguntas.push({ q: q, tema: seg.id });
+      });
+    });
+    return { preguntas: mezclar(preguntas, r), i: 0, elegidas: [] };
+  }
+  function terminarTest(estado, test, fecha) {
+    var temas = {}, aciertos = 0;
+    RULETA.forEach(function (seg) { temas[seg.id] = [0, 0]; });
+    test.preguntas.forEach(function (p, i) {
+      var ok = test.elegidas[i] === p.q.correcta;
+      temas[p.tema][1]++; if (ok) { temas[p.tema][0]++; aciertos++; }
+    });
+    var res = { fecha: fecha, aciertos: aciertos, total: test.preguntas.length, temas: temas, ids: test.preguntas.map(function (p) { return p.q.id; }) };
+    estado.tests = (estado.tests || []).concat([res]).slice(-30);
+    return res;
+  }
+  /* Evolución: primer test, último y diferencia, total y por tema. */
+  function evolucionTests(estado) {
+    var t = estado.tests || [];
+    if (!t.length) return null;
+    var a = t[0], b = t[t.length - 1], temas = {};
+    RULETA.forEach(function (seg) { temas[seg.id] = { primero: (a.temas[seg.id] || [0, 0])[0], ultimo: (b.temas[seg.id] || [0, 0])[0], total: (b.temas[seg.id] || [0, 2])[1] }; });
+    return { cantidad: t.length, primero: a, ultimo: b, mejora: b.aciertos - a.aciertos, temas: temas };
   }
 
   function terminarPartida(estado, banco, ahora, esDelDia, fechaLocal) {
@@ -869,7 +935,7 @@ window.IQ_TEXTOS.es = {
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });
 
@@ -1007,7 +1073,7 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
@@ -1066,7 +1132,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + repasoArea() +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + testArea() + repasoArea() +
     '<button class="area tinta-celeste" data-jugar="chicos">' + ico('estrella') + '<span><b>' + esc(T.modos.chicos[0]) + '</b><small>' + esc(T.modos.chicos[1]) + '</small></span></button>' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
@@ -1529,11 +1595,92 @@ V.diploma = () => {
   $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
+/* ---------- Test de conocimiento (día 1 y repeticiones para medir el avance) ---------- */
+let test = null;
+const testArea = () => {
+  const t = E.tests || [], u = t[t.length - 1];
+  return '<a class="area tinta-amarillo' + (t.length ? '' : ' repaso-hoy') + '" href="#test">' + ico('progreso') + '<span><b>' + esc(t.length ? T.testT : T.testDia1) + '</b><small>' +
+    esc(t.length ? T.testUltimo.replace('{a}', u.aciertos).replace('{n}', u.total) + ' ' + T.testOtra : T.testDia1Sub) + '</small></span></a>';
+};
+const nombreTema = id => seg(id).nombre;
+V.test = () => {
+  if (test && test.resultado) return testResultado();
+  if (!test) {
+    const t = E.tests || [];
+    vista('test', '<div class="cab"><div><h1>' + esc(t.length ? T.testT : T.testDia1) + '</h1><p class="muted">' + esc(T.testSub) + '</p></div></div>' +
+      '<div class="tarjeta" style="display:grid;gap:14px"><ul class="estrellas">' + M.RULETA.map(r => '<li style="--c:var(--celeste)">' + ico('estrella') + '<span>' + esc(r.nombre) + '<small>2 ' + esc(T.preguntas) + '</small></span></li>').join('') + '</ul>' +
+      '<p>' + esc(T.testRepetir) + '</p>' + (t.length ? '<p><b>' + esc(T.testUltimo.replace('{a}', t[t.length - 1].aciertos).replace('{n}', t[t.length - 1].total)) + '</b></p>' : '') +
+      '<div class="fila"><button class="btn" id="b-test">' + ico('jugar') + esc(T.testEmpezar) + '</button>' + (t.length ? '<a class="btn sec" href="#progreso">' + esc(T.testVerEvol) + '</a>' : '') + '</div></div>', T.testT);
+    $('#b-test').onclick = () => { test = M.nuevoTest(BANCO, E); render(); };
+    return;
+  }
+  const p = test.preguntas[test.i], q = p.q, n = test.preguntas.length, letras = q.tipo === 'vf' ? ['V', 'F'] : ['A', 'B', 'C', 'D'];
+  const elegida = test.elegidas[test.i];
+  vista('test', '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
+    '<div class="info"><span>' + esc(T.testT + ' · ' + T.preguntaN.replace('{i}', test.i + 1).replace('{n}', n)) + '</span>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + test.i + '"><i style="width:' + Math.round(test.i / n * 100) + '%"></i></div></div></div>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div class="ilus">' + ico(catIco(q.categoria)) + '</div>' +
+    '<div class="meta"><span class="pill">' + esc(nombreTema(p.tema)) + '</span></div></div>' +
+    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
+    (E.config.voz && vozDisponible() ? '<div class="fila"><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
+    respuestasHTML(q, letras) +
+    '<div class="fila"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div>', T.testT);
+  const marcar = k => document.querySelectorAll('.resp').forEach(b => { const si = +b.dataset.k === k; b.classList.toggle('elegida', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); b.querySelector('.estado').textContent = si ? T.testElegida : ''; });
+  document.querySelectorAll('.resp').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (elegida !== undefined) marcar(elegida);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-salir') return confirmar(T.salirT, T.testSalirD, T.salirSi, () => { test = null; location.hash = 'inicio'; });
+    if (b.id === 'b-voz') return hablar(leerPregunta(q, letras));
+    if (b.classList.contains('resp')) { test.elegidas[test.i] = +b.dataset.k; marcar(+b.dataset.k); const s = $('#b-tsig'); s.disabled = false; return; }
+    if (b.id === 'b-tsig') {
+      if (test.elegidas[test.i] === undefined) return;
+      if (test.i + 1 >= n) { test.resultado = M.terminarTest(E, test, hoy()); test.nuevas = M.revisarMedallas(E, BANCO); guardar(); pintarMarco('test'); }
+      else test.i++;
+      render();
+    }
+  };
+  window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
+};
+function testResultado() {
+  const r = test.resultado, ev = M.evolucionTests(E);
+  const msg = ev.cantidad === 1 ? T.testResPrimero : ev.mejora > 0 ? T.testResMejor.replace('{d}', ev.mejora) : ev.mejora === 0 ? T.testResIgual : T.testResMenos;
+  vista('test', '<section class="tarjeta test-res" aria-labelledby="t-res">' + BRU + '<h1 id="t-res" tabindex="-1">' + esc(T.testRes.replace('{a}', r.aciertos).replace('{n}', r.total)) + '</h1><p>' + esc(msg) + '</p>' +
+    (test.nuevas && test.nuevas.length ? '<p class="gana-estrella">' + ico('medallas') + esc(T.nuevaMedalla) + ' ' + test.nuevas.map(m => esc(m.nombre)).join(', ') + '</p>' : '') + '</section>' +
+    '<section class="tarjeta" style="display:grid;gap:12px" aria-labelledby="t-tema"><h2 id="t-tema">' + esc(T.testPorTema) + '</h2><ul class="cat-prog">' + M.RULETA.map(sg => {
+      const v = r.temas[sg.id];
+      return '<li><div class="l"><span>' + esc(sg.nombre) + '</span><span>' + v[0] + ' / ' + v[1] + '</span></div><div class="barra" role="progressbar" aria-label="' + esc(sg.nombre) + '" aria-valuemin="0" aria-valuemax="' + v[1] + '" aria-valuenow="' + v[0] + '"><i style="width:' + Math.round(v[0] / (v[1] || 1) * 100) + '%"></i></div></li>';
+    }).join('') + '</ul></section>' +
+    '<div class="fila"><a class="btn" href="#progreso">' + ico('progreso') + esc(T.testVerEvol) + '</a><a class="btn sec" href="#inicio">' + esc(T.volverInicio) + '</a></div>' +
+    '<section aria-labelledby="t-tresp" style="display:grid;gap:12px"><h2 id="t-tresp">' + esc(T.testRespuestas) + '</h2><ol class="repaso">' + test.preguntas.map((p, i) => {
+      const q = p.q, ok = test.elegidas[i] === q.correcta;
+      return '<li><b>' + esc(q.enunciado) + '</b><span class="' + (ok ? 'ok' : 'mal') + '">' + (ok ? ico('ok') + ' ' + esc(T.respondisteBien) : ico('mal') + ' ' + esc(T.testTuRespuesta) + ': ' + esc(q.opciones[test.elegidas[i]]) + '. ' + esc(T.laCorrecta) + ': ' + esc(q.opciones[q.correcta])) + '</span><span>' + esc(q.explicacion) + '</span></li>';
+    }).join('') + '</ol></section>', T.testT);
+  $('#main').onclick = ev => { if (ev.target.closest('a')) test = null; };
+  $('#t-res').focus();
+}
+/* Progreso: gráfico de barras de cada test (correctas de 12) y comparación por tema entre el primero y el último. */
+const evolucionHTML = () => {
+  const ev = M.evolucionTests(E);
+  if (!ev) return '<section class="tarjeta" style="display:grid;gap:12px" aria-labelledby="t-evol"><h2 id="t-evol">' + esc(T.evolT) + '</h2><p>' + esc(T.evolVacio) + '</p><a class="btn" href="#test">' + ico('jugar') + esc(T.evolHacer) + '</a></section>';
+  const t = (E.tests || []).slice(-8), W = 288, H = 160, bw = Math.min(30, (W - 40) / t.length - 8);
+  const barras = t.map((x, i) => { const h = Math.round(x.aciertos / x.total * (H - 40)), cx = 30 + (i + .5) * ((W - 40) / t.length);
+    return '<rect x="' + (cx - bw / 2) + '" y="' + (H - 22 - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="#7B5CFF"/><text x="' + cx + '" y="' + (H - 26 - h) + '" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">' + x.aciertos + '</text>' +
+      '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="14" fill="currentColor">' + esc(x.fecha.slice(8, 10) + '/' + x.fecha.slice(5, 7)) + '</text>'; }).join('');
+  return '<section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-evol"><h2 id="t-evol">' + esc(T.evolT) + '</h2>' +
+    '<p><b>' + esc(T.evolResumen.replace('{p}', ev.primero.aciertos).replace('{u}', ev.ultimo.aciertos).replace(/\{n\}/g, ev.ultimo.total)) + '</b></p>' +
+    '<svg class="evol-graf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T.evolGrafico + ': ' + t.map(x => x.fecha + ' ' + x.aciertos + '/' + x.total).join(', ')) + '"><line x1="24" y1="' + (H - 22) + '" x2="' + (W - 6) + '" y2="' + (H - 22) + '" stroke="currentColor" stroke-width="2"/>' + barras + '</svg>' +
+    '<table class="evol-tabla"><caption class="sr">' + esc(T.testPorTema) + '</caption><thead><tr><th scope="col">' + esc(T.evolTema) + '</th><th scope="col">' + esc(T.evolPrimero) + '</th><th scope="col">' + esc(T.evolUltimo) + '</th></tr></thead><tbody>' +
+    M.RULETA.map(sg => { const v = ev.temas[sg.id]; return '<tr><th scope="row">' + esc(sg.nombre) + '</th><td>' + v.primero + ' / ' + v.total + '</td><td>' + v.ultimo + ' / ' + v.total + (v.ultimo > v.primero ? ' ' + ico('ok') : '') + '</td></tr>'; }).join('') +
+    '</tbody></table><a class="btn sec" href="#test">' + ico('jugar') + esc(T.testOtra) + '</a></section>';
+};
+
 V.progreso = () => {
   const nv = M.nivelDe(E.xp), est = M.estadisticas(E, BANCO);
   const etiqueta = { nueva: T.estNueva, dominada: T.estDominada, practicar: T.estPracticar, 'en-curso': T.estCurso };
   vista('progreso', '<div class="cab"><div><h1>' + esc(T.nav.progreso) + '</h1><p class="muted">' + esc(T.progSub) + '</p></div></div>' +
     '<div class="marcador"><div class="dato tinta-amarillo"><b>' + num(E.xp) + '</b><span>XP</span></div><div class="dato tinta-celeste"><b>' + num(aprendidas()) + ' / ' + num(BANCO.length) + '</b><span>' + esc(T.datosAprendidos) + '</span></div><div class="dato tinta-verde"><b>' + num(E.partidas) + '</b><span>' + esc(T.partidas) + '</span></div></div>' +
+    evolucionHTML() +
     '<div class="grid dos"><section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-niv"><h2 id="t-niv">' + esc(T.niveles) + '</h2>' + nivelHTML() + '<ol class="escalera">' +
     M.NIVELES.map((n, i) => '<li class="' + (i === nv.indice ? 'actual' : i < nv.indice ? 'hecho' : '') + '"' + (i === nv.indice ? ' aria-current="step"' : '') + '><span>' + (i < nv.indice ? ico('ok') : '') + ' ' + esc(n.nombre) + '</span><span>' + num(n.xp) + ' XP</span></li>').join('') + '</ol>' +
     '<p class="muted">' + esc(T.xpRegla) + '</p></section>' +
@@ -1574,7 +1721,7 @@ function render() {
   $('#main').onclick = null;
   pintarMarco(nombre);
   V[nombre](param);
-  if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo') { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+  if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo' && !(nombre === 'test' && test)) { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
   render.previo = nombre;
 }
 window.addEventListener('hashchange', render);
