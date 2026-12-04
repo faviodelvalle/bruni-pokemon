@@ -34,6 +34,7 @@ window.IQ_TEXTOS.es = {
   repasoVuelve: 'Bruni la guarda en tu Repaso para que la practiques de nuevo.', repasoSube: 'Bruni te la vuelve a preguntar en {n} para que no se te olvide.',
   repasoListo: '¡Repasada! Esta ya no se te olvida.', dias1: '1 día', diasN: '{n} días',
   repasoRegla: 'Las preguntas que fallás vuelven hoy, después en 1 día, en 3 días y en 7 días. Así se aprende de verdad.',
+  chicosSub: 'Ideal para 6 y 7 años: 5 preguntas fáciles, letras grandes, 2 ayudas y Bruni lee cada pregunta.', chicosVoz: 'Bruni lee la pregunta en voz alta. Tocá «Escuchar» para oírla otra vez.',
   hola: '¡Hola, {n}!',
   holaSub: 'Jugá, aprendé y descubrí. Cada respuesta te enseña algo nuevo.',
   continuar: 'Continuar aprendiendo',
@@ -54,6 +55,7 @@ window.IQ_TEXTOS.es = {
     combinado: ['Desafío combinado', 'Preguntas de todas las clases mezcladas'],
     multiple: ['Cuatro opciones', 'Elegí la correcta entre cuatro'],
     silueta: ['¿Quién es ese Pokémon?', 'Adiviná el Pokémon por su silueta'],
+    chicos: ['Para los más chicos', 'Fáciles, letra grande y Bruni lee en voz alta'],
     vf: ['Verdadero o falso', 'Decidí si la frase es cierta'],
     cartas: ['Experto en cartas', 'Colecciones, años y expansiones']
   },
