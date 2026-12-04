@@ -1,10 +1,15 @@
 # BRUNI Pokémon
 
-Pokédex, colecciones de cartas y álbum para que los chicos aprendan Pokémon jugando. Funciona en celular, tablet y computadora, se puede instalar y se usa sin conexión.
+Pokédex, historia, cartas, colección y academia para que los chicos aprendan Pokémon jugando. Funciona en celular, tablet y computadora, se puede instalar y se usa sin conexión.
 
 **Abrir la app:** https://faviodelvalle.github.io/bruni-pokemon/
 
 ## Qué tiene
+Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, Mi colección, Academia y Jugar TCG** (este último, próximamente).
+- Historia: cómo nació Pokémon contado para chicos y para adultos, línea de tiempo (videojuegos, anime, cartas de Japón e internacionales, empresa) y las 9 generaciones. Cada dato muestra su fuente y su estado de verificación.
+- Universo de cartas: catálogo internacional y catálogo japonés (en construcción, importado de TCGdex).
+- Academia: academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas) e IQ Bruno.
+- Fuentes y verificación: qué afirmaciones del informe BRUNI-INC-002 coinciden con las fuentes, cuáles se corrigieron y cuáles siguen pendientes.
 - Pokédex con los 1.025 Pokémon: ficha, tipos, evoluciones, fortalezas y debilidades, y todas sus cartas.
 - 177 colecciones de cartas en inglés (1999–2026), con cantidades verificadas.
 - Mi álbum: cartas que tengo, faltantes, repetidas, favoritas y progreso de cada colección.
@@ -20,8 +25,8 @@ Pokédex, colecciones de cartas y álbum para que los chicos aprendan Pokémon j
 ## Estructura
 - `docs/`: el sitio publicado (GitHub Pages, rama `main`, carpeta `/docs`).
 - `src/`: código de la app (`app.js` interfaz, `modelo.js` lógica, `sw.js` funcionamiento sin conexión).
-- `datos/`: Pokédex, colecciones y cartas.
-- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes) y `construir.py` (arma el sitio).
+- `datos/`: Pokédex, colecciones y cartas; `historia.json` (fuentes, origen, hitos, generaciones, verificación) y `japon.json` (expansiones japonesas con procedencia).
+- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación) y `construir.py` (arma el sitio).
 - `pruebas/`: pruebas del modelo y de la interfaz (Playwright + axe).
 
 ## Fuentes

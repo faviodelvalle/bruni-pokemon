@@ -248,3 +248,53 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .esc-cands{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:768px){.esc-cands{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 .esc-cand .carta-img{max-width:220px;width:100%;margin:0 auto}
+
+/* BRUNI-INC-002: seis áreas, Historia, Academia, Jugar TCG */
+.nav a.ancho{display:none}
+@media (min-width:1200px){.nav a.ancho{display:flex}}
+.areas{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.area{display:flex;align-items:center;gap:16px;min-height:104px;padding:16px;border-radius:24px;text-decoration:none;border:2px solid transparent;color:var(--ink);box-shadow:var(--sombra)}
+.area>svg{width:64px;height:64px;flex:none;padding:14px;border-radius:20px;background:var(--sup);border:3px solid var(--ac);color:var(--ink)}
+.area b{font:600 22px/1.15 Fredoka,sans-serif;display:block}
+.area span span{font-size:15px;display:block;color:var(--suave);margin-top:2px}
+.area:hover{border-color:var(--ink)}
+@media (min-width:768px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.area{flex-direction:column;align-items:flex-start;min-height:176px;padding:20px}.area>svg{width:72px;height:72px}}
+@media (min-width:1600px){.areas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.boton.chico{min-height:48px;padding:8px 14px}
+.boton svg{width:22px;height:22px;flex:none}
+.pestanas{flex-wrap:wrap}
+.pestanas .chip{min-height:48px}
+.cuento,.linea,.sin-vineta{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.cap-cab{flex-wrap:nowrap;align-items:center}
+.cap-n{width:44px;height:44px;flex:none;border-radius:50%;background:var(--sol);color:#1E2A44;display:grid;place-items:center;font:700 20px Fredoka,sans-serif}
+.capitulo h2{margin:0}
+.capitulo details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.fuente a{color:inherit;overflow-wrap:anywhere}
+.linea{position:relative;padding-left:0}
+.hito{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start}
+.hito .punto{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--sup);border:3px solid var(--a-aca)}
+.hito .punto svg{width:24px;height:24px}
+.h-videojuego .punto{border-color:var(--a-pok)}.h-anime .punto{border-color:var(--a-esc)}.h-tcg-jp .punto{border-color:var(--rojo)}.h-tcg-int .punto{border-color:var(--a-col)}.h-empresa .punto{border-color:var(--a-alb)}
+.hito h2{margin:0;font-size:20px}
+.cuando{margin:0;color:var(--suave)}
+.gens.grande .gen{min-height:84px}
+.gens.grande .gen .foto{width:68px;height:68px}
+.compara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exp.jp{grid-template-columns:auto minmax(0,1fr)}
+.exp.jp .sigla{font-size:13px;overflow-wrap:anywhere}
+.tipos-grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.tipos-grilla{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){.tipos-grilla{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tipo-bot{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border-radius:16px;color:#1E2A44;font-weight:800;text-decoration:none;border:2px solid transparent}
+.tipo-bot[aria-current=true]{border-color:#1E2A44;box-shadow:0 0 0 3px var(--sol)}
+.tipo-bot i{font-style:normal;font-size:20px}
+.tipo.grande{width:56px;height:56px;border-radius:50%;justify-content:center;font-size:26px}
+.tipo.grande i{font-style:normal}
+.efec h3{margin:0 0 6px;font-size:16px}
+.mas-areas .boton{flex:1 1 140px}
+.panel-int{border-bottom:1px solid var(--borde);padding-bottom:10px}
+.panel-int p{margin:0 0 4px}
+.fuente a,.enlace-t{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.sin-vineta li b a{display:inline-flex;align-items:center;min-height:44px}
+.fuente{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
+.capitulo summary::before{content:'▸';margin-right:8px}.capitulo details[open] summary::before{content:'▾'}

@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -49,11 +49,32 @@ async function revisar(p) {
         const ax = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + '(' + x.nodes.length + '):' + x.nodes[0].target));
         t(tag + ' axe WCAG 2.2 AA', !ax.length, ax.join(' '));
       }
-      if ([320, 390, 768, 1024, 1440, 1920, 2560].includes(w) && ['inicio', 'pokemon-94', 'coleccion-sv3pt5', 'carta-base3-5', 'pokedex'].includes(v)) await p.screenshot({ path: `${CAPS}/${w}x${h}-${v}.png`, fullPage: false });
+      if ([320, 390, 768, 1024, 1440, 1920, 2560].includes(w) && ['inicio', 'historia', 'historia-linea', 'tipos-10', 'academia', 'jugar', 'colecciones-japon', 'pokemon-94', 'coleccion-sv3pt5', 'carta-base3-5', 'pokedex'].includes(v)) await p.screenshot({ path: `${CAPS}/${w}x${h}-${v}.png`, fullPage: false });
     }
     t(`${w}x${h} sin errores de consola`, !errs.length, errs.slice(0, 3).join(' | '));
     await ctx.close();
   }
+  // BRUNI-INC-002: seis áreas, historia, tipos, Japón, fuentes
+  { const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const r = await c3.newPage();
+    await r.goto(BASE + 'index.html#inicio'); await r.waitForSelector('body[data-listo]');
+    const areas = await r.$$eval('.areas a.area b', x => x.map(y => y.textContent));
+    t('inicio: seis áreas en orden', areas.join('|') === 'Pokédex|Historia Pokémon|Universo de cartas|Mi colección|Academia|Jugar TCG', areas.join('|'));
+    await r.click('a.area[href="#historia"]'); await r.waitForSelector('h1:text("Historia Pokémon")');
+    t('historia: 10 capítulos con fuente', await r.locator('.capitulo').count() === 10 && await r.locator('.capitulo .fuente a').count() >= 10);
+    t('historia: Rojo y Verde 27/2/1996', (await r.textContent('.cuento')).includes('27 de febrero de 1996'));
+    await r.click('a.chip[href="#historia-linea"]'); await r.waitForSelector('.linea .hito');
+    const nh = await r.locator('.hito').count(); await r.click('[data-hito="tcg-jp"]'); await r.waitForSelector('.linea');
+    t('línea de tiempo: filtro Cartas Japón', await r.locator('.hito').count() < nh && (await r.textContent('.linea')).includes('20 de octubre de 1996'));
+    await r.goto(BASE + 'index.html#historia-generaciones'); await r.waitForSelector('.gens .gen'); t('generaciones: 9 con año', (await r.$$eval('.gens .gen b', x => x.map(y => y.textContent))).filter(x => /\d{4}/.test(x)).length === 9);
+    await r.goto(BASE + 'index.html#colecciones-japon'); await r.waitForSelector('.exp.jp'); t('Japón: catálogo con la primera expansión de 1996', await r.locator('.exp.jp').count() > 100 && (await r.textContent('.exp.jp')).includes('1996'));
+    await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
+    t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));
+    t('tipos: aclara que el TCG usa otros tipos', (await r.textContent('#h-tcg')).includes('cartas'));
+    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('h1:text("Jugar TCG")'); t('Jugar TCG: próximamente sin enlaces que salgan', await r.locator('main .loseta.prox a').count() === 0 && await r.locator('main .loseta.prox').count() === 5);
+    await r.goto(BASE + 'index.html#fuentes'); await r.waitForSelector('h1:text("Fuentes")'); t('fuentes: verificación del informe', await r.locator('.verif li').count() >= 15 && (await r.textContent('.verif')).includes('63,6'));
+    for (const v of ['historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
+    t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
+    await c3.close(); }
   // Flujos funcionales
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
   await p.goto(BASE + 'index.html#pokedex'); await p.waitForSelector('body[data-listo]');
@@ -76,7 +97,7 @@ async function revisar(p) {
   await p.click('[data-ver="faltan"]'); t('filtro me faltan', await p.locator('#album .hueco').count() === 90);
   await p.click('.lista-esp, a.chip[href="#pokemon-4"]').catch(() => {}); await p.goto(BASE + 'index.html#coleccion-sv3pt5'); await p.click('a.chip[href="#pokemon-4"]'); await p.waitForSelector('h1:text("Charmander")');
   t('151 → Charmander → sus cartas', await p.locator('#cartas .hueco').count() > 30);
-  await p.reload(); await p.waitForSelector('body[data-listo]'); await p.goto(BASE + 'index.html#album'); await p.waitForSelector('h1:text("Mi álbum")');
+  await p.reload(); await p.waitForSelector('body[data-listo]'); await p.goto(BASE + 'index.html#album'); await p.waitForSelector('h1:text("Mi colección")');
   t('álbum persiste tras recargar', (await p.textContent('.cifra b')).trim() === '76');
   await p.goto(BASE + 'index.html#mas'); await p.selectOption('#aj-tema', 'dark'); t('tema oscuro', (await p.getAttribute('html', 'data-theme')) === 'dark');
   await p.addScriptTag({ content: axe }); const axd = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2aa'] })).violations.map(x => x.id)); t('axe en tema oscuro', !axd.length, axd.join());
@@ -85,14 +106,14 @@ async function revisar(p) {
   await p.goto(BASE + 'index.html#inicio'); await p.reload(); await p.waitForSelector('body[data-listo]'); await p.keyboard.press('Tab'); t('enlace saltar al contenido con teclado', (await p.evaluate(() => document.activeElement.className)) === 'saltar');
   await p.keyboard.press('Enter'); t('saltar lleva al contenido sin cambiar de página', (await p.evaluate(() => document.activeElement.id + location.hash)) === 'main#inicio');
   await p.goto(BASE + 'index.html#inicio'); await p.waitForSelector('body[data-listo]');
-  await p.click('a.loseta[href="#escanear"]'); await p.waitForSelector('h1:has-text("Escanear")');
+  await p.click('main a[href="#escanear"]'); await p.waitForSelector('h1:has-text("Escanear")');
   await p.setInputFiles('#foto-galeria', __dirname + '/fixtures/carta-sintetica.png');
   const encontrada = await p.waitForSelector('[data-sumar]', { timeout: 180000 }).then(() => true, () => false);
   t('escáner: encuentra candidatas para la foto de prueba', encontrada, await p.textContent('#esc-estado'));
   if (encontrada) { const ids = await p.$$eval('[data-sumar]', b => b.map(x => x.dataset.sumar)); t('escáner: Pikachu 58/102 de Base entre las candidatas', ids.includes('base1-58'), ids.join());
     await p.click('[data-sumar="base1-58"]').catch(() => {}); await p.waitForSelector('#copias', { timeout: 8000 }).catch(() => {}); t('escáner: suma la carta y abre su ficha', (await p.textContent('#copias').catch(() => '0')).trim() === '1'); }
-  await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="#pronto-academia"]'); t('academia muestra próximamente', await p.waitForSelector('h1:has-text("Academia")', { timeout: 5000 }).then(() => true, () => false));
-  await p.goto(BASE + 'index.html#inicio'); await p.click('a.loseta[href="iq/index.html"]'); await p.waitForLoadState('load'); await p.waitForTimeout(800);
+  await p.goto(BASE + 'index.html#pronto-academia'); t('academia muestra próximamente', await p.waitForSelector('h1:has-text("Academia")', { timeout: 5000 }).then(() => true, () => false));
+  await p.goto(BASE + 'index.html#inicio'); await p.click('main a.area[href="#academia"]'); await p.waitForSelector('h1:text("Academia")'); await p.click('main a[href="iq/index.html"]'); await p.waitForLoadState('load'); await p.waitForTimeout(800);
   t('IQ Bruno abre dentro del sitio', /IQ Bruno/.test(await p.title()) && await p.locator('.volver-bruni').count() === 1);
   await p.click('.volver-bruni'); await p.waitForSelector('body[data-listo]'); t('volver de IQ Bruno a BRUNI', (await p.textContent('h1')) === 'Inicio');
   await ctx.close();
