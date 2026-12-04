@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -91,6 +91,18 @@ const volver = () => `<button class="volver" type="button" data-accion="volver">
 
 /* ---------- Vistas ---------- */
 const V = {};
+// «Seguí donde quedaste»: el próximo paso de cada camino, según lo guardado en este dispositivo.
+function seguir() {
+  const prog = progresoAcademia(); const nivel = LECCIONES.findIndex((l, i) => !prog[i + 1]);
+  const des = estado.aj.desafios || []; const proxDes = DESAFIOS.findIndex((d, i) => !des.includes(i));
+  const nCap = 10, leiste = leidos().length;
+  const pasos = [
+    { href: '#historia', ico: 'i-reloj', t: 'Historia Pokémon', s: leiste >= nCap ? '¡Leíste los 10 capítulos!' : `Leíste ${leiste} de ${nCap} capítulos`, hecho: leiste >= nCap },
+    { href: nivel < 0 ? '#aprender' : `#aprender-${nivel + 1}`, ico: 'i-gorro', t: 'Aprender a jugar', s: nivel < 0 ? '¡Completaste los 10 niveles!' : `Seguí con el nivel ${nivel + 1}`, hecho: nivel < 0 },
+    { href: proxDes < 0 ? '#jugar-desafio' : `#jugar-desafio-${proxDes}`, ico: 'i-dado', t: 'Modo desafío', s: proxDes < 0 ? `¡Resolviste los ${DESAFIOS.length}!` : `Desafío ${proxDes + 1} de ${DESAFIOS.length}`, hecho: proxDes < 0 }
+  ];
+  return `<section class="panel pila" aria-labelledby="h-seguir"><h2 id="h-seguir">Seguí donde quedaste</h2><div class="seguir">${pasos.map(p => `<a class="paso-seguir ${p.hecho ? 'hecho' : ''}" href="${p.href}">${icono(p.ico)}<span><b>${p.t}</b><span class="peq">${p.s}</span></span></a>`).join('')}</div></section>`;
+}
 V.inicio = () => {
   const dia = Math.floor(Date.now() / 864e5);
   const e = D.pokedex.especies[(dia * 37) % D.pokedex.especies.length];
@@ -100,6 +112,7 @@ V.inicio = () => {
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
   <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Soy Bruni, tu asistente. Te acompaño a explorar el mundo Pokémon: elegí por dónde empezar.</p></div></section>
   <nav class="areas" aria-label="Las seis áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
+  ${seguir()}
   <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
   <aside class="pila" aria-label="Para descubrir">
    <section class="panel pila"><h2>Pokémon del día</h2><a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a></section>
@@ -128,6 +141,22 @@ function pintarPokedex() {
   $('#ver-mas').hidden = r.length <= filtro.mostrar;
 }
 
+// Resumen corto para chicos, armado solo con datos de la Pokédex (PokéAPI) y del índice de cartas.
+function resumenNino(e, nCartas) {
+  const tn = id => (D.pokedex.tipos.find(t => t.id === id) || {}).nombre || '';
+  const y = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
+  const o = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0];
+  const t = [`${e.nombre} es un Pokémon de tipo${e.tipos.length > 1 ? 's' : ''} ${y(e.tipos.map(tn))}.`];
+  const antes = e.de && D.espPorN[e.de]; const despues = D.pokedex.especies.filter(x => x.de === e.n).map(x => x.nombre);
+  if (antes && despues.length) t.push(`Evoluciona de ${antes.nombre} y puede evolucionar en ${o(despues)}.`);
+  else if (antes) t.push(`Evoluciona de ${antes.nombre}.`);
+  else if (despues.length) t.push(`Puede evolucionar en ${o(despues)}.`);
+  else t.push('No evoluciona.');
+  if (e.leg) t.push('Es un Pokémon legendario.'); else if (e.sing) t.push('Es un Pokémon singular.'); else if (e.bebe) t.push('Es un Pokémon bebé.');
+  t.push(`Es de la generación ${ROMANO[e.gen]}.`);
+  t.push(nCartas ? `Tiene ${miles(nCartas)} carta${nCartas === 1 ? '' : 's'} en las expansiones en inglés.` : 'Todavía no tiene cartas en las expansiones en inglés que cargamos.');
+  return t.join(' ');
+}
 V.pokemon = async (arg) => {
   const e = D.espPorN[+arg]; if (!e) return V.noEncontrado();
   anotar('pokemon-' + e.n, e.nombre);
@@ -147,6 +176,7 @@ V.pokemon = async (arg) => {
     ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
     <div class="fila"><button type="button" class="boton pri" data-accion="hablar" data-texto="${esc(e.nombre + '. ' + (e.desc || ''))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton" data-accion="ir-cartas">${icono('i-cols')}Ver sus ${cartas.length} cartas</button></div>
    </div></header>
+  ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(r)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
    <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
     ${e.formas.length ? `<h3>Otras formas</h3><ul>${e.formas.map(f => `<li>${esc(f.nombre)} ${f.idioma === 'en' ? ' <span class="peq sub">(nombre en inglés)</span>' : ''} ${f.tipos.map(tipoChip).join(' ')}</li>`).join('')}</ul>` : ''}</section>
@@ -376,7 +406,7 @@ const AREAS = [
   { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
   { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · escaneá más` : 'Tu álbum y el escáner'; } },
   { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
-  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Partida guiada y contra la computadora' }
+  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Partidas, desafíos y modo familiar' }
 ];
 const tileArea = a => `<a class="area ${a.cls}" href="#${a.id}">${icono(a.ico)}<span><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span></a>`;
 const pestanas = (base, lista, actual) => `<nav class="chips pestanas" aria-label="Secciones">${lista.map(([id, t]) => `<a class="chip" href="#${base}${id ? '-' + id : ''}" ${actual === id ? 'aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
@@ -391,10 +421,11 @@ V.historia = async (arg = '') => {
   let cuerpo = '';
   if (tab === '') {
     cuerpo = `<p class="sub">${adulto() ? 'Versión para familias: con más detalles y fuentes.' : 'Tocá «Escuchar» para que Bruni te lo lea.'}</p>
-    <ol class="cuento">${D.historia.origen.map((c, i) => `<li class="panel pila capitulo"><div class="fila cap-cab"><span class="cap-n" aria-hidden="true">${i + 1}</span><h2>${esc(c.titulo)}</h2></div>
+    <p class="prog-leidos"><b>Leíste ${leidos().length} de ${D.historia.origen.length} capítulos.</b>${leidos().length === D.historia.origen.length ? ' ¡Ya conocés toda la historia de cómo nació Pokémon!' : ''}</p>
+    <ol class="cuento">${D.historia.origen.map((c, i) => `<li class="panel pila capitulo ${leidos().includes(c.id) ? 'leido' : ''}" id="cap-${esc(c.id)}"><div class="fila cap-cab"><span class="cap-n" aria-hidden="true">${leidos().includes(c.id) ? '✓' : i + 1}</span><h2>${esc(c.titulo)}</h2></div>
      <p>${esc(adulto() ? c.adulto : c.nino)}</p>
      ${adulto() ? '' : `<details><summary>Para los grandes</summary><p class="peq">${esc(c.adulto)}</p></details>`}
-     <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(c.titulo + '. ' + (adulto() ? c.adulto : c.nino))}">${icono('i-voz')}Escuchar</button>${etqEstado(c.estado)}</div>
+     <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(c.titulo + '. ' + (adulto() ? c.adulto : c.nino))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton chico" data-leido="${esc(c.id)}" aria-pressed="${leidos().includes(c.id)}">${leidos().includes(c.id) ? '✓ Ya lo leí' : 'Marcar como leído'}</button>${etqEstado(c.estado)}</div>
      <p class="peq sub fuente">Fuente: ${citar(c.fuentes)}</p></li>`).join('')}</ol>`;
   } else if (tab === 'linea') {
     const hs = D.historia.hitos.filter(h => !filtroHito || h.cat === filtroHito);
@@ -595,6 +626,7 @@ const LECCIONES = [
    ej: [] }
 ];
 const ESTADOS_ESP = [['Dormido', 'No puede atacar ni retirarse. Entre turnos se tira una moneda: si sale cara, se despierta.'], ['Quemado', 'Entre turnos recibe 2 contadores de daño y se tira una moneda: si sale cara, se cura.'], ['Confundido', 'Antes de atacar tira una moneda: si sale cruz, el ataque no funciona y se pone 3 contadores de daño a sí mismo.'], ['Paralizado', 'No puede atacar ni retirarse. Se cura al terminar el siguiente turno de su dueño.'], ['Envenenado', 'Entre turnos recibe 1 contador de daño.']];
+const leidos = () => (estado.aj.leidos = estado.aj.leidos || []);
 function progresoAcademia() { return (estado.aj.academiaTcg = estado.aj.academiaTcg || {}); }
 async function visualLeccion(ver) {
   if (ver === 'tablero') return TABLERO();
@@ -891,6 +923,7 @@ document.addEventListener('click', async ev => {
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
   if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.des || d.desJ !== undefined) { await accionDesafio(b); return; }
+  if (d.leido) { const L = leidos(); const i = L.indexOf(d.leido); if (i < 0) L.push(d.leido); else L.splice(i, 1); guardar(); const y = scrollY; $('#main').innerHTML = await V.historia(''); scrollTo(0, y); const nb = document.querySelector(`[data-leido="${CSS.escape(d.leido)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.resp) { responder(b); return; }
   if (d.jugada) { jugar(d.jugada); return; }
   if (d.hito !== undefined) { filtroHito = d.hito; ruta(); return; }

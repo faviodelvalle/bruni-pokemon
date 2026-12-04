@@ -127,6 +127,14 @@ async function revisar(p) {
     t('familiar: la partida termina con un ganador', /¡Ganó Jugador [12]!/.test(await r.textContent('#libre-panel')), (await r.textContent('#libre-panel')).slice(0, 60));
     t('familiar: se pasan el dispositivo en cada turno', pases >= 3, pases);
     t('familiar: el registro nombra a cada jugador', (await r.textContent('.registro')).includes('Jugador'));
+    // Tanda 6: seguir donde quedaste, resumen de la Pokédex, capítulos leídos
+    await r.goto(BASE + 'index.html#pokemon-25'); await r.waitForSelector('#h-bruni');
+    { const txt = await r.textContent('#h-bruni + p'); t('Pokédex: resumen para chicos con datos de la ficha', txt.includes('tipo Eléctrico') && txt.includes('Evoluciona de Pichu') && txt.includes('Raichu') && txt.includes('generación I'), txt); }
+    await r.goto(BASE + 'index.html#pokemon-150'); await r.waitForSelector('#h-bruni'); t('Pokédex: Mewtwo legendario y sin evolución', /No evoluciona\. Es un Pokémon legendario/.test(await r.textContent('#h-bruni + p')));
+    await r.goto(BASE + 'index.html#historia'); await r.waitForSelector('[data-leido]'); await r.locator('[data-leido]').first().click(); await r.waitForSelector('.capitulo.leido');
+    t('Historia: marcar un capítulo como leído', (await r.textContent('.prog-leidos')).includes('Leíste 1 de 10') && (await r.getAttribute('[data-leido]', 'aria-pressed')) === 'true');
+    await r.goto(BASE + 'index.html#inicio'); await r.waitForSelector('#h-seguir');
+    { const sg = await r.textContent('.seguir'); t('Inicio: «Seguí donde quedaste» con el progreso real', sg.includes('Leíste 1 de 10') && /¡Resolviste los 5!/.test(sg), sg); }
     for (const v of ['aprender-4', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
     t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
     await c3.close(); }

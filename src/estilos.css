@@ -369,3 +369,11 @@ button.loseta.l1{background:var(--s-pok)}button.loseta.l6{background:var(--s-aca
 .estado-poke.par{background:#FFE45C;color:#1E2A44}
 .estado-poke.pro{background:#BDEBFF;color:#1E2A44}
 .ataques-info summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.seguir{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:768px){.seguir{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.paso-seguir{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border-radius:18px;background:var(--sup);border:1px solid var(--borde);text-decoration:none;color:inherit}
+.paso-seguir svg{width:28px;height:28px;flex:none}
+.paso-seguir > span{display:grid;gap:2px}
+.paso-seguir.hecho{background:var(--verdeS)}
+.capitulo.leido{border-color:var(--verde)}
+.capitulo.leido .cap-n{background:var(--verde);color:#fff}
