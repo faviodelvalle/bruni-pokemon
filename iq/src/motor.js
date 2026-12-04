@@ -41,6 +41,7 @@
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      tests: [],              // tests de conocimiento: {fecha, aciertos, total, temas:{id:[ok,total]}, ids}
       repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
       config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
@@ -59,6 +60,7 @@
     e.mejorRacha = Math.max(0, Number(e.mejorRacha) || 0);
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
     e.repasos = Math.max(0, Number(e.repasos) || 0);
+    if (!Array.isArray(e.tests)) e.tests = [];
     /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
     for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
@@ -211,6 +213,8 @@
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen && q.imagen.modo === 'silueta'; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'me-supere', nombre: 'Me superé', meta: 1, pista: 'Repetí el test de conocimiento y sacá más que la primera vez.',
+      cuenta: function (e) { var t = e.tests || []; return t.length >= 2 && t[t.length - 1].aciertos > t[0].aciertos ? 1 : 0; } },
     { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
       cuenta: function (e) { return e.repasos || 0; } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
@@ -277,6 +281,46 @@
   function ganadorDuelo(d) {
     var a = d.jugadores[0].puntos, b = d.jugadores[1].puntos;
     return a === b ? -1 : (a > b ? 0 : 1);
+  }
+
+  /* Test de conocimiento: 12 preguntas, 2 por cada tema de la ruleta (una fácil y una intermedia),
+     sin imágenes (funciona sin conexión). Cada test usa preguntas distintas de los anteriores mientras se pueda,
+     así se mide lo que el chico sabe y no lo que memorizó del test. No suma XP ni cambia el repaso. */
+  var TEST_DIFS = ['facil', 'intermedio'];
+  function nuevoTest(banco, estado, r) {
+    r = r || Math.random;
+    var usadas = {};
+    (estado.tests || []).forEach(function (t) { (t.ids || []).forEach(function (id) { usadas[id] = 1; }); });
+    var preguntas = [];
+    RULETA.forEach(function (seg) {
+      TEST_DIFS.forEach(function (dif) {
+        var pool = banco.filter(function (q) { return !q.imagen && q.dificultad === dif && seg.categorias.indexOf(q.categoria) >= 0 && preguntas.indexOf(q) < 0; });
+        if (!pool.length) pool = banco.filter(function (q) { return !q.imagen && seg.categorias.indexOf(q.categoria) >= 0 && preguntas.indexOf(q) < 0; });
+        var nuevas = pool.filter(function (q) { return !usadas[q.id]; });
+        var q = mezclar(nuevas.length ? nuevas : pool, r)[0];
+        if (q) preguntas.push({ q: q, tema: seg.id });
+      });
+    });
+    return { preguntas: mezclar(preguntas, r), i: 0, elegidas: [] };
+  }
+  function terminarTest(estado, test, fecha) {
+    var temas = {}, aciertos = 0;
+    RULETA.forEach(function (seg) { temas[seg.id] = [0, 0]; });
+    test.preguntas.forEach(function (p, i) {
+      var ok = test.elegidas[i] === p.q.correcta;
+      temas[p.tema][1]++; if (ok) { temas[p.tema][0]++; aciertos++; }
+    });
+    var res = { fecha: fecha, aciertos: aciertos, total: test.preguntas.length, temas: temas, ids: test.preguntas.map(function (p) { return p.q.id; }) };
+    estado.tests = (estado.tests || []).concat([res]).slice(-30);
+    return res;
+  }
+  /* Evolución: primer test, último y diferencia, total y por tema. */
+  function evolucionTests(estado) {
+    var t = estado.tests || [];
+    if (!t.length) return null;
+    var a = t[0], b = t[t.length - 1], temas = {};
+    RULETA.forEach(function (seg) { temas[seg.id] = { primero: (a.temas[seg.id] || [0, 0])[0], ultimo: (b.temas[seg.id] || [0, 0])[0], total: (b.temas[seg.id] || [0, 2])[1] }; });
+    return { cantidad: t.length, primero: a, ultimo: b, mejora: b.aciertos - a.aciertos, temas: temas };
   }
 
   function terminarPartida(estado, banco, ahora, esDelDia, fechaLocal) {
@@ -347,6 +391,6 @@
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });

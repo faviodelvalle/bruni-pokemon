@@ -130,7 +130,7 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
@@ -189,7 +189,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + repasoArea() +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + testArea() + repasoArea() +
     '<button class="area tinta-celeste" data-jugar="chicos">' + ico('estrella') + '<span><b>' + esc(T.modos.chicos[0]) + '</b><small>' + esc(T.modos.chicos[1]) + '</small></span></button>' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
@@ -652,11 +652,92 @@ V.diploma = () => {
   $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
+/* ---------- Test de conocimiento (día 1 y repeticiones para medir el avance) ---------- */
+let test = null;
+const testArea = () => {
+  const t = E.tests || [], u = t[t.length - 1];
+  return '<a class="area tinta-amarillo' + (t.length ? '' : ' repaso-hoy') + '" href="#test">' + ico('progreso') + '<span><b>' + esc(t.length ? T.testT : T.testDia1) + '</b><small>' +
+    esc(t.length ? T.testUltimo.replace('{a}', u.aciertos).replace('{n}', u.total) + ' ' + T.testOtra : T.testDia1Sub) + '</small></span></a>';
+};
+const nombreTema = id => seg(id).nombre;
+V.test = () => {
+  if (test && test.resultado) return testResultado();
+  if (!test) {
+    const t = E.tests || [];
+    vista('test', '<div class="cab"><div><h1>' + esc(t.length ? T.testT : T.testDia1) + '</h1><p class="muted">' + esc(T.testSub) + '</p></div></div>' +
+      '<div class="tarjeta" style="display:grid;gap:14px"><ul class="estrellas">' + M.RULETA.map(r => '<li style="--c:var(--celeste)">' + ico('estrella') + '<span>' + esc(r.nombre) + '<small>2 ' + esc(T.preguntas) + '</small></span></li>').join('') + '</ul>' +
+      '<p>' + esc(T.testRepetir) + '</p>' + (t.length ? '<p><b>' + esc(T.testUltimo.replace('{a}', t[t.length - 1].aciertos).replace('{n}', t[t.length - 1].total)) + '</b></p>' : '') +
+      '<div class="fila"><button class="btn" id="b-test">' + ico('jugar') + esc(T.testEmpezar) + '</button>' + (t.length ? '<a class="btn sec" href="#progreso">' + esc(T.testVerEvol) + '</a>' : '') + '</div></div>', T.testT);
+    $('#b-test').onclick = () => { test = M.nuevoTest(BANCO, E); render(); };
+    return;
+  }
+  const p = test.preguntas[test.i], q = p.q, n = test.preguntas.length, letras = q.tipo === 'vf' ? ['V', 'F'] : ['A', 'B', 'C', 'D'];
+  const elegida = test.elegidas[test.i];
+  vista('test', '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
+    '<div class="info"><span>' + esc(T.testT + ' · ' + T.preguntaN.replace('{i}', test.i + 1).replace('{n}', n)) + '</span>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + test.i + '"><i style="width:' + Math.round(test.i / n * 100) + '%"></i></div></div></div>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div class="ilus">' + ico(catIco(q.categoria)) + '</div>' +
+    '<div class="meta"><span class="pill">' + esc(nombreTema(p.tema)) + '</span></div></div>' +
+    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
+    (E.config.voz && vozDisponible() ? '<div class="fila"><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
+    respuestasHTML(q, letras) +
+    '<div class="fila"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div>', T.testT);
+  const marcar = k => document.querySelectorAll('.resp').forEach(b => { const si = +b.dataset.k === k; b.classList.toggle('elegida', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); b.querySelector('.estado').textContent = si ? T.testElegida : ''; });
+  document.querySelectorAll('.resp').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (elegida !== undefined) marcar(elegida);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-salir') return confirmar(T.salirT, T.testSalirD, T.salirSi, () => { test = null; location.hash = 'inicio'; });
+    if (b.id === 'b-voz') return hablar(leerPregunta(q, letras));
+    if (b.classList.contains('resp')) { test.elegidas[test.i] = +b.dataset.k; marcar(+b.dataset.k); const s = $('#b-tsig'); s.disabled = false; return; }
+    if (b.id === 'b-tsig') {
+      if (test.elegidas[test.i] === undefined) return;
+      if (test.i + 1 >= n) { test.resultado = M.terminarTest(E, test, hoy()); test.nuevas = M.revisarMedallas(E, BANCO); guardar(); pintarMarco('test'); }
+      else test.i++;
+      render();
+    }
+  };
+  window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
+};
+function testResultado() {
+  const r = test.resultado, ev = M.evolucionTests(E);
+  const msg = ev.cantidad === 1 ? T.testResPrimero : ev.mejora > 0 ? T.testResMejor.replace('{d}', ev.mejora) : ev.mejora === 0 ? T.testResIgual : T.testResMenos;
+  vista('test', '<section class="tarjeta test-res" aria-labelledby="t-res">' + BRU + '<h1 id="t-res" tabindex="-1">' + esc(T.testRes.replace('{a}', r.aciertos).replace('{n}', r.total)) + '</h1><p>' + esc(msg) + '</p>' +
+    (test.nuevas && test.nuevas.length ? '<p class="gana-estrella">' + ico('medallas') + esc(T.nuevaMedalla) + ' ' + test.nuevas.map(m => esc(m.nombre)).join(', ') + '</p>' : '') + '</section>' +
+    '<section class="tarjeta" style="display:grid;gap:12px" aria-labelledby="t-tema"><h2 id="t-tema">' + esc(T.testPorTema) + '</h2><ul class="cat-prog">' + M.RULETA.map(sg => {
+      const v = r.temas[sg.id];
+      return '<li><div class="l"><span>' + esc(sg.nombre) + '</span><span>' + v[0] + ' / ' + v[1] + '</span></div><div class="barra" role="progressbar" aria-label="' + esc(sg.nombre) + '" aria-valuemin="0" aria-valuemax="' + v[1] + '" aria-valuenow="' + v[0] + '"><i style="width:' + Math.round(v[0] / (v[1] || 1) * 100) + '%"></i></div></li>';
+    }).join('') + '</ul></section>' +
+    '<div class="fila"><a class="btn" href="#progreso">' + ico('progreso') + esc(T.testVerEvol) + '</a><a class="btn sec" href="#inicio">' + esc(T.volverInicio) + '</a></div>' +
+    '<section aria-labelledby="t-tresp" style="display:grid;gap:12px"><h2 id="t-tresp">' + esc(T.testRespuestas) + '</h2><ol class="repaso">' + test.preguntas.map((p, i) => {
+      const q = p.q, ok = test.elegidas[i] === q.correcta;
+      return '<li><b>' + esc(q.enunciado) + '</b><span class="' + (ok ? 'ok' : 'mal') + '">' + (ok ? ico('ok') + ' ' + esc(T.respondisteBien) : ico('mal') + ' ' + esc(T.testTuRespuesta) + ': ' + esc(q.opciones[test.elegidas[i]]) + '. ' + esc(T.laCorrecta) + ': ' + esc(q.opciones[q.correcta])) + '</span><span>' + esc(q.explicacion) + '</span></li>';
+    }).join('') + '</ol></section>', T.testT);
+  $('#main').onclick = ev => { if (ev.target.closest('a')) test = null; };
+  $('#t-res').focus();
+}
+/* Progreso: gráfico de barras de cada test (correctas de 12) y comparación por tema entre el primero y el último. */
+const evolucionHTML = () => {
+  const ev = M.evolucionTests(E);
+  if (!ev) return '<section class="tarjeta" style="display:grid;gap:12px" aria-labelledby="t-evol"><h2 id="t-evol">' + esc(T.evolT) + '</h2><p>' + esc(T.evolVacio) + '</p><a class="btn" href="#test">' + ico('jugar') + esc(T.evolHacer) + '</a></section>';
+  const t = (E.tests || []).slice(-8), W = 288, H = 160, bw = Math.min(30, (W - 40) / t.length - 8);
+  const barras = t.map((x, i) => { const h = Math.round(x.aciertos / x.total * (H - 40)), cx = 30 + (i + .5) * ((W - 40) / t.length);
+    return '<rect x="' + (cx - bw / 2) + '" y="' + (H - 22 - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="#7B5CFF"/><text x="' + cx + '" y="' + (H - 26 - h) + '" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">' + x.aciertos + '</text>' +
+      '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="14" fill="currentColor">' + esc(x.fecha.slice(8, 10) + '/' + x.fecha.slice(5, 7)) + '</text>'; }).join('');
+  return '<section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-evol"><h2 id="t-evol">' + esc(T.evolT) + '</h2>' +
+    '<p><b>' + esc(T.evolResumen.replace('{p}', ev.primero.aciertos).replace('{u}', ev.ultimo.aciertos).replace(/\{n\}/g, ev.ultimo.total)) + '</b></p>' +
+    '<svg class="evol-graf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T.evolGrafico + ': ' + t.map(x => x.fecha + ' ' + x.aciertos + '/' + x.total).join(', ')) + '"><line x1="24" y1="' + (H - 22) + '" x2="' + (W - 6) + '" y2="' + (H - 22) + '" stroke="currentColor" stroke-width="2"/>' + barras + '</svg>' +
+    '<table class="evol-tabla"><caption class="sr">' + esc(T.testPorTema) + '</caption><thead><tr><th scope="col">' + esc(T.evolTema) + '</th><th scope="col">' + esc(T.evolPrimero) + '</th><th scope="col">' + esc(T.evolUltimo) + '</th></tr></thead><tbody>' +
+    M.RULETA.map(sg => { const v = ev.temas[sg.id]; return '<tr><th scope="row">' + esc(sg.nombre) + '</th><td>' + v.primero + ' / ' + v.total + '</td><td>' + v.ultimo + ' / ' + v.total + (v.ultimo > v.primero ? ' ' + ico('ok') : '') + '</td></tr>'; }).join('') +
+    '</tbody></table><a class="btn sec" href="#test">' + ico('jugar') + esc(T.testOtra) + '</a></section>';
+};
+
 V.progreso = () => {
   const nv = M.nivelDe(E.xp), est = M.estadisticas(E, BANCO);
   const etiqueta = { nueva: T.estNueva, dominada: T.estDominada, practicar: T.estPracticar, 'en-curso': T.estCurso };
   vista('progreso', '<div class="cab"><div><h1>' + esc(T.nav.progreso) + '</h1><p class="muted">' + esc(T.progSub) + '</p></div></div>' +
     '<div class="marcador"><div class="dato tinta-amarillo"><b>' + num(E.xp) + '</b><span>XP</span></div><div class="dato tinta-celeste"><b>' + num(aprendidas()) + ' / ' + num(BANCO.length) + '</b><span>' + esc(T.datosAprendidos) + '</span></div><div class="dato tinta-verde"><b>' + num(E.partidas) + '</b><span>' + esc(T.partidas) + '</span></div></div>' +
+    evolucionHTML() +
     '<div class="grid dos"><section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-niv"><h2 id="t-niv">' + esc(T.niveles) + '</h2>' + nivelHTML() + '<ol class="escalera">' +
     M.NIVELES.map((n, i) => '<li class="' + (i === nv.indice ? 'actual' : i < nv.indice ? 'hecho' : '') + '"' + (i === nv.indice ? ' aria-current="step"' : '') + '><span>' + (i < nv.indice ? ico('ok') : '') + ' ' + esc(n.nombre) + '</span><span>' + num(n.xp) + ' XP</span></li>').join('') + '</ol>' +
     '<p class="muted">' + esc(T.xpRegla) + '</p></section>' +
@@ -697,7 +778,7 @@ function render() {
   $('#main').onclick = null;
   pintarMarco(nombre);
   V[nombre](param);
-  if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo') { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+  if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo' && !(nombre === 'test' && test)) { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
   render.previo = nombre;
 }
 window.addEventListener('hashchange', render);

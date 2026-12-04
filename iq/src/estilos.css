@@ -350,3 +350,13 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .resp.resp-img .txt{flex:none}
 .resp.resp-img .estado{white-space:normal;justify-content:center}
 .nombre-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Test de conocimiento y evolución ---------- */
+.resp.elegida{border-width:3px;border-color:var(--focus);background:var(--celeste)}
+.resp.elegida .estado{color:var(--ink)}
+.test-res{display:grid;gap:12px;justify-items:start}
+.test-res .bru{width:84px;height:84px}
+.evol-graf{width:100%;max-width:520px;height:auto;color:var(--ink)}
+.evol-tabla{width:100%;border-collapse:collapse;font-size:1rem}
+.evol-tabla th,.evol-tabla td{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left}
+.evol-tabla td .ico{width:1.1em;height:1.1em;color:var(--ok);vertical-align:-.15em}

@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'test', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -64,6 +64,16 @@ async function irA(p, v) {
     for (let i = 1; i < 6; i++) { await p.click('#b-seguir'); await p.click('.resp >> nth=0'); }
     await p.click('#b-seguir'); await p.waitForSelector('#t-res'); return;
   }
+  if (v.startsWith('test') || v === 'progreso-evol') {
+    await p.goto(URL + '#inicio'); await p.goto(URL + '#test');
+    if (v === 'test') return;
+    if (!(await p.locator('#b-test').count())) { await p.reload(); await p.waitForSelector('#b-test'); }
+    await p.click('#b-test'); await p.waitForSelector('.resp');
+    if (v === 'test-pregunta') { await p.click('.resp >> nth=0'); return; }
+    for (let i = 0; i < 12; i++) { await p.click('.resp >> nth=0'); await p.click('#b-tsig'); }
+    await p.waitForSelector('#t-res'); if (v === 'test-resultado') return;
+    await p.click('a[href="#progreso"].btn'); await p.waitForSelector('.evol-graf'); return;
+  }
   if (v === 'elegir' || v === 'elegir-respondida') {
     await p.goto(URL + '#inicio');
     await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || IQMotor.estadoInicial(); IQ_DATOS.preguntas.forEach(q => { if (!(q.imagen && q.imagen.modo === 'elegir')) e.preguntas[q.id] = { ok: 1, fallos: 0, aprendida: true }; }); localStorage.setItem('iqbruno.estado.v1', JSON.stringify(e)); });
@@ -109,7 +119,7 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (['inicio', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -204,6 +214,24 @@ async function funcional(nav) {
   await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="chicos"])');
   registrar(await p.locator('#fs-dif[disabled]').count() === 1 && await p.locator('#fs-cat[disabled]').count() === 1, 'chicos: en Jugar se bloquean dificultad y categoría');
   registrar(!(await p.locator('#b-empezar').isDisabled()), 'chicos: se puede empezar desde Jugar');
+  // Test de conocimiento: el día 1 se ofrece en el inicio, no suma XP y la evolución se ve en Progreso
+  await p.goto(URL + '#inicio');
+  registrar((await p.locator('a.area[href="#test"]').innerText()).includes('Test del día 1'), 'test: el inicio ofrece el test del día 1');
+  const xpT = await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp);
+  await p.click('a.area[href="#test"]'); await p.click('#b-test'); await p.waitForSelector('.resp');
+  registrar(await p.locator('#b-tsig[disabled]').count() === 1, 'test: Siguiente espera una respuesta');
+  for (let i = 0; i < 12; i++) {
+    const k = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const o = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); return IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === o.join()).correcta; });
+    await p.click(`.resp[data-k="${i < 7 ? k : (k + 1) % (await p.locator('.resp').count())}"]`);
+    if (i === 0) registrar(await p.locator('.resp[aria-pressed="true"]').count() === 1 && await p.locator('.resp.es-ok').count() === 0, 'test: marca la elegida sin decir si está bien');
+    await p.click('#b-tsig');
+  }
+  await p.waitForSelector('#t-res');
+  registrar((await p.locator('#t-res').innerText()).includes('7 de 12'), 'test: resultado 7 de 12');
+  registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp) === xpT, 'test: no suma XP');
+  await p.click('a[href="#progreso"].btn'); await p.waitForSelector('.evol-graf');
+  registrar((await p.locator('.evol-graf rect').count()) === 1 && (await p.locator('.evol-tabla tbody tr').count()) === 6, 'test: Progreso muestra el gráfico y los 6 temas');
+  await p.goto(URL + '#inicio'); registrar((await p.locator('a.area[href="#test"]').innerText()).includes('7 de 12'), 'test: el inicio muestra el último resultado');
   // «¿Cuál de estos es…?»: 4 imágenes, el nombre aparece al responder y Bruni no lee las opciones
   const copiaE = await p.evaluate(() => localStorage.getItem('iqbruno.estado.v1'));
   await irA(p, 'elegir');
