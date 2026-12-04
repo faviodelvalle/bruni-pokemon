@@ -1,0 +1,554 @@
+/* IQ Bruno Pokémon · Interfaz (vistas, navegación, accesibilidad). Depende de IQMotor, IQ_DATOS e IQ_TEXTOS. */
+{
+document.documentElement.lang = 'es';
+const M = window.IQMotor, D = window.IQ_DATOS, T = window.IQ_TEXTOS.es;
+const BANCO = D.preguntas;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n).toLocaleString('es-AR');
+const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+/* ---------- iconos propios (trazos simples, sin arte de terceros) ---------- */
+const P = {
+  inicio: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  jugar: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
+  aprender: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
+  enciclopedia: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  colecciones: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3h9a2 2 0 0 1 2 2v12"/>',
+  desafios: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  medallas: '<path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/>',
+  progreso: '<path d="M4 20h16"/><path d="M7 16v-4M12 16V8M17 16V5"/>',
+  amigos: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15.5 14.2c3 .1 5.5 2.4 5.5 5.8"/>',
+  ajustes: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  rayo: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  evol: '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="12" r="4"/><path d="M9.5 12h3"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  capas: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  bombilla: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  ficha: '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3.5"/><path d="M8 17h8"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  mal: '<path d="M6 6l12 12M18 6L6 18"/>',
+  voz: '<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+  estrella: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+  atras: '<path d="M15 5l-7 7 7 7"/>',
+  candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  vf: '<path d="M4 12.5l3 3 5-6"/><path d="M14 9l6 6M20 9l-6 6"/>',
+  libro: '<path d="M6 3h11a2 2 0 0 1 2 2v14H7.5A2.5 2.5 0 0 0 5 21.5V4a1 1 0 0 1 1-1z"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19"/><path d="M9 7h6M9 10.5h4"/>',
+  ruleta: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><circle cx="12" cy="12" r="2.2"/>',
+  racha: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.6 2.3 3C11 9 11.2 5.8 12 3z"/>',
+  ayuda: '<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.2-1.5 2.2v.6"/><circle cx="12" cy="18" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9.5"/>'
+};
+const ico = (n, extra) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"' + (extra || '') + '>' + (P[n] || P.estrella) + '</svg>';
+const CAT = {
+  'Conocé los Pokémon': ['ficha', 'amarillo'], 'Tipos y habilidades': ['rayo', 'celeste'], 'Evoluciones': ['evol', 'verde'],
+  'Generaciones': ['reloj', 'rojo'], 'Regiones': ['mapa', 'verde'], 'Datos curiosos Pokémon': ['bombilla', 'amarillo'], 'Historia Pokémon': ['libro', 'celeste'],
+  'Años de lanzamiento': ['calendario', 'celeste'], 'Colecciones de cartas': ['colecciones', 'rojo'], 'Expansiones': ['capas', 'verde']
+};
+const catIco = c => (CAT[c] || ['estrella'])[0];
+const catTinta = c => 'tinta-' + (CAT[c] || [0, 'amarillo'])[1];
+const CATEGORIAS = Object.keys(CAT).filter(c => BANCO.some(q => q.categoria === c));
+const DIF = { facil: 'Fácil', intermedio: 'Intermedio', avanzado: 'Avanzado' };
+
+/* Mascota: Bruni, el asistente de toda la app BRUNI (dibujo propio, sin arte de terceros). */
+const BRU = '<svg class="bru" viewBox="0 0 120 120" role="img" aria-label="' + esc(T.bru) + '"><rect x="74" y="78" width="16" height="40" rx="8" transform="rotate(-40 82 98)" fill="#FF7A3D" stroke="#1E2A44" stroke-width="4"/>' +
+  '<circle cx="52" cy="52" r="40" fill="#BDEBFF" stroke="#1E2A44" stroke-width="5"/><circle cx="52" cy="52" r="31" fill="#E9F8FF"/><path d="M30 36 a26 26 0 0 1 18 -12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<circle cx="41" cy="52" r="6" fill="#1E2A44"/><circle cx="63" cy="52" r="6" fill="#1E2A44"/><circle cx="43" cy="50" r="2" fill="#fff"/><circle cx="65" cy="50" r="2" fill="#fff"/>' +
+  '<circle cx="33" cy="62" r="5" fill="#FF9DB0"/><circle cx="71" cy="62" r="5" fill="#FF9DB0"/><path d="M44 64 q8 8 16 0" stroke="#1E2A44" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+
+const medallaSVG = (i, ganada) => {
+  const cols = ['#FFE28A', '#B8DDF5', '#C8E8BC', '#F6B4B4'];
+  const c = ganada ? cols[i % 4] : '#D9D3C7';
+  return '<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M24 4h10l6 22H30zM48 4H38l-6 22h10z" fill="' + (ganada ? '#F6B4B4' : '#C9C2B4') + '" stroke="#344054" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="36" cy="44" r="22" fill="' + c + '" stroke="#344054" stroke-width="3"/><circle cx="36" cy="44" r="14" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="3 4"/>' +
+    (ganada ? '<path d="M36 34l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L36 50.8l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z" fill="#fff" stroke="#344054" stroke-width="2.5" stroke-linejoin="round"/>'
+      : '<rect x="29" y="42" width="14" height="11" rx="2" fill="none" stroke="#344054" stroke-width="2.5"/><path d="M31.5 42v-3a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#344054" stroke-width="2.5"/>') + '</svg>';
+};
+
+/* ---------- almacenamiento local (adaptador; reemplazable por IndexedDB) ---------- */
+const CLAVE = 'iqbruno.estado.v1';
+const Almacen = {
+  ok: true,
+  leer() { try { const t = localStorage.getItem(CLAVE); return t ? JSON.parse(t) : null; } catch (e) { this.ok = false; return null; } },
+  guardar(e) { try { localStorage.setItem(CLAVE, JSON.stringify(e)); this.ok = true; } catch (err) { this.ok = false; } },
+  borrar() { try { localStorage.removeItem(CLAVE); } catch (e) { } }
+};
+let E = M.normalizar(Almacen.leer());
+const guardar = () => Almacen.guardar(E);
+let partida = null;      // {preguntas, i, respuestas:[{id, elegida, correcta, xp}], xp, origen, delDia, racha, ayudas, ruleta}
+let filtroEnc = { q: '', tipo: '', gen: '', fav: false };
+
+/* ---------- preferencias visuales ---------- */
+function aplicarConfig() {
+  const r = document.documentElement, c = E.config;
+  if (c.tema === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', c.tema);
+  r.setAttribute('data-texto', c.texto);
+  r.setAttribute('data-anim', c.animaciones ? 'si' : 'no');
+  document.body.classList.toggle('anim', !!c.animaciones);
+}
+const vozDisponible = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+function hablar(texto) {
+  if (!vozDisponible()) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { }
+}
+let audio = null;
+function sonar(ok) {
+  if (!E.config.sonidos) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sine'; o.frequency.value = ok ? 660 : 330;
+    g.gain.setValueAtTime(0.0001, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.12, audio.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.25);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.26);
+  } catch (e) { }
+}
+function avisar(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+function confirmar(titulo, texto, si, accion) {
+  const v = document.createElement('div'); v.className = 'velo';
+  v.innerHTML = '<div class="dialogo" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d"><h2 id="dlg-t">' + esc(titulo) + '</h2><p id="dlg-d">' + esc(texto) +
+    '</p><div class="fila"><button class="btn sec" data-r="no">' + esc(T.cancelar) + '</button><button class="btn" data-r="si">' + esc(si) + '</button></div></div>';
+  const previo = document.activeElement;
+  const cerrar = () => { v.remove(); document.removeEventListener('keydown', tecla); previo && previo.focus && previo.focus(); };
+  const tecla = ev => {
+    if (ev.key === 'Escape') cerrar();
+    if (ev.key === 'Tab') { const b = v.querySelectorAll('button'); if (ev.shiftKey && document.activeElement === b[0]) { ev.preventDefault(); b[1].focus(); } else if (!ev.shiftKey && document.activeElement === b[1]) { ev.preventDefault(); b[0].focus(); } }
+  };
+  v.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { cerrar(); if (b.dataset.r === 'si') accion(); } else if (ev.target === v) cerrar(); });
+  document.addEventListener('keydown', tecla);
+  document.body.appendChild(v); v.querySelector('[data-r=no]').focus();
+}
+
+/* ---------- cabecera y navegación ---------- */
+const TABS = [['inicio', 'inicio', T.nav.inicio], ['jugar', 'jugar', T.nav.jugar], ['aprender', 'aprender', T.nav.aprender], ['medallas', 'medallas', T.nav.medallas], ['progreso', 'progreso', T.nav.progreso]];
+function pintarMarco(vista) {
+  const nv = M.nivelDe(E.xp);
+  $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
+  $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', desafios: 'jugar', amigos: 'jugar' }[vista];
+  const act = base === undefined ? vista : base;
+  $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
+}
+
+/* ---------- vistas ---------- */
+const V = {};
+const vista = (id, html, titulo) => { document.title = (titulo ? titulo + ' · ' : '') + 'IQ Bruno Pokémon'; $('#main').innerHTML = html + pie(); };
+const pie = () => '<footer class="pie"><p>' + esc(T.pie1) + '</p><p>' + esc(T.pie2) + ' <a href="https://pokeapi.co/">PokéAPI</a> · <a href="https://github.com/tcgdex/cards-database">TCGdex</a>. ' + esc(T.pie3) + '</p></footer>';
+const nivelHTML = () => {
+  const nv = M.nivelDe(E.xp), pct = Math.round(nv.progreso * 100);
+  return '<div class="nivel"><div class="nums"><span>' + esc(T.nivel) + ': ' + esc(nv.actual.nombre) + '</span><span>' + num(E.xp) + ' XP</span></div>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.progresoNivel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+    '<p class="muted">' + (nv.siguiente ? esc(T.faltan.replace('{n}', num(nv.faltan)).replace('{nivel}', nv.siguiente.nombre)) : esc(T.nivelMax)) + '</p></div>';
+};
+const aprendidas = () => BANCO.filter(q => E.preguntas[q.id] && E.preguntas[q.id].aprendida).length;
+/* Días seguidos (se cuentan si jugó hoy o ayer) y mejor racha de respuestas. */
+const diasSeguidos = () => { const d = E.dias || {}; if (!d.ultimo) return 0; const ayer = new Date(Date.now() - 864e5); const a = ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0'); return d.ultimo === hoy() || d.ultimo === a ? d.seguidos : 0; };
+const logrosHTML = () => '<ul class="logros"><li>' + ico('racha') + '<span><b>' + num(diasSeguidos()) + '</b> ' + esc(diasSeguidos() === 1 ? T.diaSeguido : T.diasSeguidos) + '</span></li><li>' + ico('rayo') + '<span>' + esc(T.mejorRacha) + ': <b>' + num(E.mejorRacha || 0) + '</b></span></li></ul>';
+
+V.inicio = () => {
+  const nombre = E.alias || T.explorador;
+  const dia = M.desafioDelDia(BANCO, hoy()), diaHecho = E.diaCompletado === hoy();
+  const ult = E.ultimos.map(id => BANCO.find(q => q.id === id)).filter(Boolean).slice(0, 3);
+  const AREAS = [
+    ['jugar', 'jugar', 'amarillo', T.areas.jugar], ['aprender', 'aprender', 'celeste', T.areas.aprender],
+    ['enciclopedia', 'enciclopedia', 'verde', T.areas.enciclopedia], ['colecciones', 'colecciones', 'rojo', T.areas.colecciones],
+    ['desafios', 'desafios', 'amarillo', T.areas.desafios], ['medallas', 'medallas', 'celeste', T.areas.medallas],
+    ['progreso', 'progreso', 'verde', T.areas.progreso], ['amigos', 'amigos', 'rojo', T.areas.amigos], ['ajustes', 'ajustes', 'amarillo', T.areas.familia]
+  ];
+  vista('inicio',
+    '<section class="hola" aria-labelledby="t-hola">' +
+    '<div class="heroe">' + BRU + '<div style="display:grid;gap:14px"><h1 id="t-hola">' + esc(T.hola.replace('{n}', nombre)) + '</h1><p>' + esc(T.holaSub) + '</p>' +
+    '<div class="fila"><a class="btn" href="#ruleta">' + ico('ruleta') + esc(T.ruletaIr) + '</a><button class="btn sec" data-jugar="continuar">' + ico('jugar') + esc(T.continuar) + '</button>' +
+    '<button class="btn sec" data-jugar="dia">' + ico('desafios') + esc(diaHecho ? T.diaHecho : T.dia) + '</button></div>' +
+    '<p class="muted" style="color:var(--ink)">' + esc(T.diaOpcional) + '</p></div></div>' +
+    '<div class="tarjeta" style="display:grid;gap:16px;align-content:start"><h2>' + esc(T.tuNivel) + '</h2>' + nivelHTML() +
+    '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
+    '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
+    (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' +
+    AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
+      (a[0] === 'amigos' ? '<span class="pill pronto">' + esc(T.pronto) + '</span>' : '') + '</a>').join('') + '</div></section>' +
+    '<section aria-labelledby="t-cats" style="display:grid;gap:14px"><h2 id="t-cats">' + esc(T.categorias) + '</h2><div class="cats">' +
+    CATEGORIAS.map(c => '<button class="cat" data-cat="' + esc(c) + '">' + ico(catIco(c)) + esc(c) + '</button>').join('') + '</div></section>' +
+    '<section aria-labelledby="t-ult" style="display:grid;gap:14px"><h2 id="t-ult">' + esc(T.ultimos) + '</h2>' +
+    (ult.length ? '<ul class="saber">' + ult.map(q => '<li>' + ico('ok') + '<span>' + esc(q.explicacion) + '</span></li>').join('') + '</ul>' : '<p class="muted">' + esc(T.ultimosVacio) + '</p>') + '</section>',
+    T.nav.inicio);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.jugar === 'continuar') empezar({ modo: 'combinado', dificultad: 'mixta', n: 10 }, 'inicio');
+    if (b.dataset.jugar === 'dia') empezar({ ids: dia }, 'dia', true);
+    if (b.dataset.cat) empezar({ modo: 'combinado', categoria: b.dataset.cat, dificultad: 'mixta', n: 10 }, 'inicio');
+  };
+};
+
+V.jugar = () => {
+  const modos = [['combinado', 'capas', T.modos.combinado], ['multiple', 'jugar', T.modos.multiple], ['vf', 'vf', T.modos.vf], ['cartas', 'colecciones', T.modos.cartas]];
+  const radio = (name, val, txt, sub, chk) => '<label class="radio"><input type="radio" name="' + name + '" value="' + esc(val) + '"' + (chk ? ' checked' : '') + '><span class="marca-r"></span><span><b>' + esc(txt) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></label>';
+  vista('jugar',
+    '<div class="cab"><div><h1>' + esc(T.jugarT) + '</h1><p class="muted">' + esc(T.jugarSub) + '</p></div></div>' +
+    '<a class="area tinta-amarillo ruleta-promo" href="#ruleta">' + ico('ruleta') + '<span><b>' + esc(T.ruletaT) + '</b><small>' + esc(T.ruletaCorto) + '</small></span></a>' +
+    '<form id="f-jugar" class="grid" style="gap:28px" novalidate>' +
+    '<fieldset><legend>' + esc(T.elegiModo) + '</legend><div class="opciones-modo">' + modos.map((m, i) => radio('modo', m[0], m[2][0], m[2][1], i === 0)).join('') + '</div></fieldset>' +
+    '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, '', true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], '', false)).join('') + '</div></fieldset>' +
+    '<fieldset id="fs-cat"><legend>' + esc(T.categoria) + '</legend><div class="segm">' + radio('cat', '', T.todas, '', true) + CATEGORIAS.map(c => radio('cat', c, c, '', false)).join('') + '</div></fieldset>' +
+    '<fieldset><legend>' + esc(T.cuantas) + '</legend><div class="segm">' + [5, 10, 15].map(n => radio('n', n, n + ' ' + T.preguntas, '', n === 10)).join('') + '</div></fieldset>' +
+    '<div class="fila"><button class="btn" type="submit" id="b-empezar">' + ico('jugar') + esc(T.empezar) + '</button><p id="disp" class="muted" role="status"></p></div></form>',
+    T.nav.jugar);
+  const f = $('#f-jugar');
+  const leer = () => {
+    const fd = new FormData(f), modo = fd.get('modo');
+    return { modo: modo === 'cartas' ? 'combinado' : modo, grupo: modo === 'cartas' ? 'cartas' : null, dificultad: fd.get('dif'), categoria: modo === 'cartas' ? null : (fd.get('cat') || null), n: +fd.get('n') };
+  };
+  const actualizar = () => {
+    const o = leer(), n = M.filtrar(BANCO, o).length;
+    $('#fs-cat').disabled = !!o.grupo; $('#fs-cat').style.opacity = o.grupo ? .5 : 1;
+    $('#disp').textContent = n ? T.disponibles.replace('{n}', n) : T.sinPreguntas;
+    $('#b-empezar').disabled = !n;
+  };
+  f.onchange = actualizar; actualizar();
+  f.onsubmit = ev => { ev.preventDefault(); empezar(leer(), 'jugar'); };
+};
+
+function empezar(opciones, origen, delDia) {
+  const lista = M.seleccionar(BANCO, opciones, E);
+  if (!lista.length) { avisar(T.sinPreguntas); return; }
+  partida = { preguntas: lista, i: 0, respuestas: [], xp: 0, origen: origen, delDia: !!delDia, opciones: opciones, racha: 0, mejor: 0, ayudas: lista.length >= 10 ? 2 : 1 };
+  if (opciones.ruleta) { const r = E.ruletaActual; partida.ruleta = opciones.ruleta; partida.racha = r.racha; partida.ayudas = r.ayudas; }
+  if (location.hash === '#partida') render(); else location.hash = 'partida';
+}
+
+V.partida = () => {
+  if (!partida) { location.replace('#jugar'); return; }
+  const q = partida.preguntas[partida.i], total = partida.preguntas.length, nro = partida.i + 1;
+  const pct = Math.round((partida.i) / total * 100);
+  const letras = q.tipo === 'vf' ? ['V', 'F'] : ['A', 'B', 'C', 'D'];
+  vista('partida',
+    '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
+    '<div class="info"><span>' + esc(partida.ruleta ? T.ruletaT + ' · ' + seg(partida.ruleta).nombre : T.preguntaN.replace('{i}', nro).replace('{n}', total) + ' · ' + q.categoria) + '</span>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
+    '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' +
+    '<div class="ilus">' + ico(catIco(q.categoria)) + '</div><div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
+    (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
+    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
+    '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
+    (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
+    '<ul class="respuestas" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, k) => '<li><button class="resp" data-k="' + k + '"><span class="letra" aria-hidden="true">' + letras[k] + '</span><span class="txt">' + esc(o) + '</span><span class="estado"></span></button></li>').join('') + '</ul>' +
+    '<div id="devol" aria-live="polite"></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-salir') return confirmar(T.salirT, T.salirD, T.salirSi, () => { const ru = partida.ruleta; partida = null; location.hash = ru ? 'ruleta' : 'inicio'; });
+    if (b.id === 'b-voz') return hablar(q.enunciado + '. ' + q.opciones.map((o, k) => letras[k] + ': ' + o).join('. '));
+    if (b.id === 'b-voz2') return hablar($('#devol h2').textContent + '. ' + q.explicacion);
+    if (b.id === 'b-ayuda') return usarAyuda(q, b);
+    if (b.id === 'b-seguir') { if (partida.ruleta) return volverRuleta(); partida.i++; if (partida.i >= total) { terminar(); } else render(); return; }
+    if (b.classList.contains('resp') && !b.disabled) elegir(q, +b.dataset.k);
+  };
+  window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
+};
+
+const rachaHTML = () => '<span class="pill racha" id="p-racha"' + (partida.racha >= 2 ? '' : ' hidden') + '>' + ico('racha') + esc(T.racha) + ' ' + num(partida.racha) + '</span>';
+function usarAyuda(q, boton) {
+  if (partida.ayudas <= 0 || boton.disabled) return;
+  partida.ayudas--;
+  if (partida.ruleta) E.ruletaActual.ayudas = partida.ayudas, guardar();
+  M.descartarDos(q).forEach(k => {
+    const b = document.querySelector('.resp[data-k="' + k + '"]');
+    b.disabled = true; b.classList.add('descartada'); b.querySelector('.estado').textContent = T.descartada;
+  });
+  boton.disabled = true; boton.innerHTML = ico('ayuda') + esc(T.ayudaUsada);
+  $('#devol').innerHTML = '<p class="sr">' + esc(T.ayudaAviso) + '</p>';  // aviso para lectores de pantalla, sin tapar las respuestas
+  const libre = document.querySelector('.resp:not([disabled])'); if (libre) libre.focus();
+}
+function elegir(q, k) {
+  const r = M.responder(E, q, k);
+  partida.respuestas.push({ id: q.id, elegida: k, correcta: r.correcta, xp: r.xp });
+  partida.xp += r.xp;
+  partida.racha = M.sumarRacha(E, partida.racha, r.correcta);
+  partida.mejor = Math.max(partida.mejor, partida.racha);
+  guardar();
+  pintarMarco('partida');
+  const pxp = $('#p-xp'); if (pxp) pxp.innerHTML = ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP';
+  const pr = $('#p-racha'); if (pr) { pr.outerHTML = rachaHTML(); }
+  const ay = $('#b-ayuda'); if (ay) ay.disabled = true;
+  document.querySelectorAll('.resp').forEach(b => {
+    const j = +b.dataset.k; b.disabled = true; b.setAttribute('aria-disabled', 'true');
+    b.classList.remove('descartada');
+    if (j === q.correcta) { b.classList.add('es-ok'); b.querySelector('.estado').innerHTML = ico('ok') + esc(T.correcta); }
+    else if (j === k) { b.classList.add('es-mal'); b.querySelector('.estado').innerHTML = ico('mal') + esc(T.tuRespuesta); }
+    else b.classList.add('apagada');
+  });
+  sonar(r.correcta);
+  const ultima = partida.i + 1 >= partida.preguntas.length;
+  const titulo = r.correcta ? (T.rachas[partida.racha] || T.bien[Math.floor(Math.random() * T.bien.length)]) : T.casi;
+  const sigTxt = partida.ruleta ? (r.correcta && E.ruletaActual.estrellas.length + 1 >= M.RULETA.length && E.ruletaActual.estrellas.indexOf(partida.ruleta) < 0 ? T.verResultado : T.volverRuleta) : (ultima ? T.verResultado : T.siguiente);
+  const xpTxt = r.correcta ? (r.xp ? ' +' + r.xp + ' XP' : ' ' + T.yaSabias) : '';
+  $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(titulo) + '<span class="sr">.</span></h2>' +
+    (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') +
+    '<p>' + esc(q.explicacion) + (xpTxt ? ' <b>' + esc(xpTxt) + '</b>' : '') + '</p>' +
+    '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a> · ' + esc(T.verificada) + ' ' + esc(q.fechaVerificacion) + '</p>' +
+    (partida.ruleta && r.correcta ? '<p class="gana-estrella">' + ico('estrella') + esc(T.ganasteEstrella.replace('{c}', seg(partida.ruleta).nombre)) + '</p>' : '') +
+    '<div class="fila"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
+    (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + esc(T.escucharExp) + '</button>' : '') + '</div></div>';
+  $('#b-seguir').focus();
+}
+
+let ultimoResultado = null;
+function terminar() {
+  const nuevas = M.terminarPartida(E, BANCO, null, partida.delDia, hoy());
+  guardar();
+  ultimoResultado = { partida: partida, nuevas: nuevas, ruleta: false };
+  partida = null;
+  location.hash = 'resultado';
+}
+
+/* ---------- Ruleta de Bruni: girá, respondé y juntá las 6 estrellas ---------- */
+const seg = id => M.RULETA.find(x => x.id === id);
+const COL_RULETA = { pokedex: '#FFE28A', tipos: '#B8DDF5', evoluciones: '#C8E8BC', mundo: '#F6B4B4', cartas: '#DCCFFF', historia: '#FFD0B0' };
+const ICO_RULETA = { pokedex: 'ficha', tipos: 'rayo', evoluciones: 'evol', mundo: 'mapa', cartas: 'colecciones', historia: 'libro' };
+let anguloRuleta = 0;
+const nuevaRuleta = () => ({ estrellas: [], respuestas: [], xp: 0, racha: 0, mejor: 0, ayudas: 3, giros: 0 });
+function ruedaSVG() {
+  const n = M.RULETA.length, R0 = 140, c = 150;
+  const pt = (ang, r) => { const a = (ang - 90) * Math.PI / 180; return (c + r * Math.cos(a)).toFixed(1) + ' ' + (c + r * Math.sin(a)).toFixed(1); };
+  return '<svg class="rueda-svg" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><g id="rueda-g" style="transform:rotate(' + anguloRuleta + 'deg)">' +
+    M.RULETA.map((sg, i) => {
+      const a0 = i * 360 / n, a1 = (i + 1) * 360 / n, am = a0 + 180 / n, ganada = E.ruletaActual.estrellas.includes(sg.id);
+      const [ix, iy] = pt(am, 88).split(' ').map(Number);
+      return '<path d="M150 150 L' + pt(a0, R0) + ' A' + R0 + ' ' + R0 + ' 0 0 1 ' + pt(a1, R0) + ' Z" fill="' + COL_RULETA[sg.id] + '" stroke="#1E2A44" stroke-width="3"/>' +
+        '<g transform="translate(' + (ix - 22) + ' ' + (iy - 22) + ') rotate(' + am + ' 22 22)"><svg width="44" height="44" viewBox="0 0 24 24" class="ico-r' + (ganada ? ' ico-ganada' : '') + '">' + (ganada ? P.estrella : P[ICO_RULETA[sg.id]]) + '</svg></g>';
+    }).join('') + '<circle cx="150" cy="150" r="22" fill="#1E2A44"/><circle cx="150" cy="150" r="10" fill="#FFD23F"/></g>' +
+    '<path d="M150 34 L136 4 H164 Z" fill="#FF5A5F" stroke="#1E2A44" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+V.ruleta = () => {
+  if (!E.ruletaActual) { E.ruletaActual = nuevaRuleta(); guardar(); }
+  const r = E.ruletaActual, faltan = M.RULETA.filter(sg => !r.estrellas.includes(sg.id));
+  vista('ruleta', '<div class="cab"><div><h1>' + esc(T.ruletaT) + '</h1><p class="muted">' + esc(T.ruletaSub) + '</p></div></div>' +
+    '<div class="ruleta-zona"><div class="rueda">' + BRU.replace('class="bru"', 'class="bru bru-chico"') + ruedaSVG() + '</div>' +
+    '<div class="ruleta-panel"><p id="r-estado" class="r-estado" role="status" aria-live="polite">' + esc(r.giros ? T.ruletaSigue : T.ruletaEmpieza) + '</p>' +
+    '<div class="fila" id="r-acciones"><button class="btn grande" id="b-girar">' + ico('ruleta') + esc(T.girar) + '</button></div><h2 id="t-est">' + esc(T.tusEstrellas.replace('{g}', r.estrellas.length).replace('{n}', M.RULETA.length)) + '</h2>' +
+    '<ul class="estrellas" aria-labelledby="t-est">' + M.RULETA.map(sg => {
+      const g = r.estrellas.includes(sg.id);
+      return '<li class="' + (g ? 'ganada' : '') + '" style="--c:' + COL_RULETA[sg.id] + '"><span class="punto" aria-hidden="true"></span>' + ico(g ? 'estrella' : ICO_RULETA[sg.id]) + '<span><b>' + esc(sg.nombre) + '</b><small>' + esc(g ? T.ganada : T.falta) + '</small></span></li>';
+    }).join('') + '</ul>' +
+    '<p class="muted">' + esc(T.ruletaReglas) + '</p>' +
+    (r.giros ? '<button class="btn suave" id="b-reiniciar">' + esc(T.ruletaReiniciar) + '</button>' : '') + '</div></div>', T.ruletaT);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-reiniciar') return confirmar(T.ruletaReiniciarT, T.ruletaReiniciarD, T.ruletaReiniciarSi, () => { E.ruletaActual = nuevaRuleta(); guardar(); render(); });
+    if (b.id === 'b-responder') return empezar({ categorias: seg(b.dataset.seg).categorias, n: 1, ruleta: b.dataset.seg, excluir: r.respuestas.map(x => x.id) }, 'ruleta');
+    if (b.id !== 'b-girar' || b.disabled) return;
+    b.disabled = true;
+    const elegido = faltan[Math.floor(Math.random() * faltan.length)], i = M.RULETA.indexOf(elegido), paso = 360 / M.RULETA.length;
+    const destino = -(i * paso + paso / 2), base = anguloRuleta - (((anguloRuleta - destino) % 360) + 360) % 360;
+    anguloRuleta = base + 360 * 4;
+    const anima = E.config.animaciones && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const g = $('#rueda-g'); g.style.transition = anima ? 'transform 1.8s cubic-bezier(.17,.67,.2,1)' : 'none'; g.style.transform = 'rotate(' + anguloRuleta + 'deg)';
+    $('#r-estado').textContent = T.girando;
+    setTimeout(() => {
+      if (!$('#r-acciones')) return;
+      $('#r-estado').textContent = T.salio.replace('{c}', elegido.nombre);
+      $('#r-acciones').innerHTML = '<button class="btn grande" id="b-responder" data-seg="' + elegido.id + '">' + ico(ICO_RULETA[elegido.id]) + esc(T.responderDe.replace('{c}', elegido.nombre)) + '</button>';
+      $('#b-responder').focus();
+      if (E.config.voz && vozDisponible()) { /* solo leemos si la persona lo pide con el botón de voz */ }
+    }, anima ? 1900 : 50);
+  };
+};
+function volverRuleta() {
+  const r = E.ruletaActual, ult = partida.respuestas[partida.respuestas.length - 1];
+  r.respuestas = r.respuestas.concat(partida.respuestas); r.xp += partida.xp; r.racha = partida.racha; r.mejor = Math.max(r.mejor, partida.mejor);
+  r.ayudas = partida.ayudas; r.giros++;
+  if (ult && ult.correcta && !r.estrellas.includes(partida.ruleta)) r.estrellas.push(partida.ruleta);
+  partida = null;
+  if (r.estrellas.length >= M.RULETA.length) {
+    E.ruletas = (E.ruletas || 0) + 1; E.ruletaActual = null;
+    const nuevas = M.terminarPartida(E, BANCO, null, false, hoy());
+    guardar();
+    ultimoResultado = { partida: { respuestas: r.respuestas, xp: r.xp, mejor: r.mejor, origen: 'ruleta', opciones: { ruletaNueva: true } }, nuevas: nuevas, ruleta: true };
+    location.hash = 'resultado';
+  } else { guardar(); location.hash = 'ruleta'; }
+}
+
+V.resultado = () => {
+  if (!ultimoResultado) { location.replace('#inicio'); return; }
+  const p = ultimoResultado.partida, ok = p.respuestas.filter(r => r.correcta).length, total = p.respuestas.length;
+  const falladas = p.respuestas.filter(r => !r.correcta).map(r => r.id);
+  const porId = id => BANCO.find(q => q.id === id);
+  vista('resultado',
+    '<div class="cab"><div><h1 id="t-res" tabindex="-1">' + esc(ultimoResultado.ruleta ? T.ruletaCompleta : ok === total ? T.resPerfecto : ok >= total / 2 ? T.resBien : T.resSigue) + '</h1><p class="muted">' + esc(T.resSub) + '</p></div></div>' +
+    '<div class="marcador"><div class="dato tinta-verde"><b>' + ok + ' / ' + total + '</b><span>' + esc(T.aciertos) + '</span></div>' +
+    '<div class="dato tinta-amarillo"><b>+' + num(p.xp) + '</b><span>' + esc(T.xpGanada) + '</span></div>' +
+    '<div class="dato tinta-celeste"><b>' + num(aprendidas()) + '</b><span>' + esc(T.datosAprendidos) + '</span></div>' +
+    '<div class="dato tinta-rojo"><b>' + num(p.mejor || 0) + '</b><span>' + esc(T.mejorRachaPartida) + '</span></div></div>' +
+    '<div class="tarjeta">' + nivelHTML() + '</div>' +
+    (ultimoResultado.nuevas.length ? '<section class="grid" aria-labelledby="t-nm"><h2 id="t-nm">' + esc(T.nuevaMedalla) + '</h2><div class="medallas">' +
+      ultimoResultado.nuevas.map(m => '<div class="medalla ganada aparece">' + medallaSVG(M.MEDALLAS.indexOf(m), true) + '<div><b>' + esc(m.nombre) + '</b><p class="estado-m">' + esc(m.pista) + '</p></div></div>').join('') + '</div></section>' : '') +
+    '<div class="fila"><button class="btn" id="b-otra">' + ico('jugar') + esc(T.otraVez) + '</button>' +
+    (falladas.length ? '<button class="btn sec" id="b-repasar">' + ico('bombilla') + esc(T.repasar.replace('{n}', falladas.length)) + '</button>' : '') +
+    '<a class="btn suave" href="#inicio">' + ico('inicio') + esc(T.volverInicio) + '</a></div>' +
+    '<section class="grid" aria-labelledby="t-rep"><h2 id="t-rep">' + esc(T.loQueVimos) + '</h2><ol class="repaso">' + p.respuestas.map(r => {
+      const q = porId(r.id);
+      return '<li><b>' + esc(q.enunciado) + '</b><span class="' + (r.correcta ? 'ok' : 'mal') + '">' + (r.correcta ? ico('ok') + ' ' + esc(T.respondisteBien) : ico('mal') + ' ' + esc(T.laCorrecta) + ': ' + esc(q.opciones[q.correcta])) + '</span><span>' + esc(q.explicacion) + '</span></li>';
+    }).join('') + '</ol></section>', T.resultado);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-otra' && p.opciones.ruletaNueva) { location.hash = 'ruleta'; return; }
+    if (b.id === 'b-otra') empezar(p.opciones.ids ? { modo: 'combinado', dificultad: 'mixta', n: 10 } : p.opciones, p.origen);
+    if (b.id === 'b-repasar') empezar({ ids: falladas }, 'repaso');
+  };
+  $('#t-res').focus();
+};
+
+V.aprender = (param) => {
+  const cat = CATEGORIAS.find(c => c === decodeURIComponent(param || '')) || null;
+  if (!cat) {
+    vista('aprender', '<div class="cab"><div><h1>' + esc(T.aprenderT) + '</h1><p class="muted">' + esc(T.aprenderSub) + '</p></div>' +
+      '<div class="fila"><a class="btn sec" href="#enciclopedia">' + ico('enciclopedia') + esc(T.areas.enciclopedia[0]) + '</a><a class="btn sec" href="#colecciones">' + ico('colecciones') + esc(T.areas.colecciones[0]) + '</a></div></div>' +
+      '<div class="areas">' + CATEGORIAS.map(c => {
+        const tot = BANCO.filter(q => q.categoria === c).length, ap = BANCO.filter(q => q.categoria === c && E.preguntas[q.id] && E.preguntas[q.id].aprendida).length;
+        return '<a class="area ' + catTinta(c) + '" href="#aprender-' + CATEGORIAS.indexOf(c) + '">' + ico(catIco(c)) + '<span><b>' + esc(c) + '</b><small>' + esc(T.fichasN.replace('{n}', tot).replace('{a}', ap)) + '</small></span></a>';
+      }).join('') + '</div>', T.nav.aprender);
+    return;
+  }
+  const qs = BANCO.filter(q => q.categoria === cat);
+  vista('aprender', '<div class="cab"><div><a class="btn suave" href="#aprender">' + ico('atras') + esc(T.volver) + '</a></div></div>' +
+    '<div class="cab"><div><h1>' + esc(cat) + '</h1><p class="muted">' + esc(T.fichasSub) + '</p></div><button class="btn" id="b-mini">' + ico('jugar') + esc(T.miniDesafio) + '</button></div>' +
+    '<ul class="fichas">' + qs.map(q => '<li class="ficha"><span class="num">' + esc(q.subcategoria) + ' · ' + esc(DIF[q.dificultad]) + '</span><p>' + esc(q.explicacion) + '</p>' +
+      '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p></li>').join('') + '</ul>', cat);
+  $('#b-mini').onclick = () => empezar({ modo: 'combinado', categoria: cat, dificultad: 'mixta', n: 5 }, 'aprender');
+};
+
+V.enciclopedia = () => {
+  const tipos = [...new Set(D.enciclopedia.flatMap(p => p.tipos))].sort((a, b) => a.localeCompare(b, 'es'));
+  const gens = [...new Set(D.enciclopedia.map(p => p.gen))].sort((a, b) => a - b);
+  vista('enciclopedia', '<div class="cab"><div><h1>' + esc(T.areas.enciclopedia[0]) + '</h1><p class="muted">' + esc(T.encSub.replace('{n}', D.enciclopedia.length)) + '</p></div></div>' +
+    '<form class="filtros" id="f-enc" role="search" novalidate><label class="campo" for="e-q">' + esc(T.buscar) + '<input id="e-q" type="search" autocomplete="off" placeholder="' + esc(T.buscarPh) + '" value="' + esc(filtroEnc.q) + '"></label>' +
+    '<label class="campo" for="e-t">' + esc(T.tipo) + '<select id="e-t"><option value="">' + esc(T.todos) + '</option>' + tipos.map(t => '<option' + (t === filtroEnc.tipo ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></label>' +
+    '<label class="campo" for="e-g">' + esc(T.generacion) + '<select id="e-g"><option value="">' + esc(T.todas) + '</option>' + gens.map(g => '<option value="' + g + '"' + (String(g) === filtroEnc.gen ? ' selected' : '') + '>' + esc(D.enciclopedia.find(p => p.gen === g).genNombre) + ' · ' + esc(D.enciclopedia.find(p => p.gen === g).region) + '</option>').join('') + '</select></label></form>' +
+    '<label class="interruptor" style="max-width:420px"><span><b>' + esc(T.soloFav) + '</b></span><input type="checkbox" id="e-fav"' + (filtroEnc.fav ? ' checked' : '') + '></label>' +
+    '<p id="e-cuenta" class="muted" role="status"></p><ul class="fichas" id="e-lista"></ul>', T.areas.enciclopedia[0]);
+  const lista = $('#e-lista');
+  const pintar = () => {
+    const q = filtroEnc.q.trim().toLowerCase();
+    const r = D.enciclopedia.filter(p => (!q || p.nombre.toLowerCase().includes(q) || String(p.n) === q) && (!filtroEnc.tipo || p.tipos.includes(filtroEnc.tipo)) && (!filtroEnc.gen || String(p.gen) === filtroEnc.gen) && (!filtroEnc.fav || E.favoritos.includes(p.n)));
+    $('#e-cuenta').textContent = T.resultados.replace('{n}', r.length);
+    lista.innerHTML = r.length ? r.map(p => {
+      const nq = BANCO.filter(x => x.enunciado.includes(p.nombre)).length, fav = E.favoritos.includes(p.n);
+      return '<li class="ficha"><div class="fila" style="justify-content:space-between;flex-wrap:nowrap"><div><span class="num">N.º ' + p.n + '</span><h3>' + esc(p.nombre) + '</h3></div>' +
+        '<button class="fav" data-fav="' + p.n + '" aria-pressed="' + fav + '" aria-label="' + esc(T.favorito + ': ' + p.nombre) + '">' + ico('estrella') + '</button></div>' +
+        '<p class="muted">' + esc(p.clase) + '</p><div class="tipos">' + p.tipos.map(t => '<span class="pill">' + esc(t) + '</span>').join('') +
+        (p.legendario ? '<span class="pill">' + esc(T.legendario) + '</span>' : '') + (p.singular ? '<span class="pill">' + esc(T.singular) + '</span>' : '') + '</div>' +
+        '<dl><dt>' + esc(T.generacion) + '</dt><dd>' + esc(p.genNombre) + ' (' + esc(p.region) + ')</dd><dt>' + esc(T.altura) + '</dt><dd>' + esc(String(p.altura).replace('.', ',')) + ' m</dd><dt>' + esc(T.peso) + '</dt><dd>' + esc(String(p.peso).replace('.', ',')) + ' kg</dd>' +
+        (p.de ? '<dt>' + esc(T.evolDe) + '</dt><dd>' + esc(p.de) + '</dd>' : '') + (p.a.length ? '<dt>' + esc(T.evolA) + '</dt><dd>' + esc(p.a.join(', ')) + '</dd>' : '') + '</dl>' +
+        (nq ? '<button class="btn sec" data-desafio="' + esc(p.nombre) + '">' + ico('jugar') + esc(T.desafioSobre.replace('{n}', nq)) + '</button>' : '') +
+        '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(p.url) + '" rel="noopener">PokéAPI</a></p></li>';
+    }).join('') : '<li class="aviso">' + esc(T.sinResultados) + '</li>';
+  };
+  const leer = () => { const n = { q: $('#e-q').value, tipo: $('#e-t').value, gen: $('#e-g').value, fav: $('#e-fav').checked }; if (JSON.stringify(n) === JSON.stringify(filtroEnc) && lista.childElementCount) return; filtroEnc = n; pintar(); };
+  $('#f-enc').oninput = leer; $('#f-enc').onchange = leer; $('#f-enc').onsubmit = e => e.preventDefault(); $('#e-fav').onchange = leer;
+  lista.onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.fav) {
+      const n = +b.dataset.fav, i = E.favoritos.indexOf(n);
+      if (i >= 0) E.favoritos.splice(i, 1); else E.favoritos.push(n);
+      guardar(); b.setAttribute('aria-pressed', String(i < 0)); if (filtroEnc.fav) pintar();
+    }
+    if (b.dataset.desafio) { const ids = BANCO.filter(x => x.enunciado.includes(b.dataset.desafio)).map(x => x.id); empezar({ ids: M.mezclar(ids, Math.random).slice(0, 5) }, 'enciclopedia'); }
+  };
+  pintar();
+};
+
+V.colecciones = () => {
+  vista('colecciones', '<div class="cab"><div><h1>' + esc(T.areas.colecciones[0]) + '</h1><p class="muted">' + esc(T.colSub) + '</p></div><button class="btn" id="b-cartas">' + ico('jugar') + esc(T.modos.cartas[0]) + '</button></div>' +
+    '<p class="aviso">' + esc(T.colAviso) + '</p>' +
+    '<ol class="linea">' + D.colecciones.map(c => '<li><time datetime="' + esc(c.fecha) + '">' + esc(new Date(c.fecha + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })) + '</time><b>' + esc(c.nombre) + '</b> · ' + esc(T.cartasN.replace('{n}', c.cartas)) + ' · <a href="' + esc(c.url) + '" rel="noopener">' + esc(T.fuente) + '</a></li>').join('') + '</ol>', T.areas.colecciones[0]);
+  $('#b-cartas').onclick = () => empezar({ modo: 'combinado', grupo: 'cartas', dificultad: 'mixta', n: 10 }, 'colecciones');
+};
+
+V.desafios = () => {
+  const dia = M.desafioDelDia(BANCO, hoy()), hecho = E.diaCompletado === hoy();
+  vista('desafios', '<div class="cab"><div><h1>' + esc(T.areas.desafios[0]) + '</h1><p class="muted">' + esc(T.desSub) + '</p></div></div><div class="grid dos">' +
+    '<div class="tarjeta tinta-amarillo" style="display:grid;gap:12px"><h2>' + esc(T.dia) + '</h2><p>' + esc(T.diaTxt) + '</p><p><b>' + esc(hecho ? T.diaHecho : T.diaPend) + '</b></p><button class="btn" data-d="dia">' + ico('jugar') + esc(hecho ? T.repetir : T.empezar) + '</button></div>' +
+    '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + esc(T.ruletaT) + '</h2><p>' + esc(T.ruletaCorto) + '</p><a class="btn" href="#ruleta">' + ico('ruleta') + esc(T.ruletaIr) + '</a></div>' +
+    '<div class="tarjeta tinta-celeste" style="display:grid;gap:12px"><h2>' + esc(T.modos.combinado[0]) + '</h2><p>' + esc(T.modos.combinado[1]) + '</p><button class="btn" data-d="comb">' + ico('jugar') + esc(T.empezar) + '</button></div>' +
+    '<div class="tarjeta tinta-rojo" style="display:grid;gap:12px"><h2>' + esc(T.modos.cartas[0]) + '</h2><p>' + esc(T.modos.cartas[1]) + '</p><button class="btn" data-d="cartas">' + ico('jugar') + esc(T.empezar) + '</button></div>' +
+    '<div class="tarjeta" style="display:grid;gap:12px"><h2>' + esc(T.areas.amigos[0]) + '</h2><p>' + esc(T.amigosCorto) + '</p><a class="btn sec" href="#amigos">' + ico('candado') + esc(T.verMas) + '</a></div></div>', T.areas.desafios[0]);
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.d === 'dia') empezar({ ids: dia }, 'dia', true);
+    if (b.dataset.d === 'comb') empezar({ modo: 'combinado', dificultad: 'mixta', n: 15 }, 'desafios');
+    if (b.dataset.d === 'cartas') empezar({ modo: 'combinado', grupo: 'cartas', dificultad: 'mixta', n: 10 }, 'desafios');
+  };
+};
+
+V.amigos = () => vista('amigos', '<div class="cab"><div><h1>' + esc(T.areas.amigos[0]) + '</h1><p class="muted">' + esc(T.amigosSub) + '</p></div></div>' +
+  '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + ico('candado') + ' ' + esc(T.amigosSeguro) + '</h2><ul class="saber">' + T.amigosReglas.map(r => '<li>' + ico('ok') + '<span>' + esc(r) + '</span></li>').join('') + '</ul></div>' +
+  '<a class="btn sec" href="#desafios" style="justify-self:start">' + ico('desafios') + esc(T.irDesafios) + '</a>', T.areas.amigos[0]);
+
+V.medallas = () => {
+  const lista = M.progresoMedallas(E, BANCO), g = lista.filter(m => m.ganada).length;
+  vista('medallas', '<div class="cab"><div><h1>' + esc(T.nav.medallas) + '</h1><p class="muted">' + esc(T.medSub.replace('{g}', g).replace('{n}', lista.length)) + '</p></div></div>' +
+    '<ul class="medallas" style="list-style:none;margin:0;padding:0">' + lista.map((m, i) => {
+      const pct = Math.round(m.cuenta / m.meta * 100);
+      return '<li class="medalla' + (m.ganada ? ' ganada' : '') + '">' + medallaSVG(i, m.ganada) + '<div><h2 style="font-size:1.1rem">' + esc(m.nombre) + '</h2><p class="estado-m">' +
+        esc(m.ganada ? T.ganada : T.pendiente) + '</p><p style="font-size:.9375rem">' + esc(m.pista) + '</p>' +
+        (m.ganada ? '' : '<div class="barra" role="progressbar" aria-label="' + esc(m.nombre) + '" aria-valuemin="0" aria-valuemax="' + m.meta + '" aria-valuenow="' + m.cuenta + '"><i style="width:' + pct + '%"></i></div><p style="font-size:.875rem">' + num(m.cuenta) + ' / ' + num(m.meta) + '</p>') + '</div></li>';
+    }).join('') + '</ul><p class="muted">' + esc(T.diplomas) + '</p>', T.nav.medallas);
+};
+
+V.progreso = () => {
+  const nv = M.nivelDe(E.xp), est = M.estadisticas(E, BANCO);
+  const etiqueta = { nueva: T.estNueva, dominada: T.estDominada, practicar: T.estPracticar, 'en-curso': T.estCurso };
+  vista('progreso', '<div class="cab"><div><h1>' + esc(T.nav.progreso) + '</h1><p class="muted">' + esc(T.progSub) + '</p></div></div>' +
+    '<div class="marcador"><div class="dato tinta-amarillo"><b>' + num(E.xp) + '</b><span>XP</span></div><div class="dato tinta-celeste"><b>' + num(aprendidas()) + ' / ' + num(BANCO.length) + '</b><span>' + esc(T.datosAprendidos) + '</span></div><div class="dato tinta-verde"><b>' + num(E.partidas) + '</b><span>' + esc(T.partidas) + '</span></div></div>' +
+    '<div class="grid dos"><section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-niv"><h2 id="t-niv">' + esc(T.niveles) + '</h2>' + nivelHTML() + '<ol class="escalera">' +
+    M.NIVELES.map((n, i) => '<li class="' + (i === nv.indice ? 'actual' : i < nv.indice ? 'hecho' : '') + '"' + (i === nv.indice ? ' aria-current="step"' : '') + '><span>' + (i < nv.indice ? ico('ok') : '') + ' ' + esc(n.nombre) + '</span><span>' + num(n.xp) + ' XP</span></li>').join('') + '</ol>' +
+    '<p class="muted">' + esc(T.xpRegla) + '</p></section>' +
+    '<section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-cat"><h2 id="t-cat">' + esc(T.porCategoria) + '</h2><ul class="cat-prog">' + est.map(c => {
+      const pct = Math.round(c.aprendidas / c.total * 100);
+      return '<li><div class="l"><span>' + esc(c.categoria) + '</span><span>' + esc(etiqueta[c.estado]) + ' · ' + c.aprendidas + ' / ' + c.total + '</span></div><div class="barra" role="progressbar" aria-label="' + esc(c.categoria) + '" aria-valuemin="0" aria-valuemax="' + c.total + '" aria-valuenow="' + c.aprendidas + '"><i style="width:' + pct + '%"></i></div></li>';
+    }).join('') + '</ul><p class="muted">' + esc(T.noIQ) + '</p></section></div>', T.nav.progreso);
+};
+
+V.ajustes = () => {
+  const c = E.config;
+  const sw = (id, t, s, on) => '<label class="interruptor" for="' + id + '"><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><input type="checkbox" role="switch" id="' + id + '"' + (on ? ' checked' : '') + '></label>';
+  const seg = (name, val, txt, chk) => '<label class="radio"><input type="radio" name="' + name + '" value="' + val + '"' + (chk ? ' checked' : '') + '><span class="marca-r"></span><span><b>' + esc(txt) + '</b></span></label>';
+  vista('ajustes', '<div class="cab"><div><h1>' + esc(T.areas.familia[0]) + '</h1><p class="muted">' + esc(T.ajSub) + '</p></div></div>' +
+    '<form class="ajustes" id="f-aj" novalidate><label class="campo" for="a-alias">' + esc(T.alias) + '<input id="a-alias" maxlength="20" autocomplete="off" value="' + esc(E.alias) + '" placeholder="' + esc(T.aliasPh) + '"></label><p class="muted" style="margin-top:-8px">' + esc(T.aliasNota) + '</p>' +
+    sw('a-voz', T.voz, vozDisponible() ? T.vozSub : T.vozNo, c.voz) + sw('a-anim', T.animaciones, T.animSub, c.animaciones) + sw('a-son', T.sonidos, T.sonSub, c.sonidos) +
+    '<fieldset><legend>' + esc(T.tamano) + '</legend><div class="segm">' + seg('texto', 'normal', T.tNormal, c.texto === 'normal') + seg('texto', 'grande', T.tGrande, c.texto === 'grande') + seg('texto', 'enorme', T.tEnorme, c.texto === 'enorme') + '</div></fieldset>' +
+    '<fieldset><legend>' + esc(T.tema) + '</legend><div class="segm">' + seg('tema', 'auto', T.temaAuto, c.tema === 'auto') + seg('tema', 'light', T.temaClaro, c.tema === 'light') + seg('tema', 'dark', T.temaOscuro, c.tema === 'dark') + '</div></fieldset>' +
+    '<div class="tarjeta" style="display:grid;gap:12px"><h2>' + esc(T.privacidad) + '</h2><p>' + esc(T.privTxt) + '</p><button type="button" class="btn sec" id="a-borrar">' + esc(T.borrar) + '</button></div></form>', T.areas.familia[0]);
+  const f = $('#f-aj');
+  f.onsubmit = e => e.preventDefault();
+  f.onchange = () => {
+    const fd = new FormData(f);
+    E.alias = M.limpiarAlias($('#a-alias').value);
+    Object.assign(E.config, { voz: $('#a-voz').checked, animaciones: $('#a-anim').checked, sonidos: $('#a-son').checked, texto: fd.get('texto'), tema: fd.get('tema') });
+    guardar(); aplicarConfig(); pintarMarco('ajustes'); avisar(T.guardado);
+  };
+  $('#a-borrar').onclick = () => confirmar(T.borrarT, T.borrarD, T.borrarSi, () => { Almacen.borrar(); E = M.estadoInicial(); guardar(); aplicarConfig(); avisar(T.borrado); location.hash = 'inicio'; render(); });
+};
+
+/* ---------- enrutador ---------- */
+function render() {
+  const h = (location.hash || '#inicio').slice(1);
+  const m = h.match(/^([a-z]+)(?:-(\d+))?$/);
+  let nombre = m && V[m[1]] ? m[1] : 'inicio';
+  const param = m && m[2] !== undefined ? CATEGORIAS[+m[2]] : null;
+  if (nombre !== 'partida' && vozDisponible()) try { speechSynthesis.cancel(); } catch (e) { }
+  $('#main').onclick = null;
+  pintarMarco(nombre);
+  V[nombre](param);
+  if (nombre !== 'partida' && nombre !== 'resultado') { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+  render.previo = nombre;
+}
+window.addEventListener('hashchange', render);
+aplicarConfig();
+render();
+}

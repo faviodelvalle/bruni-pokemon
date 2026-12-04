@@ -1,0 +1,92 @@
+# IQ Bruno Pokémon (dentro de BRUNI)
+
+Desde el 4/12/2026 el código fuente de la trivia vive en esta carpeta del repositorio de BRUNI.
+
+- `src/`: motor (`motor.js`), interfaz (`app.js`), estilos, textos (`i18n/es.js`) y plantilla.
+- `datos/banco-preguntas.v1.json`: las 126 preguntas originales. `datos/banco-preguntas.v2.json`: banco en uso (341 preguntas).
+- `herramientas/ampliar_banco.py <carpeta CSV de PokéAPI>`: genera el v2 desde el v1 + PokéAPI (commit fijo) + `datos/historia.json` + `datos/colecciones.json`. Cada respuesta sale del dato y los distractores se comprueban contra la misma fuente.
+- `herramientas/construir.py`: arma `src/iq/index.html` (después se copia a `docs/iq/`).
+- `pruebas/motor.test.cjs` (29 pruebas) y `pruebas/interfaz.playwright.cjs <html> <capturas> <axe.min.js>` (1.306 comprobaciones en 12 tamaños, teclado, tema oscuro, axe WCAG 2.2 AA, ruleta completa y ayuda).
+
+Tanda 1 de mejora continua (4/12/2026): Ruleta de Bruni (6 temas, una estrella por tema), rachas de respuestas, días seguidos, ayuda de Bruni (quita dos respuestas incorrectas), 4 medallas nuevas, categoría Historia Pokémon, el modo «Preguntados Pokémon» pasa a llamarse «Cuatro opciones» (sin marcas de terceros) y la mascota es Bruni, como en toda la app.
+
+---
+
+Historial del MVP (v0.1.0, 2/12/2026):
+
+# IQ Bruno Pokémon · v0.1.0 (Fase 1, MVP)
+
+Subproyecto independiente de Pokémon Bruno. No toca ni depende de BRUNI Colección (`/mnt/project-files/pokemon-bruno/` sigue intacto).
+
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `src/motor.js` | Motor de preguntas, XP, niveles, medallas, repaso y validación del banco (sin interfaz, probado en Node). |
+| `src/app.js` | Interfaz: vistas, navegación por hash, accesibilidad, voz, almacenamiento local (adaptador reemplazable por IndexedDB). |
+| `src/estilos.css` | Sistema visual (tokens de color claro/oscuro, Mobile First: 1 columna celular, 2 tablet, panel lateral escritorio). |
+| `src/i18n/es.js` | Textos en español; agregar `en.js` / `pt.js` con las mismas claves. |
+| `src/plantilla.html` | Esqueleto que se completa al construir. |
+| `datos/banco-preguntas.v1.json` | Banco de 126 preguntas + enciclopedia (163 Pokémon) + 24 colecciones de cartas. Esquema por pregunta: id, categoría, subcategoría, dificultad, edad, idioma, tipo, enunciado, opciones, correcta, explicación, imagen, fuente (nombre, url, dataset, licencia), fechaVerificacion, estado, revisionHumana, etiquetas, version, historial. |
+| `herramientas/generar_banco.py` | Regenera el banco desde los datos de origen (reproducible, semilla fija). |
+| `herramientas/construir.py` | Arma `dist/` en un único HTML. |
+| `pruebas/` | `motor.test.cjs` (21 pruebas unitarias) e `interfaz.playwright.cjs` (Playwright + axe-core). |
+| `capturas/` | Capturas de referencia para regresión visual. |
+
+## Comandos
+
+```
+python3 herramientas/construir.py
+node pruebas/motor.test.cjs
+node pruebas/interfaz.playwright.cjs dist/iq-bruno-pokemon.html capturas/ <ruta a axe.min.js>
+python3 herramientas/generar_banco.py <csv de PokeAPI> <ts de TCGdex> datos/banco-preguntas.v1.json
+```
+
+## Informe de avance (sección 29)
+
+**Versión:** 0.1.0 · 2 de diciembre de 2026.
+
+**Desarrollado (funciona y está probado):**
+- Pantalla principal con alias, nivel, XP, continuar aprendiendo, desafío opcional del día, 9 áreas, categorías y últimos conocimientos.
+- Motor de preguntas: 4 opciones y verdadero/falso, una por pantalla, categoría, número, barra de progreso, escuchar pregunta y explicación (voz del navegador), devolución con icono + texto (no solo color), explicación y fuente en cada respuesta, sin mensajes humillantes.
+- Modos: Desafío combinado, Preguntados, Verdadero o falso, Experto en cartas, desafío del día, mini desafíos por categoría y por Pokémon, repaso de falladas.
+- Dificultad manual (fácil, intermedio, avanzado, mezclada). Repaso: hasta 30 % de cada partida son preguntas falladas antes; nunca se repite una pregunta en la misma partida.
+- XP 10/15/20 solo la primera vez que se acierta una pregunta (no se puede "farmear"). Niveles 0/500/1.500/3.000/5.000.
+- 8 medallas del plan con progreso visible.
+- Progreso por categoría (sin empezar, en curso, para practicar, dominada).
+- Enciclopedia (vista previa, adelanto de Fase 2): búsqueda, filtro por tipo y generación, favoritos, desafío desde la ficha.
+- Colecciones: línea de tiempo de 24 colecciones en inglés con fecha y cantidad de cartas.
+- Configuración familiar: apodo (saneado, 20 caracteres), voz, animaciones, sonidos (apagados por defecto), tamaño de texto, tema claro/oscuro, borrar todo con confirmación.
+- Guardado local en el navegador. No se envía nada a internet.
+
+**Propuesto, no desarrollado:** jugar con amigos (pantalla informativa), diplomas descargables, panel de administración, IndexedDB/PWA sin conexión, inglés y portugués, memoria visual, orden cronológico interactivo, "¿Quién es ese Pokémon?" con imágenes autorizadas.
+
+**Preguntas verificadas:** 126 (95 de cuatro opciones, 31 de verdadero/falso; 38 fáciles, 58 intermedias, 30 avanzadas) en 9 categorías. Cada respuesta correcta sale del dato de la fuente y los distractores se comprueban contra el mismo dataset. Revisé manualmente las 126. Estado `verificada-con-fuente`, `revisionHumana: pendiente` (falta la revisión de FAVIO).
+
+**Fuentes:**
+- PokéAPI, dataset CSV oficial del repositorio PokeAPI/pokeapi, commit `a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb`. La API `pokeapi.co` está bloqueada en la red de la nube, pero el dataset es el mismo del que se alimenta la API.
+- TCGdex cards-database (licencia MIT), commit `f4c5c759a18d154fba6de71d96c49a56eac73602`. Solo datos de texto (fechas en inglés, cantidad de cartas). Sin imágenes.
+- Bulbapedia también está bloqueada desde la nube y no se usó.
+
+**Pruebas ejecutadas:**
+- Unitarias del motor y del banco: 21 de 21 aprobadas.
+- Playwright en Chromium: 1.075 de 1.075 comprobaciones aprobadas. 14 vistas en 320, 375, 390, 430, 768, 1024, 1280, 1440 y 1920 px, más 667×375, 844×390 y 1024×768 en horizontal. Comprueba: sin scroll horizontal, sin textos cortados, sin elementos superpuestos, objetivos táctiles de 48 px o más, letra de 14 px o más, sin errores de consola y axe-core WCAG 2.0/2.1/2.2 AA sin violaciones. También el flujo completo con teclado, el guardado tras recargar, los ajustes, el tema oscuro, el texto grande, la enciclopedia, el diálogo de salida y el borrado.
+- **No ejecutadas:** WebKit (Safari) y Firefox no están instalados en el entorno, ni hay dispositivos iOS/Android reales. Falta una prueba manual en el iPhone/Android de la familia.
+
+**Errores pendientes:** ninguno conocido en Chromium.
+
+**Limitaciones:**
+- El progreso vive en un solo navegador. Si se borran los datos del sitio, se pierde.
+- Con 126 preguntas se llega a unos 1.900 XP (nivel Entrenador). Experto y Maestro Pokémon necesitan más preguntas.
+- Las regiones aparecen con su nombre en inglés (PokéAPI no tiene el nombre en español; por ejemplo, Unova = Teselia).
+- Las fechas de cartas son de lanzamiento en inglés; los lanzamientos japoneses aún no están cargados.
+- Las tipografías Fredoka/Nunito vienen de Google Fonts; sin conexión se usa la fuente del sistema.
+- No hay imágenes de Pokémon (por derechos). Se usan iconos propios y una mascota original, Bru el búho.
+
+**Decisiones técnicas:**
+- HTML, CSS y JavaScript sin framework, en un solo archivo: costo cero, funciona sin servidor. El motor está separado de la interfaz, así que migrar a Vite + TypeScript (o Svelte, como recomendó la auditoría) no requiere reescribir la lógica.
+- Banco en JSON versionado y generado por script reproducible, con procedencia (commit) en cada pregunta.
+- localStorage detrás de un adaptador (`Almacen`) para cambiar después a IndexedDB.
+
+**Próximas acciones:** revisión humana de las 126 preguntas por FAVIO; prueba en dispositivos reales; Fase 2 (500 preguntas, panel administrativo, PWA sin conexión, memoria visual, diplomas, fechas japonesas de colecciones).

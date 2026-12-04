@@ -16,7 +16,7 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 - 177 colecciones de cartas en inglés (1999–2026), con cantidades verificadas.
 - Mi álbum: cartas que tengo, faltantes, repetidas, favoritas y progreso de cada colección.
 - Escáner: sacale una foto a una carta y BRUNI la busca en el catálogo. La foto se lee en el propio dispositivo, sin enviarla a ningún lado.
-- IQ Bruno Pokémon: preguntas y medallas.
+- IQ Bruno Pokémon: 341 preguntas verificadas con fuente (incluye Historia Pokémon), Ruleta de Bruni (girá y juntá las 6 estrellas de los temas), rachas, días seguidos, ayuda de Bruni y medallas. Código fuente en `iq/` (`python3 iq/herramientas/construir.py` arma `src/iq/index.html`).
 - Modo infantil y avanzado, tema claro y oscuro, letra grande y lectura en voz alta.
 
 ## Cómo instalarla
