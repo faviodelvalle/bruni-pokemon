@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.10.0';
+const VERSION = '0.10.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -101,6 +101,13 @@ function seguir() {
     { href: nivel < 0 ? '#aprender' : `#aprender-${nivel + 1}`, ico: 'i-gorro', t: 'Aprender a jugar', s: nivel < 0 ? '¡Completaste los 10 niveles!' : `Seguí con el nivel ${nivel + 1}`, hecho: nivel < 0 },
     { href: proxDes < 0 ? '#jugar-desafio' : `#jugar-desafio-${proxDes}`, ico: 'i-dado', t: 'Modo desafío', s: proxDes < 0 ? `¡Resolviste los ${DESAFIOS.length}!` : `Desafío ${proxDes + 1} de ${DESAFIOS.length}`, hecho: proxDes < 0 }
   ];
+  // IQ Bruno guarda su avance en su propia clave (la escribe la trivia; acá solo se lee)
+  let iq = {}; try { iq = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || {}; } catch (err) { iq = {}; }
+  const tests = Array.isArray(iq.tests) ? iq.tests : []; const ult = tests[tests.length - 1];
+  const etapas = iq.camino && typeof iq.camino === 'object' ? Object.values(iq.camino).filter(x => x && x.aprobada).length : 0;
+  pasos.push(
+    { href: 'iq/index.html#test', ico: 'i-copa', t: 'Test del día 1: ¿cuánto sabés de Pokémon?', s: ult && ult.total ? `Último test: ${ult.aciertos} de ${ult.total}` : 'Descubrí cuánto sabés', hecho: !!ult },
+    { href: 'iq/index.html#camino', ico: 'i-gorro', t: 'Camino de aprendizaje: Pokémon desde cero', s: etapas >= 8 ? '¡Completaste las 8 etapas!' : `Etapa ${etapas + 1} de 8`, hecho: etapas >= 8 });
   return `<section class="panel pila" aria-labelledby="h-seguir"><h2 id="h-seguir">Seguí donde quedaste</h2><div class="seguir">${pasos.map(p => `<a class="paso-seguir ${p.hecho ? 'hecho' : ''}" href="${p.href}">${icono(p.ico)}<span><b>${p.t}</b><span class="peq">${p.s}</span></span></a>`).join('')}</div></section>`;
 }
 V.inicio = () => {
