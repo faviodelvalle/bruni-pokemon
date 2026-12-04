@@ -295,6 +295,52 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .dato.jug-0,.dato.jug-1{background:var(--jc)}
 .dato.gano{border-width:4px}
 
+/* ---------- diploma imprimible (siempre en papel claro, también en tema oscuro) ---------- */
+.dip-aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.dip-aviso p{flex:1 1 260px}
+.diploma{background:#FFFDF6;color:#1E2A44;border:6px solid #1E2A44;border-radius:24px;padding:8px;box-shadow:0 4px 0 rgba(30,42,68,.18);max-width:900px;width:100%;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dip-marco{border:3px dashed #E0B020;border-radius:16px;padding:clamp(16px,4vw,40px);display:grid;gap:14px;text-align:center;background:radial-gradient(circle at 50% 0,#FFF3C4 0,rgba(255,243,196,0) 60%)}
+.dip-cab{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dip-cab .bru{width:84px;height:84px}
+.dip-lema{font-weight:800;font-size:.9375rem;letter-spacing:.06em;text-transform:uppercase;color:#46536E}
+.dip-titulo{font-size:clamp(1.6rem,6vw,2.6rem);color:#1E2A44}
+.dip-para{font-size:1rem;color:#46536E}
+.dip-nombre{font:600 clamp(1.7rem,7vw,3rem)/1.1 Fredoka,Nunito,sans-serif;color:#1E2A44;border-bottom:3px solid #FFD23F;justify-self:center;padding:0 12px 6px;overflow-wrap:anywhere;max-width:100%}
+.dip-por{max-width:46ch;margin:0 auto}
+.dip-datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dip-datos div{background:#FFF3C4;border:2px solid #1E2A44;border-radius:16px;padding:10px 6px;display:grid;gap:2px}
+.dip-datos b{font:600 clamp(1.4rem,5vw,2rem) Fredoka,Nunito,sans-serif}
+.dip-datos span{font-size:.875rem;font-weight:700;line-height:1.2}
+.dip-cols{display:grid;gap:14px;text-align:left}
+@media (min-width:640px){.dip-cols{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
+.dip-cols h3{font-size:1.05rem;margin-bottom:6px;color:#1E2A44}
+.dip-cols .muted{color:#46536E}
+.dip-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dip-lista li{display:flex;align-items:flex-start;gap:8px;font-weight:700;font-size:1rem}
+.dip-lista .ico{width:1.2em;height:1.2em;fill:#FFD23F;stroke:#1E2A44;margin-top:.15em}
+.dip-meta{font-weight:800;color:#1E2A44}
+.dip-pie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:6px}
+.dip-pie div{display:grid;gap:4px}
+.dip-linea{border-bottom:2px solid #1E2A44;padding-bottom:4px;font-weight:800}
+.dip-firma{font:600 1.5rem/1.1 Fredoka,Nunito,sans-serif;color:#5236D6}
+.dip-pie small{font-size:.875rem;color:#46536E;font-weight:700}
+.dip-nota{font-size:.875rem;color:#46536E}
+@media (max-width:379px){.dip-datos{grid-template-columns:minmax(0,1fr)}.dip-pie{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ @page{margin:10mm}
+ :root[data-texto]{--fs:100%}
+ body{background:#fff!important}
+ .volver-bruni,.top,.tabs,.pie,.no-imp,.saltar,.toast{display:none!important}
+ main{padding:0!important}
+ .shell,.app{display:block!important;min-height:0}
+ .diploma{box-shadow:none;max-width:none;break-inside:avoid;page-break-inside:avoid}
+ .dip-cols{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ .dip-lista{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 14px}
+ .dip-lista li{font-size:.8125rem}
+ .dip-marco{padding:22px 26px;gap:10px}
+ .dip-cab .bru{width:64px;height:64px}
+}
+
 </style>
 <style>.volver-bruni{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px max(16px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:#1E2A44;color:#fff;font:800 16px/1.2 Nunito,system-ui,sans-serif;text-decoration:none}.volver-bruni:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}</style>
 <a class="volver-bruni" href="../index.html#inicio">← Volver a BRUNI</a>
@@ -409,7 +455,16 @@ window.IQ_TEXTOS.es = {
   irDesafios: 'Ir a los desafíos',
   medSub: 'Ganaste {g} de {n} medallas. Se ganan aprendiendo, nunca comprando.',
   ganada: 'Ganada', pendiente: 'Por ganar',
-  diplomas: 'Los diplomas descargables llegan en la próxima fase. No van a incluir datos personales.',
+  diplomas: 'Tu diploma muestra tu nivel, lo que aprendiste y tus medallas. Se puede imprimir o guardar en PDF.',
+  verDiploma: 'Ver mi diploma', diplomaT: 'Mi diploma', diplomaSub: 'Imprimilo o guardalo en PDF para mostrárselo a tu familia. Solo lleva tu apodo.',
+  dipTitulo: 'Diploma de {nivel}', dipPara: 'Este diploma es para', dipSinApodo: 'Entrenadora o entrenador Pokémon',
+  dipPor1: 'por aprender 1 dato verificado sobre Pokémon y alcanzar el nivel {nivel} con {xp} XP.', datoAprendido: 'dato aprendido', medalla1: 'medalla',
+  dipPor: 'por aprender {n} datos verificados sobre Pokémon y alcanzar el nivel {nivel} con {xp} XP.',
+  dipMedallas: 'Medallas ganadas ({g} de {n})', dipSinMedallas: 'Todavía no hay medallas: ¡la primera llega al terminar una partida!',
+  dipDominadas: 'Temas dominados', dipSiguiente: 'Próxima meta: {nivel}', dipMaximo: '¡Llegó al nivel más alto!',
+  dipFirma: 'Tu compañero de aventuras', dipFecha: 'Fecha', dipLema: 'Jugá · Aprendé · Descubrí',
+  dipImprimir: 'Imprimir o guardar en PDF', dipApodo: 'Poner mi apodo en el diploma', dipComoPDF: 'Para guardarlo en PDF, en la ventana de impresión elegí «Guardar como PDF».',
+  dipNoIQ: 'Mide lo aprendido en IQ Bruno Pokémon, no la inteligencia.',
   progSub: 'Así vas. Recordá: esto mide lo que aprendiste sobre Pokémon, no tu inteligencia.',
   partidas: 'partidas jugadas', niveles: 'Niveles', porCategoria: 'Por categoría',
   estNueva: 'Sin empezar', estDominada: 'Dominada', estPracticar: 'Para practicar', estCurso: 'En curso',
@@ -725,12 +780,23 @@ window.IQ_TEXTOS.es = {
     return errores;
   }
 
+  /* Diploma: resumen imprimible de lo aprendido. Solo usa el apodo (nunca otros datos personales). */
+  function diploma(estado, banco, fecha) {
+    var nv = nivelDe(estado.xp);
+    var aprendidas = banco.filter(function (q) { var p = estado.preguntas[q.id]; return p && p.aprendida; }).length;
+    var medallas = progresoMedallas(estado, banco).filter(function (m) { return m.ganada; }).map(function (m) { return m.nombre; });
+    var dominadas = estadisticas(estado, banco).filter(function (c) { return c.estado === 'dominada'; }).map(function (c) { return c.categoria; });
+    return { apodo: limpiarAlias(estado.alias), nivel: nv.actual.nombre, indice: nv.indice, siguiente: nv.siguiente ? nv.siguiente.nombre : null,
+      xp: estado.xp, aprendidas: aprendidas, total: banco.length, partidas: estado.partidas, mejorRacha: estado.mejorRacha || 0,
+      medallas: medallas, totalMedallas: MEDALLAS.length, dominadas: dominadas, fecha: fecha };
+  }
+
   return {
     NIVELES: NIVELES, XP_DIF: XP_DIF, MEDALLAS: MEDALLAS, RULETA: RULETA, segmentoDe: segmentoDe, registrarDia: registrarDia,
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });
 
@@ -868,7 +934,7 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
@@ -1324,7 +1390,28 @@ V.medallas = () => {
       return '<li class="medalla' + (m.ganada ? ' ganada' : '') + '">' + medallaSVG(i, m.ganada) + '<div><h2 style="font-size:1.1rem">' + esc(m.nombre) + '</h2><p class="estado-m">' +
         esc(m.ganada ? T.ganada : T.pendiente) + '</p><p style="font-size:.9375rem">' + esc(m.pista) + '</p>' +
         (m.ganada ? '' : '<div class="barra" role="progressbar" aria-label="' + esc(m.nombre) + '" aria-valuemin="0" aria-valuemax="' + m.meta + '" aria-valuenow="' + m.cuenta + '"><i style="width:' + pct + '%"></i></div><p style="font-size:.875rem">' + num(m.cuenta) + ' / ' + num(m.meta) + '</p>') + '</div></li>';
-    }).join('') + '</ul><p class="muted">' + esc(T.diplomas) + '</p>', T.nav.medallas);
+    }).join('') + '</ul><div class="tarjeta dip-aviso"><p>' + esc(T.diplomas) + '</p><a class="btn" href="#diploma">' + ico('ficha') + esc(T.verDiploma) + '</a></div>', T.nav.medallas);
+};
+
+/* Diploma imprimible: nivel, datos aprendidos, medallas y temas dominados. Solo el apodo, nada más. */
+const fechaLarga = f => { try { return new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return f; } };
+V.diploma = () => {
+  const d = M.diploma(E, BANCO, hoy());
+  const lista = (arr, vacio) => arr.length ? '<ul class="dip-lista">' + arr.map(x => '<li>' + ico('estrella') + '<span>' + esc(x) + '</span></li>').join('') + '</ul>' : '<p class="muted">' + esc(vacio) + '</p>';
+  vista('diploma', '<div class="cab no-imp"><div><h1>' + esc(T.diplomaT) + '</h1><p class="muted">' + esc(T.diplomaSub) + '</p></div></div>' +
+    '<article class="diploma nv-' + d.indice + '" aria-labelledby="dip-t"><div class="dip-marco">' +
+    '<div class="dip-cab">' + BRU + '<div><p class="dip-lema">' + esc(T.dipLema) + '</p><h2 id="dip-t" class="dip-titulo">' + esc(T.dipTitulo.replace('{nivel}', d.nivel)) + '</h2></div></div>' +
+    '<p class="dip-para">' + esc(T.dipPara) + '</p><p class="dip-nombre">' + esc(d.apodo || T.dipSinApodo) + '</p>' +
+    '<p class="dip-por">' + esc((d.aprendidas === 1 ? T.dipPor1 : T.dipPor).replace('{n}', num(d.aprendidas)).replace('{nivel}', d.nivel).replace('{xp}', num(d.xp))) + '</p>' +
+    '<div class="dip-datos"><div><b>' + num(d.aprendidas) + '</b><span>' + esc(d.aprendidas === 1 ? T.datoAprendido : T.datosAprendidos) + '</span></div><div><b>' + num(d.medallas.length) + '</b><span>' + esc(d.medallas.length === 1 ? T.medalla1 : T.nav.medallas.toLowerCase()) + '</span></div><div><b>' + num(d.mejorRacha) + '</b><span>' + esc(T.mejorRachaPartida) + '</span></div></div>' +
+    '<div class="dip-cols"><section aria-labelledby="dip-m"><h3 id="dip-m">' + esc(T.dipMedallas.replace('{g}', d.medallas.length).replace('{n}', d.totalMedallas)) + '</h3>' + lista(d.medallas, T.dipSinMedallas) + '</section>' +
+    (d.dominadas.length ? '<section aria-labelledby="dip-d"><h3 id="dip-d">' + esc(T.dipDominadas) + '</h3>' + lista(d.dominadas, '') + '</section>' : '') + '</div>' +
+    '<p class="dip-meta">' + esc(d.siguiente ? T.dipSiguiente.replace('{nivel}', d.siguiente) : T.dipMaximo) + '</p>' +
+    '<div class="dip-pie"><div><span class="dip-linea">' + esc(fechaLarga(d.fecha)) + '</span><small>' + esc(T.dipFecha) + '</small></div><div><span class="dip-linea dip-firma">Bruni</span><small>' + esc(T.dipFirma) + '</small></div></div>' +
+    '<p class="dip-nota">' + esc(T.dipNoIQ) + '</p></div></article>' +
+    '<div class="fila no-imp"><button type="button" class="btn" id="b-imprimir">' + esc(T.dipImprimir) + '</button>' + (d.apodo ? '' : '<a class="btn sec" href="#ajustes">' + esc(T.dipApodo) + '</a>') + '<a class="btn sec" href="#medallas">' + esc(T.volver) + '</a></div>' +
+    '<p class="muted no-imp">' + esc(T.dipComoPDF) + '</p>', T.diplomaT);
+  $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
 V.progreso = () => {
@@ -1338,7 +1425,7 @@ V.progreso = () => {
     '<section class="tarjeta" style="display:grid;gap:14px" aria-labelledby="t-cat"><h2 id="t-cat">' + esc(T.porCategoria) + '</h2><ul class="cat-prog">' + est.map(c => {
       const pct = Math.round(c.aprendidas / c.total * 100);
       return '<li><div class="l"><span>' + esc(c.categoria) + '</span><span>' + esc(etiqueta[c.estado]) + ' · ' + c.aprendidas + ' / ' + c.total + '</span></div><div class="barra" role="progressbar" aria-label="' + esc(c.categoria) + '" aria-valuemin="0" aria-valuemax="' + c.total + '" aria-valuenow="' + c.aprendidas + '"><i style="width:' + pct + '%"></i></div></li>';
-    }).join('') + '</ul><p class="muted">' + esc(T.noIQ) + '</p></section></div>', T.nav.progreso);
+    }).join('') + '</ul><p class="muted">' + esc(T.noIQ) + '</p></section></div><div class="tarjeta dip-aviso"><p>' + esc(T.diplomas) + '</p><a class="btn" href="#diploma">' + ico('ficha') + esc(T.verDiploma) + '</a></div>', T.nav.progreso);
 };
 
 V.ajustes = () => {

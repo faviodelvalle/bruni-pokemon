@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -96,7 +96,7 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (['inicio', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -185,8 +185,29 @@ async function funcional(nav) {
   registrar((await p.locator('#t-hola').innerText()).includes('Rayoscript'), 'funcional: el apodo se guarda y se limpia');
   registrar(await p.evaluate(() => document.documentElement.dataset.texto) === 'grande', 'funcional: tamaño de texto grande aplicado');
   await revisar(p, 'texto grande 390 inicio');
+  // Diploma: lleva el apodo, las medallas y entra en una sola hoja A4 al imprimir
+  await p.goto(URL + '#medallas'); await p.click('a[href="#diploma"]'); await p.waitForSelector('.diploma');
+  registrar((await p.locator('.dip-nombre').innerText()).includes('Rayoscript'), 'diploma: muestra el apodo');
+  registrar(await p.locator('.dip-lista li:has-text("Primer desafío completado")').count() === 1, 'diploma: lista las medallas ganadas');
+  registrar(await p.locator('a[href="#ajustes"].btn').count() === 0, 'diploma: con apodo no pide ponerlo');
+  await p.emulateMedia({ media: 'print' });
+  registrar(await p.evaluate(() => ['.tabs', '.top', '#b-imprimir', '.pie', '.volver-bruni'].every(s => { const e = document.querySelector(s); return !e || !e.checkVisibility(); })), 'diploma: al imprimir se ocultan menús y botones');
+  if (p.context().browser().browserType().name() === 'chromium') {  // page.pdf usa la hoja de impresión emulada arriba
+    const pdf = await p.pdf({ format: 'A4', printBackground: true });
+    const hojas = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    registrar(hojas === 1, `diploma: se imprime en una hoja A4 (${hojas})`);
+    await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('iqbruno.estado.v1')); window.__copia = JSON.stringify(e); IQMotor.MEDALLAS.forEach(m => e.medallas[m.id] = '2026-12-04'); IQ_DATOS.preguntas.forEach(q => e.preguntas[q.id] = { ok: 2, fallos: 0, aprendida: true }); e.xp = 5200; localStorage.setItem('iqbruno.estado.v1', JSON.stringify(e)); });
+    await p.reload(); await p.waitForSelector('.diploma');
+    const lleno = ((await p.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    registrar(lleno === 1, `diploma: con todas las medallas y temas también entra en una hoja A4 (${lleno})`);
+    for (const f of ['Letter']) { const h = ((await p.pdf({ format: f, printBackground: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; registrar(h === 1, `diploma: una hoja ${f} (${h})`); }
+    await p.evaluate(() => localStorage.setItem('iqbruno.estado.v1', window.__copia)); await p.reload(); await p.waitForSelector('.diploma');
+  }
+  await p.emulateMedia({ media: null });
+  await p.evaluate(() => { window.__imp = 0; window.print = () => { window.__imp++; }; }); await p.click('#b-imprimir');
+  registrar(await p.evaluate(() => window.__imp) === 1, 'diploma: el botón abre la impresión');
   await p.goto(URL + '#ajustes'); await p.click('label.radio:has(input[value="dark"])');
-  for (const v of ['inicio', 'respondida', 'enciclopedia', 'medallas']) { await irA(p, v); await revisar(p, 'tema oscuro 390 ' + v); }
+  for (const v of ['inicio', 'respondida', 'enciclopedia', 'medallas', 'diploma']) { await irA(p, v); await revisar(p, 'tema oscuro 390 ' + v); }
   await p.screenshot({ path: path.join(CAPT, 'oscuro-390-respondida.png'), fullPage: true });
   // Enciclopedia: búsqueda, filtro, favorito, mini desafío
   await p.goto(URL + '#enciclopedia'); await p.fill('#e-q', 'pikachu');

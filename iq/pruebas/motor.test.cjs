@@ -157,5 +157,15 @@ t('normalizar repara estados dañados y limpia el apodo', () => {
   const e = M.normalizar({ v: 1, xp: -5, alias: '<b>Rayo</b>   Veloz que corre mucho' });
   assert.strictEqual(e.xp, 0); assert.ok(!/[<>]/.test(e.alias)); assert.ok(e.alias.length <= 20); assert.ok(e.config && e.favoritos);
 });
+t('diploma: resume nivel, datos aprendidos y medallas sin datos personales', () => {
+  const e = M.estadoInicial(); e.alias = 'Rayo<b>'; e.xp = 1600; e.partidas = 3; e.medallas['primer-desafio'] = '2026-12-04';
+  B.slice(0, 7).forEach(q => { e.preguntas[q.id] = { ok: 1, fallos: 0, aprendida: true }; });
+  const d = M.diploma(e, B, '2026-12-04');
+  assert.strictEqual(d.nivel, 'Entrenador'); assert.strictEqual(d.siguiente, 'Experto Pokémon'); assert.strictEqual(d.aprendidas, 7);
+  assert.deepStrictEqual(d.medallas, ['Primer desafío completado']); assert.strictEqual(d.totalMedallas, M.MEDALLAS.length);
+  assert.ok(!/[<>]/.test(d.apodo)); assert.strictEqual(d.fecha, '2026-12-04');
+  assert.deepStrictEqual(Object.keys(d).sort(), ['apodo', 'aprendidas', 'dominadas', 'fecha', 'indice', 'medallas', 'mejorRacha', 'nivel', 'partidas', 'siguiente', 'total', 'totalMedallas', 'xp']);
+  const m = M.diploma(Object.assign(M.estadoInicial(), { xp: 6000 }), B, '2026-12-04'); assert.strictEqual(m.siguiente, null); assert.strictEqual(m.nivel, 'Maestro Pokémon');
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);
