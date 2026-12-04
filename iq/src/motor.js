@@ -85,6 +85,8 @@
   function filtrar(banco, o) {
     return banco.filter(function (q) {
       if (o.modo === 'multiple' && q.tipo !== 'multiple') return false;
+      if (o.modo === 'silueta' && !q.imagen) return false;
+      if (o.sinImagenes && q.imagen) return false;
       if (o.modo === 'vf' && q.tipo !== 'vf') return false;
       if (o.categoria && q.categoria !== o.categoria) return false;
       if (o.categorias && o.categorias.indexOf(q.categoria) < 0) return false;
@@ -167,6 +169,8 @@
       cuenta: function (e) { return e.mejorRacha || 0; } },
     { id: 'constancia', nombre: 'Tres días seguidos', meta: 3, pista: 'Jugá al menos una partida 3 días seguidos.',
       cuenta: function (e) { return (e.dias && e.dias.seguidos) || 0; } },
+    { id: 'ojo-entrenador', nombre: 'Ojo de entrenador', meta: 10, pista: 'Adiviná 10 Pokémon por su silueta.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen; }); } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
       cuenta: function (e) { return e.xp; } }
   ];

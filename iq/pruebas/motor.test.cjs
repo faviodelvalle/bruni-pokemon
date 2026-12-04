@@ -86,7 +86,7 @@ t('aprendiendo todo el banco se ganan las medallas de conocimiento, incluida Mae
   const e = M.estadoInicial(); B.forEach(q => M.responder(e, q, q.correcta)); M.terminarPartida(e, B, null, false, '2026-12-04');
   const g = M.progresoMedallas(e, B).filter(m => m.ganada).map(m => m.id);
   assert.ok(e.xp >= 5000, e.xp);
-  assert.deepStrictEqual(g.sort(), ['experto-cartas', 'experto-generaciones', 'explorador-kanto', 'historiador', 'historiador-pokemon', 'maestro-evoluciones', 'maestro-pokemon', 'maestro-tipos', 'primer-desafio'].sort());
+  assert.deepStrictEqual(g.sort(), ['experto-cartas', 'experto-generaciones', 'explorador-kanto', 'historiador', 'historiador-pokemon', 'maestro-evoluciones', 'maestro-pokemon', 'maestro-tipos', 'ojo-entrenador', 'primer-desafio'].sort());
 });
 
 console.log('Ruleta, rachas y ayudas');
@@ -123,6 +123,12 @@ t('normalizar agrega los campos nuevos a un progreso guardado antes', () => {
   const viejo = { v: 1, alias: 'Rayo', xp: 120, partidas: 2, preguntas: {}, medallas: {}, ultimos: [], diaCompletado: null, favoritos: [], config: {} };
   const e = M.normalizar(viejo); assert.strictEqual(e.xp, 120); assert.strictEqual(e.mejorRacha, 0); assert.deepStrictEqual(e.dias, { ultimo: null, seguidos: 0 });
 });
+t('siluetas: al menos 60, con imagen https de PokeAPI/sprites y número de Pokédex que coincide con la explicación', () => {
+  const s = M.filtrar(B, { modo: 'silueta' }); assert.ok(s.length >= 60, s.length);
+  s.forEach(q => { assert.match(q.imagen.url, /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/.+\/(\d+)\.png$/); assert.ok(q.explicacion.includes('número ' + q.imagen.especie + ' '), q.id); assert.ok(q.explicacion.includes(q.opciones[q.correcta])); });
+});
+t('sin conexión se excluyen las preguntas con imagen', () => { assert.ok(M.filtrar(B, { sinImagenes: true }).every(q => !q.imagen)); assert.strictEqual(M.filtrar(B, { modo: 'silueta', sinImagenes: true }).length, 0); });
+t('banco ampliado: al menos 500 preguntas', () => assert.ok(B.length >= 500, B.length));
 t('banco ampliado: más de 300 preguntas e incluye Historia Pokémon', () => { assert.ok(B.length > 300); assert.ok(B.filter(q => q.categoria === 'Historia Pokémon').length >= 20); });
 t('estadísticas por categoría', () => {
   const e = M.estadoInicial(); const est = M.estadisticas(e, B);

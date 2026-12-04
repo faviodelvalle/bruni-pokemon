@@ -16,6 +16,7 @@ window.IQ_TEXTOS.es = {
     familia: ['Configuración familiar', 'Apodo, voz, texto y privacidad']
   },
   explorador: 'explorador',
+  siluetaAlt: 'Silueta negra de un Pokémon misterioso', siluetaError: 'No se pudo cargar la imagen (puede ser que no haya conexión). Pista: es el número {n} de la Pokédex.',
   ruletaT: 'Ruleta de Bruni', ruletaIr: 'Girar la ruleta', ruletaCorto: 'Girá, respondé y juntá las 6 estrellas de los temas.',
   ruletaSub: 'Girá la ruleta: te toca una pregunta del tema que salga. Si la respondés bien, ganás la estrella de ese tema. ¡Juntá las 6!',
   ruletaEmpieza: 'Tocá «Girar» para empezar.', ruletaSigue: '¡Seguimos! Girá otra vez para buscar las estrellas que faltan.',
@@ -46,6 +47,7 @@ window.IQ_TEXTOS.es = {
   modos: {
     combinado: ['Desafío combinado', 'Preguntas de todas las clases mezcladas'],
     multiple: ['Cuatro opciones', 'Elegí la correcta entre cuatro'],
+    silueta: ['¿Quién es ese Pokémon?', 'Adiviná el Pokémon por su silueta'],
     vf: ['Verdadero o falso', 'Decidí si la frase es cierta'],
     cartas: ['Experto en cartas', 'Colecciones, años y expansiones']
   },

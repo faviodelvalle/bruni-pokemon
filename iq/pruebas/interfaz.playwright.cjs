@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -55,6 +55,12 @@ async function revisar(p, etiqueta) {
 }
 
 async function irA(p, v) {
+  if (v === 'silueta' || v === 'silueta-respondida') {
+    await p.goto(URL + '#medallas'); await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
+    await p.waitForFunction(() => { const i = document.querySelector('#q-img'); return i.complete || i.hidden; }, null, { timeout: 15000 }).catch(() => {});
+    if (v === 'silueta-respondida') { await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir'); await p.waitForTimeout(600); }
+    return;
+  }
   if (v === 'ruleta-girada' || v === 'ruleta-pregunta') {
     await p.goto(URL + '#inicio'); await p.goto(URL + '#ruleta'); await p.click('#b-girar'); await p.waitForSelector('#b-responder');
     if (v === 'ruleta-girada') return;
@@ -81,7 +87,7 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (['inicio', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -131,6 +137,17 @@ async function funcional(nav) {
   registrar(await p.locator('text=Ruleta completa').count() >= 1 && await p.evaluate(() => !!JSON.parse(localStorage.getItem('iqbruno.estado.v1')).medallas['ruleta-completa']), 'ruleta: entrega la medalla Ruleta completa');
   registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).mejorRacha) >= 5, 'racha: la mejor racha se guarda');
   registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).dias.seguidos) === 1, 'días seguidos: cuenta hoy');
+  // ¿Quién es ese Pokémon?: la silueta se ve negra y se revela al responder
+  await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
+  registrar(await p.locator('#q-img.es-silueta').count() === 1, 'silueta: la imagen empieza como silueta');
+  registrar((await p.locator('#enun').innerText()).includes('Quién es ese Pokémon'), 'silueta: pregunta correcta');
+  await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir');
+  registrar(await p.locator('#q-img.es-silueta').count() === 0, 'silueta: al responder se ve en color');
+  registrar(await p.evaluate(() => { const i = document.querySelector('#q-img'); return i.alt === document.querySelector('.resp.es-ok .txt').textContent; }), 'silueta: el texto alternativo pasa a ser el nombre');
+  // Sin conexión no aparecen siluetas
+  await p.context().setOffline(true); await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="silueta"])');
+  registrar(await p.locator('#b-empezar[disabled]').count() === 1, 'silueta: sin conexión el modo avisa que no hay preguntas');
+  await p.context().setOffline(false);
   // Ayuda de Bruni en una partida normal
   await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="multiple"])'); await p.click('label.radio:has(input[value="5"])'); await p.click('#b-empezar');
   await p.waitForSelector('#b-ayuda'); await p.click('#b-ayuda');
