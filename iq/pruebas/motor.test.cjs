@@ -192,5 +192,11 @@ t('modo para los más chicos: solo fáciles, sin cartas, y alcanza para varias p
   assert.ok(l.some(q => q.tipo === 'vf') && l.some(q => q.tipo === 'multiple'));
   assert.strictEqual(M.seleccionar(B, { chicos: true, n: 5 }, M.estadoInicial(), M.rng(3)).length, 5);
 });
+t('colores de la Pokédex: 42 preguntas, fáciles para los más chicos incluidas', () => {
+  const c = B.filter(q => q.subcategoria === 'Colores de la Pokédex');
+  assert.strictEqual(c.length, 42); assert.ok(c.filter(q => q.dificultad === 'facil').length >= 18);
+  assert.ok(c.every(q => /pokemon-species\/\d+\/$/.test(q.fuente.url) && q.explicacion.includes('«' + q.opciones[q.correcta] + '»')));
+  assert.strictEqual(B.find(q => q.enunciado === 'Según la Pokédex, ¿de qué color es Pikachu?').opciones.find((o, i, a) => i === B.find(q => q.enunciado.endsWith('Pikachu?') && q.subcategoria === 'Colores de la Pokédex').correcta), 'Amarillo');
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);

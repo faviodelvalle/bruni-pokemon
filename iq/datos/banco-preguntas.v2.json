@@ -2,7 +2,7 @@
  "meta": {
   "version": "2.0.0",
   "generado": "2026-12-04",
-  "total": 500,
+  "total": 542,
   "fuentes": [
    {
     "nombre": "PokéAPI (dataset CSV)",
@@ -23,7 +23,7 @@
     "url": "https://github.com/PokemonTCG/pokemon-tcg-data"
    }
   ],
-  "nota": "126 preguntas originales + 374 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente."
+  "nota": "126 preguntas originales + 416 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente."
  },
  "preguntas": [
   {
@@ -20188,6 +20188,1684 @@
     "url": "https://pokeapi.co/api/v2/pokemon-species/787/",
     "dataset": [
      "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0501",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Bulbasaur?",
+   "opciones": [
+    "Rosa",
+    "Azul",
+    "Verde",
+    "Rojo"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Bulbasaur lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/1/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0502",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Charmander?",
+   "opciones": [
+    "Blanco",
+    "Verde",
+    "Rojo",
+    "Amarillo"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Charmander lo pone en el grupo «Rojo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/4/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0503",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Squirtle?",
+   "opciones": [
+    "Negro",
+    "Marrón",
+    "Verde",
+    "Azul"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Squirtle lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/7/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0504",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Pikachu?",
+   "opciones": [
+    "Negro",
+    "Rosa",
+    "Amarillo",
+    "Rojo"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Pikachu lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/25/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0505",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Jigglypuff?",
+   "opciones": [
+    "Rosa",
+    "Gris",
+    "Amarillo",
+    "Verde"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Jigglypuff lo pone en el grupo «Rosa».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/39/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0506",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Gengar?",
+   "opciones": [
+    "Marrón",
+    "Morado",
+    "Rojo",
+    "Blanco"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Gengar lo pone en el grupo «Morado».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/94/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0507",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Mew?",
+   "opciones": [
+    "Verde",
+    "Gris",
+    "Rosa",
+    "Marrón"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Mew lo pone en el grupo «Rosa».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/151/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0508",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Clefairy?",
+   "opciones": [
+    "Gris",
+    "Negro",
+    "Verde",
+    "Rosa"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Clefairy lo pone en el grupo «Rosa».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/35/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0509",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Chansey?",
+   "opciones": [
+    "Azul",
+    "Rosa",
+    "Negro",
+    "Gris"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Chansey lo pone en el grupo «Rosa».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/113/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0510",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Magikarp?",
+   "opciones": [
+    "Gris",
+    "Azul",
+    "Blanco",
+    "Rojo"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Magikarp lo pone en el grupo «Rojo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/129/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0511",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Gyarados?",
+   "opciones": [
+    "Azul",
+    "Negro",
+    "Blanco",
+    "Verde"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Gyarados lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/130/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0512",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Lapras?",
+   "opciones": [
+    "Azul",
+    "Verde",
+    "Amarillo",
+    "Rosa"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Lapras lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/131/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0513",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Eevee?",
+   "opciones": [
+    "Azul",
+    "Rosa",
+    "Marrón",
+    "Verde"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Eevee lo pone en el grupo «Marrón».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/133/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0514",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Psyduck?",
+   "opciones": [
+    "Verde",
+    "Rosa",
+    "Amarillo",
+    "Azul"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Psyduck lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/54/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0515",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Onix?",
+   "opciones": [
+    "Gris",
+    "Rojo",
+    "Rosa",
+    "Morado"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Onix lo pone en el grupo «Gris».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/95/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0516",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Mewtwo?",
+   "opciones": [
+    "Morado",
+    "Verde",
+    "Amarillo",
+    "Marrón"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Mewtwo lo pone en el grupo «Morado».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/150/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0517",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Pichu?",
+   "opciones": [
+    "Negro",
+    "Azul",
+    "Morado",
+    "Amarillo"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Pichu lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/172/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0518",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Togepi?",
+   "opciones": [
+    "Azul",
+    "Blanco",
+    "Morado",
+    "Negro"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Togepi lo pone en el grupo «Blanco».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/175/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0519",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Gastly?",
+   "opciones": [
+    "Rojo",
+    "Morado",
+    "Negro",
+    "Verde"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Gastly lo pone en el grupo «Morado».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/92/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0520",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Cubone?",
+   "opciones": [
+    "Morado",
+    "Blanco",
+    "Rosa",
+    "Marrón"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Cubone lo pone en el grupo «Marrón».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/104/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0521",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Articuno?",
+   "opciones": [
+    "Azul",
+    "Amarillo",
+    "Rojo",
+    "Marrón"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Articuno lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/144/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0522",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Zapdos?",
+   "opciones": [
+    "Morado",
+    "Gris",
+    "Amarillo",
+    "Negro"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Zapdos lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/145/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0523",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Chikorita?",
+   "opciones": [
+    "Verde",
+    "Gris",
+    "Marrón",
+    "Azul"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Chikorita lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/152/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0524",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Totodile?",
+   "opciones": [
+    "Negro",
+    "Azul",
+    "Amarillo",
+    "Marrón"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Totodile lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/158/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0525",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Marill?",
+   "opciones": [
+    "Blanco",
+    "Marrón",
+    "Rosa",
+    "Azul"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Marill lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/183/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0526",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Umbreon?",
+   "opciones": [
+    "Negro",
+    "Amarillo",
+    "Rojo",
+    "Blanco"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Umbreon lo pone en el grupo «Negro».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/197/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0527",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Espeon?",
+   "opciones": [
+    "Negro",
+    "Rojo",
+    "Amarillo",
+    "Morado"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Espeon lo pone en el grupo «Morado».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/196/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0528",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Lugia?",
+   "opciones": [
+    "Azul",
+    "Marrón",
+    "Blanco",
+    "Verde"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Lugia lo pone en el grupo «Blanco».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/249/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0529",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Ho-Oh?",
+   "opciones": [
+    "Blanco",
+    "Azul",
+    "Rojo",
+    "Amarillo"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Ho-Oh lo pone en el grupo «Rojo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/250/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0530",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Raikou?",
+   "opciones": [
+    "Verde",
+    "Amarillo",
+    "Rosa",
+    "Gris"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Raikou lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/243/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0531",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Treecko?",
+   "opciones": [
+    "Morado",
+    "Azul",
+    "Marrón",
+    "Verde"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Treecko lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/252/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0532",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Torchic?",
+   "opciones": [
+    "Morado",
+    "Rojo",
+    "Amarillo",
+    "Verde"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Torchic lo pone en el grupo «Rojo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/255/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0533",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Mudkip?",
+   "opciones": [
+    "Amarillo",
+    "Blanco",
+    "Azul",
+    "Rojo"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Mudkip lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/258/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0534",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Turtwig?",
+   "opciones": [
+    "Verde",
+    "Azul",
+    "Gris",
+    "Blanco"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Turtwig lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/387/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0535",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Piplup?",
+   "opciones": [
+    "Azul",
+    "Blanco",
+    "Rojo",
+    "Rosa"
+   ],
+   "correcta": 0,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Piplup lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/393/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0536",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Lucario?",
+   "opciones": [
+    "Marrón",
+    "Rojo",
+    "Azul",
+    "Negro"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Lucario lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/448/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0537",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Leafeon?",
+   "opciones": [
+    "Blanco",
+    "Verde",
+    "Marrón",
+    "Gris"
+   ],
+   "correcta": 1,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Leafeon lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/470/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0538",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Glaceon?",
+   "opciones": [
+    "Amarillo",
+    "Marrón",
+    "Azul",
+    "Verde"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Glaceon lo pone en el grupo «Azul».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/471/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0539",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Sylveon?",
+   "opciones": [
+    "Amarillo",
+    "Azul",
+    "Verde",
+    "Rosa"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Sylveon lo pone en el grupo «Rosa».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/700/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0540",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Mimikyu?",
+   "opciones": [
+    "Negro",
+    "Rosa",
+    "Amarillo",
+    "Verde"
+   ],
+   "correcta": 2,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Mimikyu lo pone en el grupo «Amarillo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/778/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0541",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Sprigatito?",
+   "opciones": [
+    "Azul",
+    "Blanco",
+    "Negro",
+    "Verde"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Sprigatito lo pone en el grupo «Verde».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/906/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0542",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "Colores de la Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿de qué color es Fuecoco?",
+   "opciones": [
+    "Verde",
+    "Gris",
+    "Morado",
+    "Rojo"
+   ],
+   "correcta": 3,
+   "explicacion": "La Pokédex agrupa a cada Pokémon según el color principal de su cuerpo, y a Fuecoco lo pone en el grupo «Rojo».",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/909/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_color_names.csv"
     ],
     "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
    },
