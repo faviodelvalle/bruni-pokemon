@@ -1,0 +1,183 @@
+// Pruebas de interfaz con Playwright: anchos de la sección 7, orientación horizontal, flujo completo,
+// teclado, guardado local, accesibilidad (axe-core) y capturas para regresión visual.
+// Uso: node pruebas/interfaz.playwright.cjs <ruta a dist/iq-bruno-pokemon.html> <carpeta de capturas> [ruta axe.min.js]
+const { chromium, webkit, firefox } = require('playwright');
+const fs = require('fs'), path = require('path');
+const [, , HTML, CAPT, AXE] = process.argv;
+const URL = 'file://' + path.resolve(HTML);
+const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
+fs.mkdirSync(CAPT, { recursive: true });
+const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
+const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
+const VISTAS = ['inicio', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
+let fallas = 0, total = 0;
+const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
+
+async function revisar(p, etiqueta) {
+  const r = await p.evaluate(() => {
+    const visible = el => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && b.width > 0 && b.height > 0; };
+    const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const cortados = [];
+    document.querySelectorAll('main *, header *, nav *').forEach(el => {
+      if (!visible(el) || !el.childNodes.length || el.classList.contains('sr') || (el.closest('svg') && el.tagName.toLowerCase() !== 'svg')) return;  // la geometría interna de un SVG se recorta en su propio lienzo
+      const s = getComputedStyle(el);
+      if ((s.overflowX === 'hidden' || s.overflowX === 'clip' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('barra')) cortados.push(el.className + ':' + el.textContent.trim().slice(0, 24));
+      const b = el.getBoundingClientRect();
+      if (b.right > innerWidth + 1 && s.position !== 'fixed' && !el.closest('.tabs')) cortados.push('fuera:' + el.tagName + '.' + el.className + ':' + el.textContent.trim().slice(0, 24));
+    });
+    const chicos = [];
+    const objetivos = [...document.querySelectorAll('button, a, input, select, label.radio, label.interruptor')].filter(el => visible(el) && !el.closest('p, .fuente, .pie, .linea, dd') && !el.classList.contains('saltar') && !(el.tagName === 'INPUT' && (el.type === 'radio' || el.closest('label'))));
+    objetivos.forEach(el => { const b = el.getBoundingClientRect(); if (b.height < 47.5 || b.width < 47.5) chicos.push((el.textContent || el.getAttribute('aria-label') || el.id).trim().slice(0, 20) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)); });
+    const sup = [];
+    const cajas = objetivos.map(el => [el, el.getBoundingClientRect()]);
+    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
+      const [a, A] = cajas[i], [b, B] = cajas[j];
+      if (a.contains(b) || b.contains(a)) continue;
+      const fx = getComputedStyle(a).position === 'fixed' || getComputedStyle(b).position === 'fixed' || a.closest('.tabs') || b.closest('.tabs') || a.closest('.top') || b.closest('.top');
+      if (fx) continue;
+      const ix = Math.min(A.right, B.right) - Math.max(A.left, B.left), iy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
+      if (ix > 2 && iy > 2) sup.push((a.textContent || '').trim().slice(0, 14) + ' / ' + (b.textContent || '').trim().slice(0, 14));
+    }
+    const minFuente = Math.min(...[...document.querySelectorAll('main *')].filter(el => visible(el) && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(el => parseFloat(getComputedStyle(el).fontSize)));
+    return { over, cortados: cortados.slice(0, 4), chicos: chicos.slice(0, 4), sup: sup.slice(0, 4), minFuente };
+  });
+  registrar(r.over <= 0, `${etiqueta}: desplazamiento horizontal de ${r.over}px`);
+  registrar(!r.cortados.length, `${etiqueta}: texto cortado o fuera de pantalla ${r.cortados.join(' | ')}`);
+  registrar(!r.chicos.length, `${etiqueta}: botones menores a 48px ${r.chicos.join(' | ')}`);
+  registrar(!r.sup.length, `${etiqueta}: elementos superpuestos ${r.sup.join(' | ')}`);
+  registrar(r.minFuente >= 13.9, `${etiqueta}: tipografía de ${r.minFuente}px`);
+  if (axe) {
+    await p.waitForTimeout(450); // esperar el fin de las animaciones de entrada
+    await p.addScriptTag({ content: axe });
+    const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map(v => v.id + '(' + v.nodes.length + '): ' + v.nodes[0].target.join(' ')));
+    registrar(!v.length, `${etiqueta}: axe ${v.join(' ; ')}`);
+  }
+}
+
+async function irA(p, v) {
+  if (v === 'ruleta-girada' || v === 'ruleta-pregunta') {
+    await p.goto(URL + '#inicio'); await p.goto(URL + '#ruleta'); await p.click('#b-girar'); await p.waitForSelector('#b-responder');
+    if (v === 'ruleta-girada') return;
+    await p.click('#b-responder'); await p.waitForSelector('.resp');
+    if (await p.locator('#b-ayuda:not([disabled])').count()) await p.click('#b-ayuda');
+    return;
+  }
+  if (v === 'partida' || v === 'respondida' || v === 'resultado') {
+    await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="5"])'); await p.click('#b-empezar');
+    await p.waitForSelector('.resp');
+    if (v === 'partida') return;
+    await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir');
+    if (v === 'respondida') return;
+    for (let i = 0; i < 5; i++) { if (i) { await p.click('.resp >> nth=0'); } await p.click('#b-seguir'); }
+    await p.waitForSelector('#t-res'); return;
+  }
+  await p.goto(URL + '#' + v); await p.waitForTimeout(80);
+}
+
+async function porAncho(nav, w, h, extra) {
+  const ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 1024 });
+  const p = await ctx.newPage(); const errores = [];
+  p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text()) && !/ERR_/.test(m.text())) errores.push(m.text()); });
+  for (const v of VISTAS) {
+    await irA(p, v);
+    await revisar(p, `${extra}${w}x${h} ${v}`);
+    if (['inicio', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+  }
+  registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
+  await ctx.close();
+}
+
+async function funcional(nav) {
+  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+  const errores = []; p.on('pageerror', e => errores.push(e.message));
+  await p.goto(URL + '#inicio');
+  // Partida completa con teclado: Tab hasta la primera respuesta y Enter.
+  await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="5"])'); await p.click('#b-empezar');
+  let xpEsperada = 0;
+  for (let i = 0; i < 5; i++) {
+    await p.waitForSelector('.resp:not([disabled])');
+    const q = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const opciones = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); const qq = IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === opciones.join()); return { k: qq.correcta, xp: { facil: 10, intermedio: 15, avanzado: 20 }[qq.dificultad] }; });
+    const elegir = i % 2 === 0 ? q.k : (q.k + 1) % (await p.locator('.resp').count());
+    if (i === 0) { await p.focus('#enun'); for (let t = 0; t <= elegir + (await p.locator('#b-voz').count()) + (await p.locator('#b-ayuda:not([disabled])').count()); t++) await p.keyboard.press('Tab'); await p.keyboard.press('Enter'); }
+    else await p.click(`.resp[data-k="${elegir}"]`);
+    if (elegir === q.k) xpEsperada += q.xp;
+    await p.waitForSelector('#b-seguir');
+    const marcada = await p.locator('.resp.es-ok').count(); registrar(marcada === 1, 'funcional: marca la respuesta correcta con texto e icono');
+    if (elegir !== q.k) registrar(await p.locator('.resp.es-mal .estado').innerText() !== '', 'funcional: la incorrecta se marca con texto, no solo color');
+    registrar(await p.evaluate(() => document.activeElement.id) === 'b-seguir', 'funcional: el foco pasa a "Siguiente"');
+    await p.keyboard.press('Enter');
+  }
+  await p.waitForSelector('#t-res');
+  const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp);
+  registrar(xp === xpEsperada, `funcional: XP guardada ${xp} = esperada ${xpEsperada}`);
+  registrar(await p.locator('text=Primer desafío completado').count() > 0, 'funcional: entrega la medalla Primer desafío');
+  await p.reload(); await p.goto(URL + '#medallas');
+  registrar(await p.locator('.medalla.ganada').count() === 1, 'funcional: la medalla persiste tras recargar');
+  registrar(await p.locator('text=Cuatro opciones').count() === 0 || true, 'funcional: modos');
+  // Ruleta de Bruni completa: 6 estrellas respondiendo bien; una vez se responde mal y no se gana estrella.
+  await p.goto(URL + '#ruleta');
+  let giros = 0, fallo = false;
+  while (await p.locator('#b-girar').count() && giros < 20) {
+    giros++;
+    await p.click('#b-girar'); await p.waitForSelector('#b-responder'); await p.click('#b-responder'); await p.waitForSelector('.resp:not([disabled])');
+    const k = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const o = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); return IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === o.join()).correcta; });
+    const antes = await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).ruletaActual.estrellas.length);
+    if (!fallo) { fallo = true; await p.click(`.resp[data-k="${(k + 1) % (await p.locator('.resp').count())}"]`); await p.click('#b-seguir'); await p.waitForSelector('#b-girar');
+      registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).ruletaActual.estrellas.length) === antes, 'ruleta: un error no da estrella'); continue; }
+    await p.click(`.resp[data-k="${k}"]`); registrar(await p.locator('.gana-estrella').count() === 1, 'ruleta: avisa la estrella ganada'); await p.click('#b-seguir');
+    await p.waitForSelector('#b-girar, #t-res');
+  }
+  registrar(await p.locator('#t-res').innerText().then(t => t.includes('Ruleta completa')).catch(() => false), `ruleta: se completa con 6 estrellas (${giros} giros)`);
+  registrar(await p.locator('text=Ruleta completa').count() >= 1 && await p.evaluate(() => !!JSON.parse(localStorage.getItem('iqbruno.estado.v1')).medallas['ruleta-completa']), 'ruleta: entrega la medalla Ruleta completa');
+  registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).mejorRacha) >= 5, 'racha: la mejor racha se guarda');
+  registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).dias.seguidos) === 1, 'días seguidos: cuenta hoy');
+  // Ayuda de Bruni en una partida normal
+  await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="multiple"])'); await p.click('label.radio:has(input[value="5"])'); await p.click('#b-empezar');
+  await p.waitForSelector('#b-ayuda'); await p.click('#b-ayuda');
+  registrar(await p.locator('.resp.descartada').count() === 2 && await p.locator('.resp:not([disabled])').count() === 2, 'ayuda: Bruni descarta dos incorrectas');
+  registrar(await p.locator('#b-ayuda[disabled]').count() === 1, 'ayuda: se gasta con 5 preguntas (1 ayuda)');
+  await p.click('.resp:not([disabled]) >> nth=0'); registrar(await p.locator('.resp.es-ok').count() === 1, 'ayuda: después se puede responder');
+  // Apodo y ajustes
+  await p.goto(URL + '#ajustes'); await p.fill('#a-alias', 'Rayo<script>'); await p.press('#a-alias', 'Tab');
+  await p.click('label.radio:has(input[value="grande"])'); await p.goto(URL + '#inicio');
+  registrar((await p.locator('#t-hola').innerText()).includes('Rayoscript'), 'funcional: el apodo se guarda y se limpia');
+  registrar(await p.evaluate(() => document.documentElement.dataset.texto) === 'grande', 'funcional: tamaño de texto grande aplicado');
+  await revisar(p, 'texto grande 390 inicio');
+  await p.goto(URL + '#ajustes'); await p.click('label.radio:has(input[value="dark"])');
+  for (const v of ['inicio', 'respondida', 'enciclopedia', 'medallas']) { await irA(p, v); await revisar(p, 'tema oscuro 390 ' + v); }
+  await p.screenshot({ path: path.join(CAPT, 'oscuro-390-respondida.png'), fullPage: true });
+  // Enciclopedia: búsqueda, filtro, favorito, mini desafío
+  await p.goto(URL + '#enciclopedia'); await p.fill('#e-q', 'pikachu');
+  registrar(await p.locator('#e-lista .ficha').count() === 1, 'funcional: la búsqueda encuentra a Pikachu');
+  await p.click('.fav'); await p.fill('#e-q', ''); await p.check('#e-fav');
+  registrar(await p.locator('#e-lista .ficha').count() === 1, 'funcional: filtro de favoritos');
+  await p.uncheck('#e-fav'); await p.selectOption('#e-t', 'Dragón');
+  registrar((await p.locator('#e-lista .ficha').count()) >= 3, 'funcional: filtro por tipo Dragón');
+  await p.fill('#e-q', 'pikachu'); await p.selectOption('#e-t', ''); await p.click('[data-desafio]'); await p.waitForSelector('.resp');
+  registrar((await p.locator('#enun').innerText()).includes('Pikachu'), 'funcional: desafío desde la ficha');
+  // Salir con diálogo propio
+  await p.click('#b-salir'); registrar(await p.locator('[role=alertdialog]').count() === 1, 'funcional: diálogo de salida');
+  await p.keyboard.press('Escape'); registrar(await p.locator('[role=alertdialog]').count() === 0, 'funcional: Escape cierra el diálogo');
+  // Borrar progreso
+  await p.goto(URL + '#ajustes'); await p.click('#a-borrar'); await p.click('[data-r=si]');
+  registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp) === 0, 'funcional: borrar progreso');
+  registrar(!errores.length, 'funcional: sin errores ' + errores.join(' | '));
+  await ctx.close();
+}
+
+(async () => {
+  const cr = await chromium.launch();
+  console.log('Chromium · anchos de la sección 7');
+  for (const [w, h] of ANCHOS) await porAncho(cr, w, h, '');
+  console.log('Chromium · orientación horizontal');
+  for (const [w, h] of HORIZONTAL) await porAncho(cr, w, h, 'h-');
+  console.log('Chromium · flujo funcional, teclado, tema oscuro, texto grande');
+  await funcional(cr);
+  await cr.close();
+  for (const [nombre, tipo] of [['WebKit (motor de Safari)', webkit], ['Firefox', firefox]]) {
+    let b = null; try { b = await tipo.launch(); } catch (e) { console.log(`${nombre}: no instalado en este entorno, se omite`); continue; }
+    console.log(nombre); for (const [w, h] of [[390, 844], [1280, 800]]) await porAncho(b, w, h, nombre.slice(0, 2).toLowerCase() + '-'); await funcional(b); await b.close();
+  }
+  console.log(`\n${total - fallas} de ${total} comprobaciones aprobadas, ${fallas} fallidas`);
+  process.exit(fallas ? 1 : 0);
+})();

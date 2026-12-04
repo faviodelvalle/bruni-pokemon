@@ -1,0 +1,275 @@
+/* IQ Bruno Pokémon · Motor de preguntas, XP, niveles y medallas (sin interfaz).
+   Funciones puras sobre un "estado" serializable en JSON. Se usa en el navegador (window.IQMotor)
+   y en Node para las pruebas unitarias (module.exports). */
+(function (root, fabrica) {
+  if (typeof module === 'object' && module.exports) module.exports = fabrica();
+  else root.IQMotor = fabrica();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var VERSION_ESTADO = 1;
+  var NIVELES = [
+    { id: 'principiante', nombre: 'Principiante', xp: 0 },
+    { id: 'explorador', nombre: 'Explorador', xp: 500 },
+    { id: 'entrenador', nombre: 'Entrenador', xp: 1500 },
+    { id: 'experto', nombre: 'Experto Pokémon', xp: 3000 },
+    { id: 'maestro', nombre: 'Maestro Pokémon', xp: 5000 }
+  ];
+  var XP_DIF = { facil: 10, intermedio: 15, avanzado: 20 };
+  var CARTAS = ['Colecciones de cartas', 'Años de lanzamiento', 'Expansiones'];
+  /* Ruleta de Bruni: 6 casilleros que agrupan las categorías del banco. Se gana una estrella por casillero. */
+  var RULETA = [
+    { id: 'pokedex', nombre: 'Pokédex', categorias: ['Conocé los Pokémon', 'Datos curiosos Pokémon'] },
+    { id: 'tipos', nombre: 'Tipos', categorias: ['Tipos y habilidades'] },
+    { id: 'evoluciones', nombre: 'Evoluciones', categorias: ['Evoluciones'] },
+    { id: 'mundo', nombre: 'Generaciones', categorias: ['Generaciones', 'Regiones'] },
+    { id: 'cartas', nombre: 'Cartas', categorias: CARTAS },
+    { id: 'historia', nombre: 'Historia', categorias: ['Historia Pokémon'] }
+  ];
+  function segmentoDe(categoria) {
+    for (var i = 0; i < RULETA.length; i++) if (RULETA[i].categorias.indexOf(categoria) >= 0) return RULETA[i];
+    return null;
+  }
+
+  function estadoInicial() {
+    return {
+      v: VERSION_ESTADO, alias: '', xp: 0, partidas: 0,
+      preguntas: {},          // id -> {ok, fallos, aprendida, ultima}
+      medallas: {},           // id -> fecha ISO
+      ultimos: [],            // ids de las últimas preguntas aprendidas (más reciente primero)
+      diaCompletado: null,    // fecha (AAAA-MM-DD) del último desafío del día terminado
+      favoritos: [],          // números de Pokédex marcados en la enciclopedia
+      mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
+      ruletas: 0,             // ruletas completas (6 estrellas)
+      dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
+      config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
+    };
+  }
+
+  /* Migra o repara un estado leído del almacenamiento. Nunca lanza: si algo no cuadra, devuelve uno nuevo. */
+  function normalizar(e) {
+    var base = estadoInicial();
+    if (!e || typeof e !== 'object' || e.v !== VERSION_ESTADO) return base;
+    for (var k in base) if (!(k in e)) e[k] = base[k];
+    for (var c in base.config) if (!(c in e.config)) e.config[c] = base.config[c];
+    e.xp = Math.max(0, Number(e.xp) || 0);
+    e.alias = limpiarAlias(e.alias);
+    if (!e.dias || typeof e.dias !== 'object') e.dias = { ultimo: null, seguidos: 0 };
+    e.mejorRacha = Math.max(0, Number(e.mejorRacha) || 0);
+    e.ruletas = Math.max(0, Number(e.ruletas) || 0);
+    return e;
+  }
+
+  function limpiarAlias(a) {
+    return String(a || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+
+  function nivelDe(xp) {
+    var i = 0;
+    for (var j = 0; j < NIVELES.length; j++) if (xp >= NIVELES[j].xp) i = j;
+    var act = NIVELES[i], sig = NIVELES[i + 1] || null;
+    var prog = sig ? (xp - act.xp) / (sig.xp - act.xp) : 1;
+    return { indice: i, actual: act, siguiente: sig, progreso: Math.max(0, Math.min(1, prog)), faltan: sig ? sig.xp - xp : 0 };
+  }
+
+  /* Generador pseudoaleatorio con semilla (Park–Miller) para partidas reproducibles en pruebas. */
+  function rng(semilla) {
+    var s = (Math.abs(Math.floor(semilla)) % 2147483646) + 1;
+    return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function mezclar(arr, r) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function filtrar(banco, o) {
+    return banco.filter(function (q) {
+      if (o.modo === 'multiple' && q.tipo !== 'multiple') return false;
+      if (o.modo === 'vf' && q.tipo !== 'vf') return false;
+      if (o.categoria && q.categoria !== o.categoria) return false;
+      if (o.categorias && o.categorias.indexOf(q.categoria) < 0) return false;
+      if (o.excluir && o.excluir.indexOf(q.id) >= 0) return false;
+      if (o.grupo === 'cartas' && CARTAS.indexOf(q.categoria) < 0) return false;
+      if (o.dificultad && o.dificultad !== 'mixta' && q.dificultad !== o.dificultad) return false;
+      return true;
+    });
+  }
+
+  /* Elige las preguntas de una partida, sin repetir ninguna dentro de ella.
+     Prioridad: hasta un 30 % de preguntas falladas antes (repaso), luego nuevas y por último ya aprendidas. */
+  function seleccionar(banco, opciones, estado, r) {
+    r = r || Math.random;
+    var o = opciones || {}, n = o.n || 10;
+    if (o.ids) {
+      var porId = {}; banco.forEach(function (q) { porId[q.id] = q; });
+      return o.ids.map(function (id) { return porId[id]; }).filter(Boolean);
+    }
+    var lista = filtrar(banco, o);
+    var info = (estado && estado.preguntas) || {};
+    var repaso = [], nuevas = [], vistas = [];
+    lista.forEach(function (q) {
+      var p = info[q.id];
+      if (!p) nuevas.push(q);
+      else if (p.fallos > 0 && !p.aprendida) repaso.push(q);
+      else vistas.push(q);
+    });
+    var cupoRepaso = Math.max(1, Math.floor(n * 0.3));
+    var elegidas = mezclar(repaso, r).slice(0, cupoRepaso);
+    var resto = mezclar(nuevas, r).concat(mezclar(repaso, r).slice(cupoRepaso), mezclar(vistas, r));
+    for (var i = 0; i < resto.length && elegidas.length < n; i++) elegidas.push(resto[i]);
+    return mezclar(elegidas, r);
+  }
+
+  /* Registra una respuesta. Solo da XP la primera vez que una pregunta se responde bien,
+     así repetir la misma pregunta no acumula experiencia sin aprendizaje. */
+  function responder(estado, q, indice, ahora) {
+    var ok = indice === q.correcta;
+    var p = estado.preguntas[q.id] || (estado.preguntas[q.id] = { ok: 0, fallos: 0, aprendida: false, ultima: null });
+    p.ultima = ahora || new Date().toISOString();
+    var xp = 0, primera = false;
+    if (ok) {
+      p.ok++;
+      if (!p.aprendida) {
+        p.aprendida = true; primera = true; xp = XP_DIF[q.dificultad] || 10;
+        estado.xp += xp;
+        estado.ultimos = [q.id].concat(estado.ultimos.filter(function (x) { return x !== q.id; })).slice(0, 12);
+      }
+    } else p.fallos++;
+    return { correcta: ok, xp: xp, primeraVez: primera };
+  }
+
+  function contarAprendidas(estado, banco, pred) {
+    var n = 0;
+    banco.forEach(function (q) { var p = estado.preguntas[q.id]; if (p && p.aprendida && pred(q)) n++; });
+    return n;
+  }
+
+  var MEDALLAS = [
+    { id: 'primer-desafio', nombre: 'Primer desafío completado', meta: 1, pista: 'Terminá tu primera partida.',
+      cuenta: function (e) { return e.partidas; } },
+    { id: 'explorador-kanto', nombre: 'Explorador de Kanto', meta: 15, pista: 'Aprendé 15 datos sobre Pokémon de Kanto.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return (q.etiquetas || []).indexOf('kanto') >= 0; }); } },
+    { id: 'maestro-evoluciones', nombre: 'Maestro de evoluciones', meta: 10, pista: 'Aprendé 10 datos de Evoluciones.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Evoluciones'; }); } },
+    { id: 'experto-cartas', nombre: 'Experto en cartas', meta: 5, pista: 'Aprendé 5 datos de Colecciones de cartas.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Colecciones de cartas'; }); } },
+    { id: 'historiador', nombre: 'Historiador de colecciones', meta: 10, pista: 'Aprendé 10 datos de años de lanzamiento y expansiones.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Años de lanzamiento' || q.categoria === 'Expansiones'; }); } },
+    { id: 'maestro-tipos', nombre: 'Maestro de tipos', meta: 20, pista: 'Aprendé 20 datos de Tipos y habilidades.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Tipos y habilidades'; }); } },
+    { id: 'experto-generaciones', nombre: 'Experto en generaciones', meta: 10, pista: 'Aprendé 10 datos de Generaciones.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Generaciones'; }); } },
+    { id: 'historiador-pokemon', nombre: 'Historiador Pokémon', meta: 10, pista: 'Aprendé 10 datos de Historia Pokémon.',
+      cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return q.categoria === 'Historia Pokémon'; }); } },
+    { id: 'ruleta-completa', nombre: 'Ruleta completa', meta: 1, pista: 'Ganá las 6 estrellas de la Ruleta de Bruni.',
+      cuenta: function (e) { return e.ruletas || 0; } },
+    { id: 'racha-5', nombre: 'Racha de 5', meta: 5, pista: 'Respondé bien 5 preguntas seguidas en una partida.',
+      cuenta: function (e) { return e.mejorRacha || 0; } },
+    { id: 'constancia', nombre: 'Tres días seguidos', meta: 3, pista: 'Jugá al menos una partida 3 días seguidos.',
+      cuenta: function (e) { return (e.dias && e.dias.seguidos) || 0; } },
+    { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
+      cuenta: function (e) { return e.xp; } }
+  ];
+
+  /* Revisa todas las medallas y devuelve las recién ganadas. */
+  function revisarMedallas(estado, banco, ahora) {
+    var nuevas = [];
+    MEDALLAS.forEach(function (m) {
+      if (!estado.medallas[m.id] && m.cuenta(estado, banco) >= m.meta) {
+        estado.medallas[m.id] = ahora || new Date().toISOString(); nuevas.push(m);
+      }
+    });
+    return nuevas;
+  }
+  function progresoMedallas(estado, banco) {
+    return MEDALLAS.map(function (m) {
+      var c = Math.min(m.cuenta(estado, banco), m.meta);
+      return { id: m.id, nombre: m.nombre, pista: m.pista, meta: m.meta, cuenta: c, ganada: !!estado.medallas[m.id], fecha: estado.medallas[m.id] || null };
+    });
+  }
+
+  /* Días seguidos: si jugó ayer suma uno; si hoy ya contó, no cambia; si pasó más de un día, vuelve a 1. */
+  function registrarDia(estado, fecha) {
+    var d = estado.dias || (estado.dias = { ultimo: null, seguidos: 0 });
+    if (d.ultimo === fecha) return d.seguidos;
+    var ayer = new Date(Date.parse(fecha + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+    d.seguidos = d.ultimo === ayer ? d.seguidos + 1 : 1;
+    d.ultimo = fecha;
+    return d.seguidos;
+  }
+
+  /* Racha dentro de la partida: devuelve la racha nueva y guarda la mejor. */
+  function sumarRacha(estado, rachaActual, correcta) {
+    var r = correcta ? rachaActual + 1 : 0;
+    if (r > (estado.mejorRacha || 0)) estado.mejorRacha = r;
+    return r;
+  }
+
+  /* Ayuda de Bruni: elige dos opciones incorrectas para descartar (solo en preguntas de 4 opciones). */
+  function descartarDos(q, r) {
+    if (q.tipo !== 'multiple') return [];
+    var mal = [];
+    for (var i = 0; i < q.opciones.length; i++) if (i !== q.correcta) mal.push(i);
+    return mezclar(mal, r || Math.random).slice(0, 2).sort();
+  }
+
+  function terminarPartida(estado, banco, ahora, esDelDia, fechaLocal) {
+    estado.partidas++;
+    registrarDia(estado, fechaLocal || (ahora || new Date().toISOString()).slice(0, 10));
+    if (esDelDia) estado.diaCompletado = (ahora || new Date().toISOString()).slice(0, 10);
+    return revisarMedallas(estado, banco, ahora);
+  }
+
+  /* Por categoría: cuántas preguntas hay, cuántas aprendió y si conviene practicar. */
+  function estadisticas(estado, banco) {
+    var cats = {};
+    banco.forEach(function (q) {
+      var c = cats[q.categoria] || (cats[q.categoria] = { categoria: q.categoria, total: 0, aprendidas: 0, fallos: 0, aciertos: 0, vistas: 0 });
+      c.total++;
+      var p = estado.preguntas[q.id];
+      if (p) { c.vistas++; c.fallos += p.fallos; c.aciertos += p.ok; if (p.aprendida) c.aprendidas++; }
+    });
+    return Object.keys(cats).map(function (k) {
+      var c = cats[k], intentos = c.aciertos + c.fallos;
+      c.precision = intentos ? c.aciertos / intentos : null;
+      c.estado = !c.vistas ? 'nueva' : (c.aprendidas / c.total >= 0.8 && c.precision >= 0.75 ? 'dominada' : (c.precision !== null && c.precision < 0.6 ? 'practicar' : 'en-curso'));
+      return c;
+    });
+  }
+
+  /* Desafío opcional del día: 5 preguntas fijas para cada fecha. */
+  function desafioDelDia(banco, fecha) {
+    var h = 0, s = String(fecha);
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 2147483647;
+    return mezclar(banco, rng(h + 7)).slice(0, 5).map(function (q) { return q.id; });
+  }
+
+  /* Validación del banco: estructura, respuestas en rango, fuentes y duplicados. */
+  function validarBanco(banco) {
+    var errores = [], ids = {}, textos = {};
+    banco.forEach(function (q) {
+      var t = q.id || '(sin id)';
+      if (!q.id || ids[q.id]) errores.push(t + ': id vacío o repetido'); ids[q.id] = 1;
+      ['categoria', 'subcategoria', 'dificultad', 'edad', 'idioma', 'enunciado', 'explicacion', 'fechaVerificacion', 'estado'].forEach(function (k) {
+        if (!q[k]) errores.push(t + ': falta ' + k);
+      });
+      if (!XP_DIF[q.dificultad]) errores.push(t + ': dificultad inválida');
+      var nOp = q.tipo === 'vf' ? 2 : 4;
+      if (!Array.isArray(q.opciones) || q.opciones.length !== nOp) errores.push(t + ': debe tener ' + nOp + ' opciones');
+      else if (new Set(q.opciones).size !== q.opciones.length) errores.push(t + ': opciones repetidas');
+      if (!(q.correcta >= 0 && q.correcta < (q.opciones || []).length)) errores.push(t + ': respuesta correcta fuera de rango');
+      if (!q.fuente || !/^https:\/\//.test(q.fuente.url || '')) errores.push(t + ': fuente sin URL https');
+      var clave = (q.enunciado + '|' + (q.opciones || []).slice().sort().join('|')).toLowerCase();
+      if (textos[clave]) errores.push(t + ': duplicada de ' + textos[clave]); textos[clave] = t;
+    });
+    return errores;
+  }
+
+  return {
+    NIVELES: NIVELES, XP_DIF: XP_DIF, MEDALLAS: MEDALLAS, RULETA: RULETA, segmentoDe: segmentoDe, registrarDia: registrarDia,
+    sumarRacha: sumarRacha, descartarDos: descartarDos, estadoInicial: estadoInicial, normalizar: normalizar,
+    limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
+    responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
+    terminarPartida: terminarPartida, estadisticas: estadisticas, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+  };
+});

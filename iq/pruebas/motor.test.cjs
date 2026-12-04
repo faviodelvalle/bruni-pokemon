@@ -1,0 +1,141 @@
+// Pruebas unitarias del motor y del banco. Uso: node pruebas/motor.test.cjs
+const assert = require('assert');
+const path = require('path');
+const M = require('../src/motor.js');
+const datos = require('../datos/banco-preguntas.v2.json');
+const B = datos.preguntas;
+let ok = 0, fallas = 0;
+const t = (nombre, fn) => { try { fn(); ok++; console.log('  ✓', nombre); } catch (e) { fallas++; console.log('  ✗', nombre, '\n    ', e.message); } };
+
+console.log('Banco de preguntas');
+t('valida sin errores', () => assert.deepStrictEqual(M.validarBanco(B), []));
+t('tiene al menos 100 preguntas', () => assert.ok(B.length >= 100, B.length));
+t('todas tienen fuente con URL y fecha de verificación', () => B.forEach(q => { assert.ok(/^https:\/\//.test(q.fuente.url)); assert.match(q.fechaVerificacion, /^\d{4}-\d{2}-\d{2}$/); }));
+t('incluye preguntas de 4 opciones y de verdadero o falso', () => { assert.ok(B.some(q => q.tipo === 'multiple')); assert.ok(B.some(q => q.tipo === 'vf')); });
+t('cubre las tres dificultades', () => ['facil', 'intermedio', 'avanzado'].forEach(d => assert.ok(B.some(q => q.dificultad === d), d)));
+t('la respuesta correcta aparece en la explicación', () => B.filter(q => q.tipo === 'multiple').forEach(q => assert.ok(q.explicacion.includes(q.opciones[q.correcta]), q.id)));
+t('el validador detecta errores', () => {
+  const malo = JSON.parse(JSON.stringify(B.slice(0, 2))); malo[1].id = malo[0].id; malo[0].correcta = 9; malo[0].fuente.url = 'http://x';
+  assert.ok(M.validarBanco(malo).length >= 3);
+});
+
+console.log('Niveles y XP');
+t('niveles en los umbrales del plan', () => {
+  assert.strictEqual(M.nivelDe(0).actual.nombre, 'Principiante');
+  assert.strictEqual(M.nivelDe(499).actual.nombre, 'Principiante');
+  assert.strictEqual(M.nivelDe(500).actual.nombre, 'Explorador');
+  assert.strictEqual(M.nivelDe(1500).actual.nombre, 'Entrenador');
+  assert.strictEqual(M.nivelDe(3000).actual.nombre, 'Experto Pokémon');
+  assert.strictEqual(M.nivelDe(5000).actual.nombre, 'Maestro Pokémon');
+  assert.strictEqual(M.nivelDe(9999).siguiente, null);
+  assert.strictEqual(M.nivelDe(1000).progreso, 0.5);
+});
+t('XP por dificultad 10 / 15 / 20', () => {
+  ['facil', 'intermedio', 'avanzado'].forEach((d, i) => {
+    const e = M.estadoInicial(), q = B.find(x => x.dificultad === d);
+    assert.strictEqual(M.responder(e, q, q.correcta).xp, [10, 15, 20][i]);
+  });
+});
+t('repetir una pregunta ya aprendida no suma XP', () => {
+  const e = M.estadoInicial(), q = B[0];
+  M.responder(e, q, q.correcta); const xp = e.xp;
+  for (let i = 0; i < 20; i++) M.responder(e, q, q.correcta);
+  assert.strictEqual(e.xp, xp);
+});
+t('una respuesta incorrecta no suma ni resta XP y queda para repaso', () => {
+  const e = M.estadoInicial(), q = B[0], mala = (q.correcta + 1) % q.opciones.length;
+  const r = M.responder(e, q, mala);
+  assert.strictEqual(r.correcta, false); assert.strictEqual(e.xp, 0); assert.strictEqual(e.preguntas[q.id].fallos, 1);
+});
+
+console.log('Selección de preguntas');
+t('una partida no repite preguntas', () => {
+  for (let s = 1; s < 30; s++) { const l = M.seleccionar(B, { modo: 'combinado', n: 15 }, M.estadoInicial(), M.rng(s)); assert.strictEqual(new Set(l.map(q => q.id)).size, l.length); assert.strictEqual(l.length, 15); }
+});
+t('filtra por modo, categoría y dificultad', () => {
+  const l = M.seleccionar(B, { modo: 'vf', dificultad: 'facil', n: 50 }, M.estadoInicial(), M.rng(3));
+  assert.ok(l.length > 0 && l.every(q => q.tipo === 'vf' && q.dificultad === 'facil'));
+  const c = M.seleccionar(B, { categoria: 'Evoluciones', n: 50 }, M.estadoInicial(), M.rng(3));
+  assert.ok(c.every(q => q.categoria === 'Evoluciones'));
+  const k = M.seleccionar(B, { grupo: 'cartas', n: 50 }, M.estadoInicial(), M.rng(3));
+  assert.ok(k.length && k.every(q => ['Colecciones de cartas', 'Años de lanzamiento', 'Expansiones'].includes(q.categoria)));
+});
+t('las preguntas falladas vuelven en la partida siguiente (como máximo 30 %)', () => {
+  const e = M.estadoInicial();
+  const falladas = B.slice(0, 6); falladas.forEach(q => M.responder(e, q, (q.correcta + 1) % q.opciones.length));
+  const l = M.seleccionar(B, { n: 10 }, e, M.rng(9));
+  const rep = l.filter(q => falladas.includes(q)).length;
+  assert.ok(rep >= 1 && rep <= 3, rep);
+});
+t('prioriza preguntas nuevas sobre las ya aprendidas', () => {
+  const e = M.estadoInicial(); B.slice(0, 100).forEach(q => M.responder(e, q, q.correcta));
+  const l = M.seleccionar(B, { n: 10 }, e, M.rng(5));
+  assert.ok(l.every(q => !e.preguntas[q.id]));
+});
+
+console.log('Medallas, estadísticas y estado');
+t('primer desafío al terminar una partida', () => {
+  const e = M.estadoInicial(); const n = M.terminarPartida(e, B, '2026-12-02T10:00:00Z');
+  assert.ok(n.some(m => m.id === 'primer-desafio')); assert.strictEqual(M.terminarPartida(e, B).length, 0);
+});
+t('maestro de evoluciones con 10 evoluciones aprendidas', () => {
+  const e = M.estadoInicial(); B.filter(q => q.categoria === 'Evoluciones').slice(0, 10).forEach(q => M.responder(e, q, q.correcta));
+  assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'maestro-evoluciones'));
+});
+t('aprendiendo todo el banco se ganan las medallas de conocimiento, incluida Maestro Pokémon (5.000 XP)', () => {
+  const e = M.estadoInicial(); B.forEach(q => M.responder(e, q, q.correcta)); M.terminarPartida(e, B, null, false, '2026-12-04');
+  const g = M.progresoMedallas(e, B).filter(m => m.ganada).map(m => m.id);
+  assert.ok(e.xp >= 5000, e.xp);
+  assert.deepStrictEqual(g.sort(), ['experto-cartas', 'experto-generaciones', 'explorador-kanto', 'historiador', 'historiador-pokemon', 'maestro-evoluciones', 'maestro-pokemon', 'maestro-tipos', 'primer-desafio'].sort());
+});
+
+console.log('Ruleta, rachas y ayudas');
+t('cada pregunta del banco cae en un casillero de la ruleta y los 6 tienen al menos 10 preguntas', () => {
+  B.forEach(q => assert.ok(M.segmentoDe(q.categoria), q.id));
+  M.RULETA.forEach(s => assert.ok(M.filtrar(B, { categorias: s.categorias }).length >= 10, s.id));
+  assert.strictEqual(M.RULETA.length, 6);
+});
+t('seleccionar respeta el casillero elegido', () => {
+  const s = M.RULETA.find(x => x.id === 'historia');
+  M.seleccionar(B, { categorias: s.categorias, n: 3 }, M.estadoInicial(), M.rng(3)).forEach(q => assert.strictEqual(q.categoria, 'Historia Pokémon'));
+});
+t('racha: suma con aciertos, vuelve a 0 con un error y guarda la mejor', () => {
+  const e = M.estadoInicial(); let r = 0;
+  [true, true, true, false, true].forEach(ok => { r = M.sumarRacha(e, r, ok); });
+  assert.strictEqual(r, 1); assert.strictEqual(e.mejorRacha, 3);
+});
+t('medalla Racha de 5 y Ruleta completa', () => {
+  const e = M.estadoInicial(); let r = 0; for (let i = 0; i < 5; i++) r = M.sumarRacha(e, r, true); e.ruletas = 1;
+  const g = M.revisarMedallas(e, B).map(m => m.id); assert.ok(g.includes('racha-5') && g.includes('ruleta-completa'));
+});
+t('días seguidos: ayer suma, mismo día no cambia, hueco reinicia', () => {
+  const e = M.estadoInicial();
+  assert.strictEqual(M.registrarDia(e, '2026-12-30'), 1); assert.strictEqual(M.registrarDia(e, '2026-12-31'), 2);
+  assert.strictEqual(M.registrarDia(e, '2027-01-01'), 3); assert.strictEqual(M.registrarDia(e, '2027-01-01'), 3);
+  assert.strictEqual(M.registrarDia(e, '2027-01-05'), 1);
+  e.dias.seguidos = 3; assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'constancia'));
+});
+t('ayuda de Bruni: descarta 2 incorrectas y nunca la correcta; no aplica a verdadero o falso', () => {
+  B.filter(q => q.tipo === 'multiple').forEach((q, i) => { const d = M.descartarDos(q, M.rng(i)); assert.strictEqual(d.length, 2); assert.ok(!d.includes(q.correcta)); });
+  assert.deepStrictEqual(M.descartarDos(B.find(q => q.tipo === 'vf')), []);
+});
+t('normalizar agrega los campos nuevos a un progreso guardado antes', () => {
+  const viejo = { v: 1, alias: 'Rayo', xp: 120, partidas: 2, preguntas: {}, medallas: {}, ultimos: [], diaCompletado: null, favoritos: [], config: {} };
+  const e = M.normalizar(viejo); assert.strictEqual(e.xp, 120); assert.strictEqual(e.mejorRacha, 0); assert.deepStrictEqual(e.dias, { ultimo: null, seguidos: 0 });
+});
+t('banco ampliado: más de 300 preguntas e incluye Historia Pokémon', () => { assert.ok(B.length > 300); assert.ok(B.filter(q => q.categoria === 'Historia Pokémon').length >= 20); });
+t('estadísticas por categoría', () => {
+  const e = M.estadoInicial(); const est = M.estadisticas(e, B);
+  assert.strictEqual(est.reduce((s, c) => s + c.total, 0), B.length); assert.ok(est.every(c => c.estado === 'nueva'));
+});
+t('desafío del día: 5 preguntas, iguales en el mismo día y distintas otro día', () => {
+  const a = M.desafioDelDia(B, '2026-12-02'), b = M.desafioDelDia(B, '2026-12-02'), c = M.desafioDelDia(B, '2026-12-03');
+  assert.strictEqual(a.length, 5); assert.deepStrictEqual(a, b); assert.notDeepStrictEqual(a, c);
+});
+t('normalizar repara estados dañados y limpia el apodo', () => {
+  assert.strictEqual(M.normalizar(null).xp, 0); assert.strictEqual(M.normalizar({ v: 99 }).xp, 0);
+  const e = M.normalizar({ v: 1, xp: -5, alias: '<b>Rayo</b>   Veloz que corre mucho' });
+  assert.strictEqual(e.xp, 0); assert.ok(!/[<>]/.test(e.alias)); assert.ok(e.alias.length <= 20); assert.ok(e.config && e.favoritos);
+});
+console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
+process.exit(fallas ? 1 : 0);
