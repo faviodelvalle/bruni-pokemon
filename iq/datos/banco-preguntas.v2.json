@@ -2,7 +2,7 @@
  "meta": {
   "version": "2.0.0",
   "generado": "2026-12-04",
-  "total": 542,
+  "total": 578,
   "fuentes": [
    {
     "nombre": "PokéAPI (dataset CSV)",
@@ -23,7 +23,7 @@
     "url": "https://github.com/PokemonTCG/pokemon-tcg-data"
    }
   ],
-  "nota": "126 preguntas originales + 416 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente."
+  "nota": "126 preguntas originales + 452 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente."
  },
  "preguntas": [
   {
@@ -737,7 +737,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -778,7 +778,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -1538,7 +1538,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -2177,7 +2177,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -2885,7 +2885,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -4363,7 +4363,7 @@
    },
    "fechaVerificacion": "2026-12-02",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -5015,7 +5015,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "iniciales"
    ],
@@ -5999,7 +5999,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -6760,7 +6760,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -7218,7 +7218,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -8373,7 +8373,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -8931,7 +8931,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -9381,7 +9381,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -9770,7 +9770,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -9884,7 +9884,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -9922,7 +9922,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -10194,7 +10194,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -10682,7 +10682,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -11116,7 +11116,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -11562,7 +11562,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -11740,7 +11740,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -11835,7 +11835,7 @@
     "Mewtwo contraataca",
     "Detective Pikachu",
     "El poder de uno",
-    "Pikachu, la película"
+    "Pokémon Héroes"
    ],
    "correcta": 0,
    "explicacion": "La primera película, de 1998, fue «Mewtwo contraataca», junto al corto «Las vacaciones de Pikachu».",
@@ -11848,13 +11848,17 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Distractor «Pikachu, la película» cambiado por «Pokémon Héroes» tras la revisión"
     }
    ]
   },
@@ -11920,7 +11924,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -11990,7 +11994,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -12026,7 +12030,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -12566,7 +12570,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -12946,7 +12950,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -13172,7 +13176,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -13246,7 +13250,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -13331,7 +13335,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto",
     "silueta"
@@ -17985,7 +17989,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -18108,7 +18112,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [],
    "version": 1,
    "historial": [
@@ -20273,7 +20277,7 @@
    },
    "fechaVerificacion": "2026-12-04",
    "estado": "verificada-con-fuente",
-   "revisionHumana": "pendiente",
+   "revisionHumana": "revisada por FAVIO (2026-12-04)",
    "etiquetas": [
     "kanto"
    ],
@@ -21873,6 +21877,2005 @@
    "estado": "verificada-con-fuente",
    "revisionHumana": "pendiente",
    "etiquetas": [],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0543",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Pikachu?",
+   "opciones": [
+    "Lapras",
+    "Quaxly",
+    "Paras",
+    "Pikachu"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Pikachu! Tiene el número 25 en la Pokédex Nacional y es de tipo Eléctrico.",
+   "imagen": {
+    "especie": 25,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/46.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/25/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0544",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Bulbasaur?",
+   "opciones": [
+    "Jolteon",
+    "Bulbasaur",
+    "Zubat",
+    "Kyogre"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Bulbasaur! Tiene el número 1 en la Pokédex Nacional y es de tipo Planta y Veneno.",
+   "imagen": {
+    "especie": 1,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/135.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/41.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/1/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0545",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Charmander?",
+   "opciones": [
+    "Zacian",
+    "Nidoran♂",
+    "Charmander",
+    "Starmie"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Charmander! Tiene el número 4 en la Pokédex Nacional y es de tipo Fuego.",
+   "imagen": {
+    "especie": 4,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/888.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/32.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/121.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/4/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0546",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Squirtle?",
+   "opciones": [
+    "Solgaleo",
+    "Mankey",
+    "Grimer",
+    "Squirtle"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Squirtle! Tiene el número 7 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 7,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/791.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/56.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/88.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/7/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0547",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Jigglypuff?",
+   "opciones": [
+    "Jigglypuff",
+    "Xerneas",
+    "Gengar",
+    "Gastly"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Jigglypuff! Tiene el número 39 en la Pokédex Nacional y es de tipo Normal y Hada.",
+   "imagen": {
+    "especie": 39,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/716.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/92.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/39/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0548",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Meowth?",
+   "opciones": [
+    "Poliwrath",
+    "Dragonite",
+    "Kadabra",
+    "Meowth"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Meowth! Tiene el número 52 en la Pokédex Nacional y es de tipo Normal.",
+   "imagen": {
+    "especie": 52,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/62.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/64.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/52/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0549",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Psyduck?",
+   "opciones": [
+    "Deoxys",
+    "Psyduck",
+    "Nidoran♀",
+    "Paras"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Psyduck! Tiene el número 54 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 54,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/386.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/29.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/46.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/54/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0550",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Gengar?",
+   "opciones": [
+    "Charmander",
+    "Jirachi",
+    "Glaceon",
+    "Gengar"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Gengar! Tiene el número 94 en la Pokédex Nacional y es de tipo Fantasma y Veneno.",
+   "imagen": {
+    "especie": 94,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/471.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/94/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0551",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Magikarp?",
+   "opciones": [
+    "Weedle",
+    "Magikarp",
+    "Marowak",
+    "Growlithe"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Magikarp! Tiene el número 129 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 129,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/13.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/105.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/58.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/129/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/129.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0552",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Eevee?",
+   "opciones": [
+    "Snivy",
+    "Eevee",
+    "Weezing",
+    "Seaking"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Eevee! Tiene el número 133 en la Pokédex Nacional y es de tipo Normal.",
+   "imagen": {
+    "especie": 133,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/495.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/119.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/133/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0553",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Snorlax?",
+   "opciones": [
+    "Clefairy",
+    "Fennekin",
+    "Snorlax",
+    "Chespin"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Snorlax! Tiene el número 143 en la Pokédex Nacional y es de tipo Normal.",
+   "imagen": {
+    "especie": 143,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/653.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/650.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/143/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0554",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Mewtwo?",
+   "opciones": [
+    "Poliwhirl",
+    "Dodrio",
+    "Mewtwo",
+    "Clefairy"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Mewtwo! Tiene el número 150 en la Pokédex Nacional y es de tipo Psíquico.",
+   "imagen": {
+    "especie": 150,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/61.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/85.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/150/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0555",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Mew?",
+   "opciones": [
+    "Metapod",
+    "Krabby",
+    "Paras",
+    "Mew"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Mew! Tiene el número 151 en la Pokédex Nacional y es de tipo Psíquico.",
+   "imagen": {
+    "especie": 151,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/11.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/98.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/46.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/151/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0556",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Clefairy?",
+   "opciones": [
+    "Clefairy",
+    "Giratina",
+    "Nidoking",
+    "Dugtrio"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Clefairy! Tiene el número 35 en la Pokédex Nacional y es de tipo Hada.",
+   "imagen": {
+    "especie": 35,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/34.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/51.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/35/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/35.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0557",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Chansey?",
+   "opciones": [
+    "Chansey",
+    "Venonat",
+    "Victreebel",
+    "Jolteon"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Chansey! Tiene el número 113 en la Pokédex Nacional y es de tipo Normal.",
+   "imagen": {
+    "especie": 113,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/113.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/113.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/48.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/71.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/135.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/113/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/113.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0558",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Lapras?",
+   "opciones": [
+    "Lapras",
+    "Nidoran♂",
+    "Bulbasaur",
+    "Zekrom"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Lapras! Tiene el número 131 en la Pokédex Nacional y es de tipo Agua y Hielo.",
+   "imagen": {
+    "especie": 131,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/32.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/644.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/131/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0559",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Charizard?",
+   "opciones": [
+    "Pichu",
+    "Slowpoke",
+    "Dragonite",
+    "Charizard"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Charizard! Tiene el número 6 en la Pokédex Nacional y es de tipo Fuego y Volador.",
+   "imagen": {
+    "especie": 6,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/79.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/6/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0560",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Blastoise?",
+   "opciones": [
+    "Nidoran♂",
+    "Blastoise",
+    "Metapod",
+    "Kingler"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Blastoise! Tiene el número 9 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 9,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/32.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/11.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/99.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/9/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0561",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Venusaur?",
+   "opciones": [
+    "Venusaur",
+    "Scorbunny",
+    "Giratina",
+    "Cyndaquil"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Venusaur! Tiene el número 3 en la Pokédex Nacional y es de tipo Planta y Veneno.",
+   "imagen": {
+    "especie": 3,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/813.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/3/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0562",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Togepi?",
+   "opciones": [
+    "Gloom",
+    "Persian",
+    "Togepi",
+    "Groudon"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Togepi! Tiene el número 175 en la Pokédex Nacional y es de tipo Hada.",
+   "imagen": {
+    "especie": 175,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/44.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/383.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/175/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/175.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0563",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "facil",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Pichu?",
+   "opciones": [
+    "Dragonite",
+    "Pichu",
+    "Golem",
+    "Goldeen"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Pichu! Tiene el número 172 en la Pokédex Nacional y es de tipo Eléctrico.",
+   "imagen": {
+    "especie": 172,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/76.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/118.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/172/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0564",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Chikorita?",
+   "opciones": [
+    "Quaxly",
+    "Exeggutor",
+    "Kangaskhan",
+    "Chikorita"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Chikorita! Tiene el número 152 en la Pokédex Nacional y es de tipo Planta.",
+   "imagen": {
+    "especie": 152,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/103.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/115.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/152/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0565",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Cyndaquil?",
+   "opciones": [
+    "Cyndaquil",
+    "Greninja",
+    "Exeggcute",
+    "Charizard"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Cyndaquil! Tiene el número 155 en la Pokédex Nacional y es de tipo Fuego.",
+   "imagen": {
+    "especie": 155,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/658.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/102.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/155/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/155.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0566",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Totodile?",
+   "opciones": [
+    "Marowak",
+    "Ho-Oh",
+    "Paras",
+    "Totodile"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Totodile! Tiene el número 158 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 158,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/105.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/46.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/158/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/158.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0567",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Treecko?",
+   "opciones": [
+    "Treecko",
+    "Fennekin",
+    "Doduo",
+    "Umbreon"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Treecko! Tiene el número 252 en la Pokédex Nacional y es de tipo Planta.",
+   "imagen": {
+    "especie": 252,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/252.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/252.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/653.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/84.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/252/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/252.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0568",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Torchic?",
+   "opciones": [
+    "Dewgong",
+    "Nidoran♂",
+    "Torchic",
+    "Tentacruel"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Torchic! Tiene el número 255 en la Pokédex Nacional y es de tipo Fuego.",
+   "imagen": {
+    "especie": 255,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/87.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/32.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/73.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/255/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/255.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0569",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Mudkip?",
+   "opciones": [
+    "Metapod",
+    "Kabutops",
+    "Vileplume",
+    "Mudkip"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Mudkip! Tiene el número 258 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 258,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/11.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/141.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/45.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/258/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/258.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0570",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Piplup?",
+   "opciones": [
+    "Hitmonchan",
+    "Piplup",
+    "Nidorino",
+    "Marowak"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Piplup! Tiene el número 393 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 393,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/107.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/33.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/105.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/393/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0571",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Lucario?",
+   "opciones": [
+    "Lickitung",
+    "Koffing",
+    "Snivy",
+    "Lucario"
+   ],
+   "correcta": 3,
+   "explicacion": "¡Este es Lucario! Tiene el número 448 en la Pokédex Nacional y es de tipo Lucha y Acero.",
+   "imagen": {
+    "especie": 448,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/108.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/109.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/495.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/448/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0572",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Sylveon?",
+   "opciones": [
+    "Psyduck",
+    "Electrode",
+    "Sylveon",
+    "Palkia"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Sylveon! Tiene el número 700 en la Pokédex Nacional y es de tipo Hada.",
+   "imagen": {
+    "especie": 700,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/54.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/101.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/484.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/700/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/700.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0573",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Mimikyu?",
+   "opciones": [
+    "Ekans",
+    "Mimikyu",
+    "Venonat",
+    "Reshiram"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Mimikyu! Tiene el número 778 en la Pokédex Nacional y es de tipo Fantasma y Hada.",
+   "imagen": {
+    "especie": 778,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/23.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/48.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/643.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/778/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0574",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Sprigatito?",
+   "opciones": [
+    "Sandslash",
+    "Fearow",
+    "Sprigatito",
+    "Tauros"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Sprigatito! Tiene el número 906 en la Pokédex Nacional y es de tipo Planta.",
+   "imagen": {
+    "especie": 906,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/906.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/28.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/22.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/906.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/128.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/906/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/906.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0575",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Fuecoco?",
+   "opciones": [
+    "Quaxly",
+    "Snorlax",
+    "Fuecoco",
+    "Lapras"
+   ],
+   "correcta": 2,
+   "explicacion": "¡Este es Fuecoco! Tiene el número 909 en la Pokédex Nacional y es de tipo Fuego.",
+   "imagen": {
+    "especie": 909,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/909.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/909.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/131.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/909/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/909.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0576",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Quaxly?",
+   "opciones": [
+    "Quaxly",
+    "Gloom",
+    "Kadabra",
+    "Lunala"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Quaxly! Tiene el número 912 en la Pokédex Nacional y es de tipo Agua.",
+   "imagen": {
+    "especie": 912,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/44.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/64.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/792.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/912/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/912.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0577",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Umbreon?",
+   "opciones": [
+    "Umbreon",
+    "Arcanine",
+    "Nidoran♀",
+    "Piplup"
+   ],
+   "correcta": 0,
+   "explicacion": "¡Este es Umbreon! Tiene el número 197 en la Pokédex Nacional y es de tipo Siniestro.",
+   "imagen": {
+    "especie": 197,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/59.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/29.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/393.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/197/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
+   "version": 1,
+   "historial": [
+    {
+     "fecha": "2026-12-04",
+     "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0578",
+   "categoria": "Conocé los Pokémon",
+   "subcategoria": "¿Cuál de estos es?",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál de estos es Espeon?",
+   "opciones": [
+    "Chikorita",
+    "Espeon",
+    "Electrode",
+    "Ninetales"
+   ],
+   "correcta": 1,
+   "explicacion": "¡Este es Espeon! Tiene el número 196 en la Pokédex Nacional y es de tipo Psíquico.",
+   "imagen": {
+    "especie": 196,
+    "modo": "elegir",
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png",
+    "opciones": [
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/152.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/101.png",
+     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/38.png"
+    ]
+   },
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/196/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)",
+    "imagen": {
+     "nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)",
+     "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png"
+    }
+   },
+   "fechaVerificacion": "2026-12-04",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "elegir-imagen"
+   ],
    "version": 1,
    "historial": [
     {
