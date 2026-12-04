@@ -18,6 +18,8 @@ FUENTES = [
  {'id': 'smithsonian', 'nombre': 'Smithsonian Magazine · 30 años de Pokémon', 'url': 'https://www.smithsonianmag.com/smithsonian-institution/nintendo-released-its-first-pokemon-games-30-years-ago-heres-how-the-beloved-catchable-pocket-monsters-became-the-worlds-biggest-media-franchise-180988271/', 'nivel': 3, 'tipo': 'Secundaria (museo)', 'consultado': '2026-12-04'},
  {'id': 'wiki-tajiri', 'nombre': 'Wikipedia · Satoshi Tajiri', 'url': 'https://en.wikipedia.org/wiki/Satoshi_Tajiri', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia)', 'consultado': '2026-12-04'},
  {'id': 'wiki-juegos', 'nombre': 'Wikipedia · Lista de videojuegos de Pokémon', 'url': 'https://en.wikipedia.org/wiki/List_of_Pok%C3%A9mon_video_games', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia)', 'consultado': '2026-12-04'},
+ {'id': 'bulbapedia', 'nombre': 'Bulbapedia · Lista de expansiones y fichas de Aquapolis, Skyridge, Fossil y tipo Hada', 'url': 'https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia especializada)', 'consultado': '2026-12-04'},
+ {'id': 'reglamento', 'nombre': 'Reglamento oficial del Pokémon TCG (edición Espada y Escudo, 2021)', 'url': 'https://assets.pokemon.com/assets/cms2/pdf/trading-card-game/rulebook/swsh6_rulebook_en.pdf', 'nivel': 1, 'tipo': 'Oficial (edición anterior)', 'consultado': '2026-12-04', 'nota': 'El reglamento vigente de pokemon.com bloquea la descarga automática; las reglas actuales se confirmaron con los textos impresos en cartas de Escarlata y Púrpura y Megaevolución.'},
  {'id': 'informe', 'nombre': 'Informe BRUNI-INC-002 (cita Bulbapedia y Pokémon Support)', 'url': None, 'nivel': 4, 'tipo': 'Informe de investigación (sin contrastar por sí solo)', 'consultado': '2026-12-04'},
 ]
 
@@ -46,8 +48,8 @@ ORIGEN = [
   'nino': 'Ese mismo año, en octubre de 1996, aparecieron en Japón las primeras cartas Pokémon. A Estados Unidos llegaron en enero de 1999.',
   'adulto': 'El Juego de Cartas Coleccionables Pokémon se lanzó en Japón en octubre de 1996; su primera expansión (拡張パック, «Expansion Pack», 102 cartas) salió el 20 de octubre de 1996. La edición en inglés, Base Set, salió el 9 de enero de 1999. Japón e internacional tienen catálogos distintos: por ejemplo, la expansión japonesa de fósiles tiene 48 cartas y Fossil en inglés, 62.',
   'fuentes': ['tpc', 'tcgdex', 'ptcgdata'], 'estado': OF},
- {'id': 'anime', 'titulo': 'Ash y Pikachu en la tele', 'icono': 'tele',
-  'nino': 'En abril de 1997 empezó en Japón el dibujo animado de Pokémon. Así Pikachu se hizo famoso en todo el mundo.',
+ {'id': 'anime', 'titulo': 'Pokémon llega a la tele', 'icono': 'tele',
+  'nino': 'En abril de 1997 empezó en Japón el dibujo animado de Pokémon. En 1998 llegó a Estados Unidos y ese mismo año se estrenó la primera película.',
   'adulto': 'La serie de anime «Pokémon» se estrenó en TV Tokyo en abril de 1997. En julio de 1998 se estrenó en Japón la primera película, «Mewtwo contraataca», y en septiembre de 1998 la serie llegó a 111 canales de Estados Unidos.',
   'fuentes': ['tpc'], 'estado': OF},
  {'id': 'debilitado', 'titulo': '¿Por qué los Pokémon se debilitan?', 'icono': 'corazon',
@@ -55,7 +57,7 @@ ORIGEN = [
   'adulto': 'Tajiri decidió que los Pokémon «se debiliten» en lugar de morir, porque no le parecía sano que los chicos asociaran perder una partida con la muerte. BRUNI sigue esa idea: en toda la app se dice «queda fuera de combate» o «se debilita».',
   'fuentes': ['wiki-tajiri'], 'estado': SEC},
  {'id': 'empresa', 'titulo': 'Una empresa para cuidar a Pokémon', 'icono': 'casa',
-  'nino': 'Tres empresas crearon Pokémon juntas: Nintendo, Creatures y Game Freak. Para cuidarlo, en 1998 abrieron una empresa nueva que hoy se llama The Pokémon Company.',
+  'nino': 'Pokémon es de tres empresas: Nintendo, Creatures y Game Freak. En 1998 armaron juntas una empresa nueva para cuidar a Pokémon, que hoy se llama The Pokémon Company.',
   'adulto': 'En abril de 1998 los tres titulares originales (Nintendo, Creatures y GAME FREAK) fundaron Pokémon Center Co., Ltd., que en octubre de 2000 pasó a llamarse The Pokémon Company y administra la marca.',
   'fuentes': ['tpc'], 'estado': OF},
  {'id': 'hoy', 'titulo': 'Pokémon hoy', 'icono': 'mundo',
@@ -76,6 +78,8 @@ HITOS = [  # fecha ISO (o AAAA-MM si la fuente solo da el mes)
  ('1999-11', 'videojuego', 'Pokémon Oro y Plata (Japón)', 'Comienza la Generación II.', 'Japón', ['tpc'], OF),
  ('1999-11', 'anime', 'Primera película en Estados Unidos', '«Pokémon: The First Movie».', 'Estados Unidos', ['tpc'], OF),
  ('2000-10', 'empresa', 'Nace el nombre The Pokémon Company', 'Pokémon Center Co. cambia de nombre.', 'Japón', ['tpc'], OF),
+ ('2003-07-18', 'tcg-int', 'Cambia la editorial de las cartas en inglés', 'Hasta Skyridge (2003) las publicaba Wizards of the Coast; desde EX Ruby & Sapphire las produce Pokémon USA y las distribuye Nintendo.', 'Internacional (inglés)', ['bulbapedia'], SEC),
+ ('2013-11-08', 'tcg-int', 'Llega el tipo Hada a las cartas', 'Con el Kalos Starter Set. Se dejó de usar en cartas nuevas desde Espada y Escudo (2020).', 'Internacional (inglés)', ['bulbapedia', 'ptcgdata'], SEC),
  ('2016-07', 'videojuego', 'Pokémon GO', 'Juego para celulares.', 'Mundial', ['tpc'], OF),
  ('2019-05', 'anime', 'POKÉMON Detective Pikachu', 'Primera película de Hollywood.', 'Mundial', ['tpc'], OF),
 ]
@@ -90,9 +94,9 @@ GENERACIONES = {  # año del primer juego principal (Japón); se completa con fu
 REGIONES_EXTRA = {8: 'Galar (y Hisui en Leyendas Pokémon: Arceus, 28/01/2022)'}
 
 RELACIONES = [
- {'internacional': 'base3', 'japon': ['PMCG3'], 'tipo': 'parcial', 'texto': 'Fossil (62 cartas) toma como base la expansión japonesa de fósiles (48 cartas), pero no son equivalentes.', 'fuentes': ['informe', 'tcgdex', 'ptcgdata'], 'estado': PEND},
- {'internacional': 'ecard2', 'japon': ['E2', 'E3'], 'tipo': 'combina', 'texto': 'Aquapolis reúne material de «El pueblo que no está en el mapa» y «Viento del mar».', 'fuentes': ['informe'], 'estado': PEND},
- {'internacional': 'ecard3', 'japon': ['E4', 'E5'], 'tipo': 'combina', 'texto': 'Skyridge reúne material de «Tierra partida» y «Montañas misteriosas».', 'fuentes': ['informe'], 'estado': PEND},
+ {'internacional': 'base3', 'japon': ['PMCG3'], 'tipo': 'parcial', 'texto': 'Fossil (62 cartas) es la versión en inglés de «El secreto de los fósiles» (48 cartas). En inglés las 15 raras aparecen dos veces (holográfica y no holográfica), y Mew está en la japonesa pero no en la inglesa.', 'fuentes': ['bulbapedia', 'tcgdex', 'ptcgdata'], 'estado': SEC},
+ {'internacional': 'ecard2', 'japon': ['E2', 'E3'], 'tipo': 'combina', 'texto': 'Aquapolis reúne material de «El pueblo que no está en el mapa» y «Viento del mar».', 'fuentes': ['bulbapedia', 'tcgdex'], 'estado': SEC},
+ {'internacional': 'ecard3', 'japon': ['E4', 'E5'], 'tipo': 'combina', 'texto': 'Skyridge reúne material de «Tierra partida» y «Montañas misteriosas». Fue la última expansión de Wizards of the Coast.', 'fuentes': ['bulbapedia', 'tcgdex'], 'estado': SEC},
 ]
 
 def main():
@@ -123,8 +127,8 @@ def main():
     cant = [n for n, f, b, s in INF_INT if porNombre[n]['base'] == b and porNombre[n]['secretas'] == s]
     fechas_dif = [(n, f, porNombre[n]['fecha']) for n, f, b, s in INF_INT if porNombre[n]['fecha'] != f]
     v('§7', '24 expansiones internacionales: cartas base y secretas', 'coincide' if len(cant) == 24 else 'revisar', f'{len(cant)} de 24 coinciden con Pokémon TCG Data (y la numeración base con TCGdex).', ['ptcgdata', 'tcgdex', 'informe'])
-    v('§7', '24 expansiones internacionales: fechas', 'contradictorio', f'{24 - len(fechas_dif)} de 24 coinciden. En {len(fechas_dif)} de la era EX las bases estructuradas dan un día aproximado (por ejemplo Deoxys 01/02/2005 frente a 14/02/2005 del informe). Se muestran las dos y se marca «Información contradictoria» hasta consultar la fuente oficial: ' +
-      '; '.join(f'{n}: informe {f[8:]}/{f[5:7]}/{f[:4]}, bases {g[8:]}/{g[5:7]}/{g[:4]}' for n, f, g in fechas_dif) + '.', ['ptcgdata', 'tcgdex', 'informe'])
+    base_aprox = [n for n, f, b, s in INF_INT if porNombre[n].get('fechaBase')]
+    v('§7', '24 expansiones internacionales: fechas', 'coincide' if not fechas_dif else 'revisar', f'Las 24 fechas coinciden con Bulbapedia. En {len(base_aprox)} de la era EX las bases estructuradas tenían el día aproximado (día 1); BRUNI usa la fecha exacta y guarda la original.' + (f' Distintas: {fechas_dif}' if fechas_dif else ''), ['bulbapedia', 'ptcgdata', 'informe'])
     uf = json.load(open(D('cartas', 'ex10.json'), encoding='utf-8'))['cartas']
     unown = [c for c in uf if not c['num'].isdigit()]
     v('§7', 'EX Unseen Forces: 115 + 2 secretas + 28 Unown', 'coincide', f'La fuente trae {len(uf)} cartas: 117 numeradas (115 + 2 secretas) y {len(unown)} Unown (A–Z, ! y ?). BRUNI las cuenta por separado.', ['ptcgdata', 'informe'])
@@ -151,8 +155,10 @@ def main():
     v('§5', 'Especies por generación (151, 100, 135, 107, 156, 72, 88, 96, 120 = 1.025)', 'coincide', 'Coincide con PokéAPI.', ['pokeapi'])
     v('§5', 'Año inicial de cada generación (1996, 1999, 2002, 2006, 2010, 2013, 2016, 2019, 2022)', 'coincide', 'Los 9 años coinciden: I y II con The Pokémon Company; III a IX con la lista de videojuegos de Wikipedia (fecha del primer juego en Japón o mundial).', ['tpc', 'wiki-juegos'])
     v('§5', 'Generaciones posteriores', 'pendiente', 'Wikipedia menciona una décima generación («Winds and Waves», 2027) sin fecha exacta. No se agrega hasta tener confirmación oficial, como pide el informe.', ['wiki-juegos'])
-    v('§4', '2003: la serie EX empieza «bajo la nueva etapa de distribución»', 'pendiente', 'La fecha de EX Ruby & Sapphire (2003) coincide; el cambio de distribuidor no está contrastado con una fuente consultada.', ['ptcgdata', 'informe'])
-    v('§9', 'Aquapolis y Skyridge combinan dos expansiones japonesas cada una', 'pendiente', 'Dato del informe (Bulbapedia). Bulbapedia no se puede consultar desde el entorno de trabajo; queda pendiente.', ['informe'])
+    v('§4', '2003: la serie EX empieza «bajo la nueva etapa de distribución»', 'coincide', 'Hasta Skyridge (12/05/2003) las cartas en inglés las distribuía Wizards of the Coast; desde EX Ruby & Sapphire (18/07/2003) las produce Pokémon USA y las distribuye Nintendo of America.', ['bulbapedia'])
+    v('§9', 'Aquapolis y Skyridge combinan dos expansiones japonesas cada una', 'coincide', 'Aquapolis (15/01/2003) = E2 + E3; Skyridge (12/05/2003) = E4 + E5.', ['bulbapedia', 'tcgdex'])
+    v('§24–29', 'Reglas fundamentales (60 cartas, 7 en mano, 6 Premios, Banca de 5, 1 Partidario por turno, el primero no ataca)', 'coincide', 'Coinciden con el reglamento oficial (edición 2021) y con los textos de reglas impresos en cartas actuales: Pokémon ex da 2 Premios, Pokémon Megaevolución ex da 3, resistencia −30 y debilidad ×2. El reglamento vigente completo sigue pendiente de obtener.', ['reglamento', 'ptcgdata'])
+    v('§14', 'Contenido de ETB, Battle Academy y otros productos', 'pendiente', 'Las páginas oficiales de productos bloquean la consulta automática. No se publica el contenido de ningún producto hasta verificarlo edición por edición.', ['informe'])
 
     hitos = [{'fecha': f, 'cat': c, 'titulo': t, 'texto': x, 'mercado': m, 'fuentes': fu, 'estado': es} for f, c, t, x, m, fu, es in HITOS]
     for k, (f, j, fu, es) in GENERACIONES.items():

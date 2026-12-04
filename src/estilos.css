@@ -298,3 +298,57 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sin-vineta li b a{display:inline-flex;align-items:center;min-height:44px}
 .fuente{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
 .capitulo summary::before{content:'▸';margin-right:8px}.capitulo details[open] summary::before{content:'▾'}
+.guia{background:var(--s-iq);border:2px solid var(--a-iq);border-radius:20px;padding:6px 16px}
+.guia summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font:600 19px Fredoka,sans-serif}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary svg{width:44px;height:44px;flex:none}
+.guia summary::after{content:'▾';margin-left:auto;font-size:18px}
+.guia:not([open]) summary::after{content:'▸'}
+.guia ol{margin:4px 0 12px;padding-left:24px;display:grid;gap:6px}
+.guia .boton{margin-bottom:12px}
+.grilla-kanto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.grilla-kanto{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1000px){.grilla-kanto{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.hueco-esp{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:var(--sup);border:1px solid var(--borde);text-decoration:none;text-align:center;min-height:44px}
+.hueco-esp .foto{width:64px;height:64px;border-radius:50%}
+.hueco-esp.falta .foto{filter:grayscale(1);opacity:.45}
+.hueco-esp .num{font-size:13px;font-weight:800;color:var(--suave)}
+.hueco-esp .nm{font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.niveles{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:768px){.niveles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nivel{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:20px;background:var(--sup);border:1px solid var(--borde);text-decoration:none;box-shadow:var(--sombra)}
+.nivel b{display:block;font:600 18px/1.2 Fredoka,sans-serif}
+.nivel .peq{display:block;color:var(--suave)}
+.nivel.hecho{background:var(--verdeS)}
+.nivel.hecho .cap-n{background:var(--verde);color:#fff}
+.lupi-chico{width:56px;height:56px;flex:none}
+.leccion p{margin:0}
+.ejercicio{border:2px solid var(--borde);border-radius:16px;padding:12px 14px;margin:0}
+.ejercicio legend{font-weight:800;padding:0 6px}
+.ejercicio .resp{margin:8px 0 0}
+.boton.bien{background:var(--verdeS);border-color:var(--verde)}
+.boton.mal{background:var(--rojoS);border-color:var(--rojo)}
+.ejemplos-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px}
+.ejemplos-cartas figure{margin:0;display:grid;gap:4px;text-align:center;font-weight:800;font-size:14px}
+.tablero-mini{display:grid;gap:8px;max-width:560px;font-weight:800;font-size:14px;text-align:center}
+.tablero-mini .lado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px}
+.tablero-mini .rival{background:var(--s-esc)}.tablero-mini .yo{background:var(--s-pok)}
+.tablero-mini .z{background:var(--sup);border:2px dashed var(--borde-control);border-radius:10px;padding:8px 4px;min-height:44px;display:grid;place-items:center}
+.tablero-mini .activo{grid-column:1/-1;border-style:solid;border-color:var(--ink)}
+.tablero-mini .banca{grid-column:1/-1}
+.tablero-mini .estadio{background:var(--s-iq);border:2px dashed var(--borde-control);border-radius:10px;padding:8px}
+.mesa{display:grid;gap:12px}
+@media (min-width:768px){.mesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lado-juego{padding:12px;border-radius:20px;display:grid;gap:6px;justify-items:center;text-align:center}
+.lado-juego.rival{background:var(--s-esc)}.lado-juego.yo{background:var(--s-pok)}
+.lado-juego p{margin:0}
+.lado-juego .quien{font-weight:800}
+.activo-carta{width:110px}
+@media (min-width:768px){.activo-carta{width:150px}}
+.lado-juego.fuera .activo-carta{filter:grayscale(1);opacity:.5}
+.barra-ps{width:100%;max-width:220px;height:14px;border-radius:999px;background:var(--sup);border:1px solid var(--borde);overflow:hidden}
+.barra-ps span{display:block;height:100%;background:var(--verde)}
+.lupi-dice{grid-template-columns:auto minmax(0,1fr);align-items:start}
+@media (prefers-reduced-motion:no-preference){.brilla{animation:brilla 1.4s ease-in-out infinite}@keyframes brilla{50%{box-shadow:0 0 0 6px rgba(255,210,63,.55)}}}
+.brilla{box-shadow:0 0 0 4px rgba(255,210,63,.6)}
+.boton.chico{min-width:56px}
