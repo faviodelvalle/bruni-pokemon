@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -49,7 +49,7 @@ async function revisar(p) {
         const ax = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + '(' + x.nodes.length + '):' + x.nodes[0].target));
         t(tag + ' axe WCAG 2.2 AA', !ax.length, ax.join(' '));
       }
-      if ([320, 390, 768, 1024, 1440, 1920, 2560].includes(w) && ['inicio', 'historia', 'historia-linea', 'tipos-10', 'academia', 'jugar', 'colecciones-japon', 'pokemon-94', 'coleccion-sv3pt5', 'carta-base3-5', 'pokedex'].includes(v)) await p.screenshot({ path: `${CAPS}/${w}x${h}-${v}.png`, fullPage: false });
+      if ([320, 390, 768, 1024, 1440, 1920, 2560].includes(w) && ['aprender', 'aprender-3', 'jugar-guiada', 'kanto', 'inicio', 'historia', 'historia-linea', 'tipos-10', 'academia', 'jugar', 'colecciones-japon', 'pokemon-94', 'coleccion-sv3pt5', 'carta-base3-5', 'pokedex'].includes(v)) await p.screenshot({ path: `${CAPS}/${w}x${h}-${v}.png`, fullPage: false });
     }
     t(`${w}x${h} sin errores de consola`, !errs.length, errs.slice(0, 3).join(' | '));
     await ctx.close();
@@ -70,9 +70,20 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
     t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));
     t('tipos: aclara que el TCG usa otros tipos', (await r.textContent('#h-tcg')).includes('cartas'));
-    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('h1:text("Jugar TCG")'); t('Jugar TCG: próximamente sin enlaces que salgan', await r.locator('main .loseta.prox a').count() === 0 && await r.locator('main .loseta.prox').count() === 5);
+    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('h1:text("Jugar TCG")'); t('Jugar TCG: próximamente sin enlaces que salgan', await r.locator('main .loseta.prox a').count() === 0 && await r.locator('main .loseta.prox').count() === 4);
+    await r.goto(BASE + 'index.html#jugar-guiada'); await r.waitForSelector('.mesa');
+    await r.click('[data-jugada="atacar"]'); t('partida guiada: impide una jugada ilegal y explica por qué', (await r.textContent('.nota')).includes('primero se roba'));
+    for (let i = 0; i < 14 && await r.locator('.brilla').count(); i++) { await r.locator('.brilla').first().click(); await r.waitForTimeout(120); }
+    t('partida guiada: se puede ganar siguiendo a Lupi', (await r.evaluate(() => location.hash)) === '#jugar-ganada' && (await r.textContent('main')).includes('Ganaste'));
+    await r.goto(BASE + 'index.html#aprender-5'); await r.waitForSelector('fieldset');
+    await r.click('[data-resp="5-1-0"]'); t('lección: respuesta incorrecta explica', (await r.textContent('fieldset[data-ej="1"] .resp')).includes('Casi'));
+    await r.click('[data-resp="5-0-1"]'); await r.click('[data-resp="5-1-1"]');
+    await r.goto(BASE + 'index.html#aprender'); await r.waitForSelector('.niveles'); t('lección completada queda marcada', await r.locator('.nivel.hecho').count() === 2, await r.locator('.nivel.hecho').count());
+    await r.goto(BASE + 'index.html#carta-sv3pt5-25'); await r.waitForSelector('#copias'); await r.click('[data-copias="1"]');
+    await r.goto(BASE + 'index.html#kanto'); await r.waitForSelector('.grilla-kanto'); t('álbum 151: 151 lugares y Pikachu obtenido', await r.locator('.hueco-esp').count() === 151 && await r.locator('.hueco-esp:not(.falta)').count() === 1 && (await r.textContent('main .panel p b')).includes('1 de 151'));
+    await r.click('details.guia summary'); await r.waitForTimeout(400); await r.reload(); await r.waitForSelector('details.guia'); t('guía «¿Cómo funciona?» recuerda que se cerró', !(await r.getAttribute('details.guia', 'open') !== null));
     await r.goto(BASE + 'index.html#fuentes'); await r.waitForSelector('h1:text("Fuentes")'); t('fuentes: verificación del informe', await r.locator('.verif li').count() >= 15 && (await r.textContent('.verif')).includes('63,6'));
-    for (const v of ['historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
+    for (const v of ['aprender-4', 'jugar-guiada', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
     t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
     await c3.close(); }
   // Flujos funcionales

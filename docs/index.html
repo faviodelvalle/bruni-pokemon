@@ -312,6 +312,60 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sin-vineta li b a{display:inline-flex;align-items:center;min-height:44px}
 .fuente{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
 .capitulo summary::before{content:'▸';margin-right:8px}.capitulo details[open] summary::before{content:'▾'}
+.guia{background:var(--s-iq);border:2px solid var(--a-iq);border-radius:20px;padding:6px 16px}
+.guia summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font:600 19px Fredoka,sans-serif}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary svg{width:44px;height:44px;flex:none}
+.guia summary::after{content:'▾';margin-left:auto;font-size:18px}
+.guia:not([open]) summary::after{content:'▸'}
+.guia ol{margin:4px 0 12px;padding-left:24px;display:grid;gap:6px}
+.guia .boton{margin-bottom:12px}
+.grilla-kanto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:600px){.grilla-kanto{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1000px){.grilla-kanto{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.hueco-esp{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:var(--sup);border:1px solid var(--borde);text-decoration:none;text-align:center;min-height:44px}
+.hueco-esp .foto{width:64px;height:64px;border-radius:50%}
+.hueco-esp.falta .foto{filter:grayscale(1);opacity:.45}
+.hueco-esp .num{font-size:13px;font-weight:800;color:var(--suave)}
+.hueco-esp .nm{font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.niveles{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:768px){.niveles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nivel{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;border-radius:20px;background:var(--sup);border:1px solid var(--borde);text-decoration:none;box-shadow:var(--sombra)}
+.nivel b{display:block;font:600 18px/1.2 Fredoka,sans-serif}
+.nivel .peq{display:block;color:var(--suave)}
+.nivel.hecho{background:var(--verdeS)}
+.nivel.hecho .cap-n{background:var(--verde);color:#fff}
+.lupi-chico{width:56px;height:56px;flex:none}
+.leccion p{margin:0}
+.ejercicio{border:2px solid var(--borde);border-radius:16px;padding:12px 14px;margin:0}
+.ejercicio legend{font-weight:800;padding:0 6px}
+.ejercicio .resp{margin:8px 0 0}
+.boton.bien{background:var(--verdeS);border-color:var(--verde)}
+.boton.mal{background:var(--rojoS);border-color:var(--rojo)}
+.ejemplos-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px}
+.ejemplos-cartas figure{margin:0;display:grid;gap:4px;text-align:center;font-weight:800;font-size:14px}
+.tablero-mini{display:grid;gap:8px;max-width:560px;font-weight:800;font-size:14px;text-align:center}
+.tablero-mini .lado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px}
+.tablero-mini .rival{background:var(--s-esc)}.tablero-mini .yo{background:var(--s-pok)}
+.tablero-mini .z{background:var(--sup);border:2px dashed var(--borde-control);border-radius:10px;padding:8px 4px;min-height:44px;display:grid;place-items:center}
+.tablero-mini .activo{grid-column:1/-1;border-style:solid;border-color:var(--ink)}
+.tablero-mini .banca{grid-column:1/-1}
+.tablero-mini .estadio{background:var(--s-iq);border:2px dashed var(--borde-control);border-radius:10px;padding:8px}
+.mesa{display:grid;gap:12px}
+@media (min-width:768px){.mesa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lado-juego{padding:12px;border-radius:20px;display:grid;gap:6px;justify-items:center;text-align:center}
+.lado-juego.rival{background:var(--s-esc)}.lado-juego.yo{background:var(--s-pok)}
+.lado-juego p{margin:0}
+.lado-juego .quien{font-weight:800}
+.activo-carta{width:110px}
+@media (min-width:768px){.activo-carta{width:150px}}
+.lado-juego.fuera .activo-carta{filter:grayscale(1);opacity:.5}
+.barra-ps{width:100%;max-width:220px;height:14px;border-radius:999px;background:var(--sup);border:1px solid var(--borde);overflow:hidden}
+.barra-ps span{display:block;height:100%;background:var(--verde)}
+.lupi-dice{grid-template-columns:auto minmax(0,1fr);align-items:start}
+@media (prefers-reduced-motion:no-preference){.brilla{animation:brilla 1.4s ease-in-out infinite}@keyframes brilla{50%{box-shadow:0 0 0 6px rgba(255,210,63,.55)}}}
+.brilla{box-shadow:0 0 0 4px rgba(255,210,63,.6)}
+.boton.chico{min-width:56px}
 </style>
 </head>
 <body>
@@ -500,7 +554,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 {
 'use strict';
 const M = window.Modelo;
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -609,7 +663,7 @@ let filtro = { texto: '', tipo: 0, gen: 0, mostrar: 60 };
 V.pokedex = (arg) => {
   if (arg && /^g\d$/.test(arg)) filtro = { texto: '', tipo: 0, gen: +arg.slice(1), mostrar: 60 };
   if (arg && /^t\d+$/.test(arg)) filtro = { texto: '', tipo: +arg.slice(1), gen: 0, mostrar: 60 };
-  return `<div class="pila"><h1>Pokédex</h1>
+  return `<div class="pila"><h1>Pokédex</h1>${guia('pokedex')}
   <div class="buscador"><label class="oculto" for="buscar">Buscar por nombre o número</label>
    <div class="campo">${icono('i-lupa')}<input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Buscá por nombre o número" value="${esc(filtro.texto)}"></div>
    <div><span class="peq sub" id="lbl-gen">Generación</span><div class="chips" role="group" aria-labelledby="lbl-gen">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => `<button type="button" class="chip" data-gen="${g}" aria-pressed="${filtro.gen === g}">${g ? `${ROMANO[g]} · ${esc(D.pokedex.generaciones[g - 1].region)}` : 'Todas'}</button>`).join('')}</div></div>
@@ -684,7 +738,7 @@ V.colecciones = async (arg) => {
   else if (vistaCol === 'japon') vistaCol = 'destacadas';
   const grupos = M.porSerie(D.col.expansiones);
   const dest = D.col.expansiones.filter(x => x.prioritaria);
-  return `<div class="pila"><h1>Universo de cartas</h1><p class="sub">${vistaCol === 'japon' ? 'Expansiones japonesas, con su nombre original y su fecha en Japón.' : 'Expansiones internacionales en inglés, ordenadas por fecha.'} Japón y el resto del mundo tienen catálogos distintos.</p>
+  return `<div class="pila"><h1>Universo de cartas</h1>${guia('colecciones')}<p class="sub">${vistaCol === 'japon' ? 'Expansiones japonesas, con su nombre original y su fecha en Japón.' : 'Expansiones internacionales en inglés, ordenadas por fecha.'} Japón y el resto del mundo tienen catálogos distintos.</p>
   <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Internacionales por época</button><a class="chip" href="#colecciones-japon" ${vistaCol === 'japon' ? 'aria-current="true"' : ''}>Japón</a></div>
   ${vistaCol === 'japon' ? vistaJapon() : vistaCol === 'destacadas' ? `<section class="era"><h2>Destacadas <small>${dest.length} colecciones</small></h2><div class="lista-exp">${dest.map(tarjetaExp).join('')}</div></section>` :
     grupos.map(g => `<section class="era"><h2>${esc(g.serie)} <small>${g.desde === g.hasta ? g.desde : g.desde + '–' + g.hasta} · ${g.lista.length} ${g.lista.length === 1 ? 'expansión' : 'expansiones'}</small></h2><div class="lista-exp">${g.lista.map(tarjetaExp).join('')}</div></section>`).join('')}</div>`;
@@ -766,8 +820,8 @@ V.album = () => {
   const tengo = ids.filter(id => estado.col[id].c > 0);
   const rep = ids.filter(id => estado.col[id].c > 1).length, fav = ids.filter(id => estado.col[id].f).length;
   const sets = Object.keys(porSet).map(s => D.expPorId[s]).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return `<div class="pila"><h1>Mi colección</h1>
-  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#colecciones">Buscar en las colecciones</a></div>
+  return `<div class="pila"><h1>Mi colección</h1>${guia('album')}
+  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#kanto">Álbum Pokémon 151</a><a class="boton" href="#colecciones">Buscar en las colecciones</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
   ${sets.length ? `<section class="era"><h2>Mis colecciones</h2><div class="lista-exp">${sets.map(tarjetaExp).join('')}</div></section>` :
     `<section class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h2>Tu álbum está vacío</h2><p>Entrá a una colección y tocá <b>+ La tengo</b> en cada carta que tengas.</p><a class="boton pri" href="#colecciones">Elegir una colección</a></section>`}
@@ -873,7 +927,7 @@ const AREAS = [
   { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
   { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · escaneá más` : 'Tu álbum y el escáner'; } },
   { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
-  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Tu primera partida · Próximamente' }
+  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Tu primera partida guiada' }
 ];
 const tileArea = a => `<a class="area ${a.cls}" href="#${a.id}">${icono(a.ico)}<span><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span></a>`;
 const pestanas = (base, lista, actual) => `<nav class="chips pestanas" aria-label="Secciones">${lista.map(([id, t]) => `<a class="chip" href="#${base}${id ? '-' + id : ''}" ${actual === id ? 'aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
@@ -910,7 +964,7 @@ V.historia = async (arg = '') => {
      <section class="panel pila"><h2>Un ejemplo: los fósiles</h2><div class="compara"><div class="cifra"><b>48 cartas</b><span>Japón · 21 de junio de 1997</span></div><div class="cifra"><b>62 cartas</b><span>Fossil en inglés · 10 de octubre de 1999</span></div></div><p class="peq sub fuente">Fuente: ${citar(['tcgdex', 'ptcgdata'])}</p></section>
      <section class="panel pila"><h2>Expansiones que se combinan</h2><ul class="pila sin-vineta">${D.historia.relaciones.map(r => `<li><p>${esc(r.texto)}</p>${etqEstado(r.estado)}</li>`).join('')}</ul></section>`;
   }
-  return `<div class="pila"><h1>Historia Pokémon</h1>${pestanas('historia', H_TABS, tab)}${cuerpo}<p class="peq"><a class="enlace-t" href="#fuentes">Ver todas las fuentes y la verificación de datos</a></p></div>`;
+  return `<div class="pila"><h1>Historia Pokémon</h1>${guia('historia')}${pestanas('historia', H_TABS, tab)}${cuerpo}<p class="peq"><a class="enlace-t" href="#fuentes">Ver todas las fuentes y la verificación de datos</a></p></div>`;
 };
 
 /* Universo de cartas · catálogo japonés */
@@ -923,11 +977,12 @@ function vistaJapon() {
 
 /* Academia */
 V.academia = async () => {
-  return `<div class="pila"><h1>Academia</h1><p class="sub">Aprendé jugando, a tu ritmo. Sin apuros y sin compras.</p>
+  return `<div class="pila"><h1>Academia</h1><p class="sub">Aprendé jugando, a tu ritmo. Sin apuros y sin compras.</p>${guia('academia')}
   <div class="mosaico">
    <a class="loseta l6" href="#tipos">${icono('i-tipos')}<div><b>Academia de tipos</b><span>Los 18 tipos de los videojuegos y los del juego de cartas</span></div></a>
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas sobre Pokémon</span></div></a>
-   <div class="loseta prox">${icono('i-cols')}<div><b>Lecciones del juego de cartas</b><span>10 niveles, de conocer las cartas a tu primera partida · Próximamente</span></div></div>
+   <a class="loseta l2" href="#aprender">${icono('i-cols')}<div><b>Aprender a jugar a las cartas</b><span>10 niveles, de conocer las cartas a tu primera partida</span></div></a>
+   <a class="loseta l4" href="#kanto">${icono('i-album')}<div><b>Álbum Pokémon 151</b><span>Completá los 151 Pokémon de Kanto</span></div></a>
    <div class="loseta prox">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Juegos de azar con fichas de colores · Próximamente</span></div></div>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
@@ -962,11 +1017,13 @@ V.tipos = async (arg) => {
 };
 
 /* Jugar TCG */
-V.jugar = () => `<div class="pila"><h1>Jugar TCG</h1>
-  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Muy pronto vas a jugar con Lupi!</h2><p>Estamos preparando un tablero para aprender a jugar al juego de cartas paso a paso, gratis y sin compras.</p></div></section>
-  <div class="mosaico">${[['Modo aprendizaje', 'Lupi te guía en cada paso de la partida.'], ['Modo práctica', 'Vos decidís y Lupi te da pistas.'], ['Modo desafío', 'Resolvé situaciones de juego.'], ['Partida', 'Jugá contra la computadora con un mazo listo.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
-  <section class="panel pila"><h2>Mientras tanto</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
-  <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. Las reglas se van a cargar desde el reglamento oficial vigente (pendiente de verificación).</p></div>`;
+const vistaJugar = () => `<div class="pila"><h1>Jugar TCG</h1>
+  ${guia('jugar')}${location.hash === '#jugar-ganada' ? `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Ganaste tu primera partida!</h2><p>Aprendiste a robar, unir Energías, atacar y usar la debilidad. ¡Muy bien!</p></div></section>` : `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Jugá con Lupi!</h2><p>Empezá por la partida guiada: Lupi te explica cada paso. Gratis y sin compras.</p></div></section>`}
+  <div class="mosaico"><a class="loseta l5" href="#jugar-guiada">${icono('i-jugar')}<div><b>Partida guiada</b><span>Pikachu contra Psyduck, paso a paso</span></div></a><a class="loseta l6" href="#aprender">${icono('i-gorro')}<div><b>Aprender a jugar</b><span>10 niveles con ejercicios</span></div></a></div>
+  <h2>Más modos</h2>
+  <div class="mosaico">${[['Modo práctica', 'Vos decidís y Lupi te da pistas.'], ['Modo desafío', 'Resolvé situaciones de juego.'], ['Partida', 'Jugá contra la computadora con un mazo listo.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
+  <section class="panel pila"><h2>También podés</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
+  <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. La partida guiada usa las reglas del reglamento oficial y de los textos impresos en las cartas actuales.</p></div>`;
 
 /* Fuentes y verificación de BRUNI-INC-002 */
 const RES = { coincide: ['ok', 'Coincide'], corrige: ['no', 'Corregido'], contradictorio: ['no', 'Fuentes no coinciden'], pendiente: ['aviso', 'Pendiente de verificación'], revisar: ['no', 'Revisar'] };
@@ -979,8 +1036,203 @@ V.fuentes = async () => {
   <section class="panel pila"><h2>Fuentes consultadas</h2><ul class="pila sin-vineta">${H.fuentes.map(f => `<li><b>${f.url ? `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)}</b><br><span class="peq sub">Nivel ${f.nivel} · ${esc(f.tipo)}${f.licencia ? ' · ' + esc(f.licencia) : ''} · consultada el ${esc(fecha(f.consultado))}${f.nota ? ' · ' + esc(f.nota) : ''}</span></li>`).join('')}</ul></section></div>`;
 };
 
+/* ---------- Guías «¿Cómo funciona?» con Lupi ---------- */
+const GUIAS = {
+  pokedex: ['Buscá un Pokémon por su nombre o su número.', 'Tocá los botones de tipo o de generación para filtrar.', 'Tocá un Pokémon para ver su ficha, sus evoluciones y sus cartas.'],
+  historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y BRUNI te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
+  colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Tocá una colección para ver todas sus cartas.', 'Marcá con «+ La tengo» las cartas que tenés.'],
+  album: ['Acá se juntan todas las cartas que marcaste.', 'Sumá cartas sacándoles una foto con «Escanear» o buscándolas en las colecciones.', 'Probá el álbum de los 151 Pokémon de Kanto.'],
+  academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Lupi te explica y probás otra vez.'],
+  jugar: ['En la partida guiada, Lupi te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
+  kanto: ['Un álbum de especies tiene 151 lugares, uno por cada Pokémon de Kanto.', 'Se llena solo cuando marcás cartas de esos Pokémon en cualquier colección.', 'Completar los 151 Pokémon no es lo mismo que completar todas las cartas de una colección.']
+};
+function guia(id) {
+  const pasos = GUIAS[id]; if (!pasos) return '';
+  const abierta = !(estado.aj.guias || {})[id];
+  return `<details class="guia" data-guia="${id}" ${abierta ? 'open' : ''}><summary>${icono('lupi')}<b>¿Cómo funciona?</b></summary><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(pasos.join(' '))}">${icono('i-voz')}Escuchar</button></details>`;
+}
+document.addEventListener('toggle', ev => { const d = ev.target; if (!d.dataset || !d.dataset.guia) return; estado.aj.guias = Object.assign({}, estado.aj.guias, { [d.dataset.guia]: !d.open }); guardar(); }, true);
+
+/* ---------- Álbum Pokémon 151 (especies) frente al álbum TCG ---------- */
+async function especiesObtenidas() {
+  const sets = [...new Set(Object.keys(estado.col).filter(id => estado.col[id].c > 0).map(id => id.slice(0, id.lastIndexOf('-'))))].filter(s => D.expPorId[s]);
+  const tengo = new Map();
+  for (const s of sets) for (const c of await cartasDe(s)) if ((estado.col[c.id] || {}).c > 0) (c.dex || []).forEach(n => { if (!tengo.has(n)) tengo.set(n, c); });
+  return tengo;
+}
+V.kanto = async () => {
+  const tengo = await especiesObtenidas();
+  const kanto = D.pokedex.especies.filter(e => e.gen === 1);
+  const n = kanto.filter(e => tengo.has(e.n)).length; const pct = Math.round(n / 151 * 10000) / 100;
+  const e151 = D.expPorId.sv3pt5;
+  return `<div class="pila"><h1>Álbum Pokémon 151</h1>${guia('kanto')}
+  <div class="dos"><section class="panel pila"><h2>Álbum de especies</h2><p>151 lugares: uno por cada Pokémon de Kanto, de Bulbasaur a Mew. Se llena con cartas de cualquier colección.</p>
+   <div class="barra-prog" role="img" aria-label="Progreso ${M.porcentajeTexto(pct)}"><span style="width:${pct}%"></span></div><p><b>Tengo ${n} de 151 Pokémon · ${M.porcentajeTexto(pct)}</b></p></section>
+   <section class="panel pila"><h2>Álbum de cartas «151»</h2><p>Es otra cosa: la colección de cartas Scarlet &amp; Violet—151 tiene ${e151.base} cartas principales y ${e151.secretas} secretas, ${e151.total} en total. La edición japonesa (Pokémon Card 151) tiene 165 + 45 = 210.</p>
+   <div class="fila"><a class="boton pri" href="#coleccion-sv3pt5">Abrir el álbum de cartas 151</a></div><p class="peq sub">Promos, reverse holo y variantes japonesas: pendientes de verificación.</p></section></div>
+  <section class="pila" aria-labelledby="h-kanto"><h2 id="h-kanto">Los 151 de Kanto</h2><div class="grilla-kanto">${kanto.map(e => { const c = tengo.get(e.n); return `<a class="hueco-esp ${c ? '' : 'falta'}" href="#pokemon-${e.n}" aria-label="${esc(e.nombre)}${c ? ', lo tengo' : ', me falta'}">${fotoEspecie(e, false)}<span class="num">${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span>${c ? '<span class="etq ok">✓ Lo tengo</span>' : ''}</a>`; }).join('')}</div></section></div>`;
+};
+
+/* ---------- Academia del juego de cartas: 10 niveles ---------- */
+const FUENTE_REGLAS = ['reglamento', 'ptcgdata'];
+const TABLERO = () => `<div class="tablero-mini" role="img" aria-label="Tablero: arriba el lado del rival y abajo tu lado. Cada lado tiene Puesto Activo, Banca de hasta 5 Pokémon, mazo, pila de descartes y 6 cartas de Premio.">
+  <div class="lado rival"><span class="z premios">6 Premios</span><span class="z mazo">Mazo</span><span class="z descarte">Descartes</span><span class="z banca">Banca (hasta 5)</span><span class="z activo">Puesto Activo</span></div>
+  <div class="z estadio">Estadio</div>
+  <div class="lado yo"><span class="z activo">Puesto Activo</span><span class="z banca">Banca (hasta 5)</span><span class="z premios">6 Premios</span><span class="z mazo">Mazo</span><span class="z descarte">Descartes</span></div></div>`;
+const LECCIONES = [
+ { t: 'Conocer las cartas', ico: 'i-cols',
+   nino: ['En el juego hay tres clases de cartas: <b>Pokémon</b>, <b>Energía</b> y <b>Entrenador</b>.', 'Los <b>Pokémon</b> juegan y atacan. Las <b>Energías</b> les dan fuerza para atacar. Los <b>Entrenadores</b> te ayudan con efectos especiales.'],
+   grandes: 'Cada mazo tiene exactamente 60 cartas. No se pueden poner más de 4 cartas con el mismo nombre, salvo las Energías básicas.',
+   ver: 'cartas',
+   ej: [{ q: '¿Qué carta usás para darle fuerza a tu Pokémon para atacar?', ops: ['Una carta de Energía', 'Una carta de Entrenador', 'Otra carta de Pokémon'], ok: 0, por: 'Las Energías se unen a los Pokémon y pagan el costo de sus ataques.' },
+        { q: '¿Cuántas cartas tiene un mazo?', ops: ['40', '60', '100'], ok: 1, por: 'Un mazo tiene exactamente 60 cartas.' }] },
+ { t: 'Pokémon, Energías y Entrenadores', ico: 'i-dex',
+   nino: ['Los Pokémon pueden ser <b>Básicos</b>, de <b>Fase 1</b> o de <b>Fase 2</b>. Solo los Básicos se ponen directo en la mesa.', 'Los <b>PS</b> (puntos de salud) dicen cuánto aguanta un Pokémon.', 'Hay Entrenadores de tipo <b>Objeto</b> (podés usar muchos), <b>Partidario</b> (solo 1 por turno), <b>Estadio</b> (1 por turno) y <b>Herramienta</b> (se le pone a un Pokémon).'],
+   grandes: 'Los textos de reglas impresos en las cartas actuales lo confirman: «You may play only 1 Supporter card during your turn» y «You may play any number of Item cards during your turn».',
+   ej: [{ q: '¿Cuántas cartas de Partidario podés jugar en tu turno?', ops: ['Todas las que quiera', 'Solo 1', 'Ninguna'], ok: 1, por: 'Solo un Partidario por turno. Los Objetos sí, todos los que quieras.' },
+        { q: '¿Qué Pokémon podés poner directo en la mesa?', ops: ['Un Pokémon Básico', 'Un Pokémon de Fase 2'], ok: 0, por: 'Solo los Básicos. Los de Fase 1 y Fase 2 llegan evolucionando.' }] },
+ { t: 'Conocer el tablero', ico: 'i-home',
+   nino: ['Cada jugador tiene un <b>Puesto Activo</b>: ahí está el Pokémon que ataca.', 'Atrás está la <b>Banca</b>, con hasta 5 Pokémon esperando.', 'También están el <b>mazo</b>, la pila de <b>descartes</b> y 6 <b>cartas de Premio</b> boca abajo.'],
+   grandes: 'Un Estadio queda en juego en el medio y afecta a los dos jugadores hasta que otro Estadio lo reemplaza.',
+   ver: 'tablero',
+   ej: [{ q: '¿Cuántos Pokémon podés tener en la Banca?', ops: ['3', '5', '10'], ok: 1, por: 'Hasta 5 Pokémon en la Banca, salvo que una carta diga otra cosa.' },
+        { q: '¿Dónde está el Pokémon que ataca?', ops: ['En la Banca', 'En el Puesto Activo', 'En el mazo'], ok: 1, por: 'Solo el Pokémon Activo puede atacar.' }] },
+ { t: 'Preparar la partida', ico: 'i-gorro',
+   nino: ['1. Se saludan y tiran una moneda: el que gana elige quién empieza.', '2. Cada uno mezcla su mazo y roba 7 cartas.', '3. Ponés un Pokémon Básico boca abajo en el Puesto Activo y, si querés, hasta 5 en la Banca.', '4. Ponés 6 cartas de Premio boca abajo.', '5. ¡Dan vuelta los Pokémon y empieza el juego!'],
+   grandes: 'Si no tenés ningún Pokémon Básico en la mano, mostrás la mano, la mezclás en el mazo y robás 7 otra vez (mulligan). Por cada mulligan, el rival puede robar 1 carta extra.',
+   ej: [{ q: '¿Cuántas cartas robás al empezar?', ops: ['5', '7', '10'], ok: 1, por: 'Se roban 7 cartas.' },
+        { q: 'Si en tu mano no hay ningún Pokémon Básico, ¿qué hacés?', ops: ['Juego igual sin Pokémon', 'Muestro la mano, la mezclo y robo 7 otra vez', 'Pierdo la partida'], ok: 1, por: 'Eso se llama mulligan. El rival puede robar 1 carta extra.' }] },
+ { t: 'Los turnos', ico: 'i-reloj',
+   nino: ['Cada turno empieza <b>robando 1 carta</b>.', 'Después podés, en cualquier orden: poner Pokémon Básicos en la Banca, evolucionar, unir 1 Energía, jugar Entrenadores, retirar a tu Pokémon Activo una vez y usar Habilidades.', 'Al final, <b>atacás</b>. Cuando atacás, tu turno termina.'],
+   grandes: 'El jugador que empieza no puede atacar en su primer turno ni jugar un Partidario en ese turno. Si al empezar tu turno no podés robar porque tu mazo está vacío, perdés.',
+   ej: [{ q: '¿Qué es lo primero que hacés en tu turno?', ops: ['Atacar', 'Robar 1 carta', 'Unir 3 Energías'], ok: 1, por: 'Siempre se empieza robando 1 carta.' },
+        { q: 'Empezaste vos. ¿Podés atacar en tu primer turno?', ops: ['Sí', 'No'], ok: 1, por: 'El que empieza no ataca en su primer turno. Así es más parejo.' }] },
+ { t: 'Unir Energías', ico: 'i-tipos',
+   nino: ['En cada turno podés unir <b>1 sola Energía</b> de tu mano a uno de tus Pokémon, en el Activo o en la Banca.', 'Cada ataque tiene un costo: los círculos de colores que están al lado del nombre del ataque.', 'El círculo blanco con estrella es <b>Incoloro</b>: se paga con cualquier Energía.'],
+   grandes: 'Las Energías quedan unidas al Pokémon. Algunas cartas permiten unir más de una por turno, pero la regla general es una por turno.',
+   ver: 'coste',
+   ej: [{ q: '¿Cuántas Energías podés unir desde tu mano en un turno?', ops: ['1', '2', 'Todas'], ok: 0, por: 'Una por turno, salvo que una carta diga otra cosa.' },
+        { q: 'Pika Punch cuesta Rayo, Rayo e Incoloro. ¿Alcanza con 2 Energías Rayo y 1 Energía Agua?', ops: ['Sí', 'No'], ok: 0, por: 'Sí: el Incoloro se paga con cualquier Energía, también con Agua.' }] },
+ { t: 'Evolucionar', ico: 'i-dex',
+   nino: ['Un Pokémon Básico puede <b>evolucionar</b>: ponés encima la carta de Fase 1 que dice «Evoluciona de» ese Pokémon. Después, la de Fase 2.', 'Por ejemplo: Charmander → Charmeleon → Charizard.', 'Cuando evoluciona, se queda con sus Energías y su daño, y se cura de los estados especiales.'],
+   grandes: 'Nadie puede evolucionar en su primer turno, ni evolucionar un Pokémon que acaba de entrar en juego ese mismo turno. Un Pokémon que evolucionó no puede volver a evolucionar en el mismo turno.',
+   ver: 'evo',
+   ej: [{ q: '¿Podés evolucionar un Pokémon que pusiste en la Banca en este mismo turno?', ops: ['Sí', 'No, tengo que esperar al próximo turno'], ok: 1, por: 'Tiene que esperar un turno en juego antes de evolucionar.' },
+        { q: '¿Cuál va primero?', ops: ['Charizard', 'Charmeleon', 'Charmander'], ok: 2, por: 'Charmander es el Básico; después Charmeleon (Fase 1) y Charizard (Fase 2).' }] },
+ { t: 'Ataques y habilidades', ico: 'i-copa',
+   nino: ['Cuando atacás, el número del ataque es el <b>daño</b>. Cada 10 de daño ponés 1 <b>contador de daño</b>.', 'Si el daño llega a los PS del Pokémon, ese Pokémon queda <b>fuera de combate</b> y su dueño lo pasa a la pila de descartes.', 'Entonces vos tomás <b>1 carta de Premio</b>. Si era un Pokémon ex, tomás 2, y si era un Pokémon Megaevolución ex, 3.', 'Las <b>Habilidades</b> no son ataques: se pueden usar sin terminar el turno.'],
+   grandes: 'Textos de reglas impresos: «When your Pokémon ex is Knocked Out, your opponent takes 2 Prize cards» y «When your Mega Evolution Pokémon ex is Knocked Out, your opponent takes 3 Prize cards».',
+   ej: [{ q: 'Un Pokémon tiene 60 PS y ya tiene 30 de daño. Le hacés 30 más. ¿Qué pasa?', ops: ['Sigue jugando', 'Queda fuera de combate'], ok: 1, por: '30 + 30 = 60, igual a sus PS: queda fuera de combate.' },
+        { q: 'Dejaste fuera de combate a un Pokémon ex. ¿Cuántas cartas de Premio tomás?', ops: ['1', '2', '3'], ok: 1, por: 'Los Pokémon ex dan 2 cartas de Premio.' }] },
+ { t: 'Debilidad y resistencia', ico: 'i-tipos',
+   nino: ['Abajo de cada carta dice su <b>debilidad</b>: si lo ataca un Pokémon de ese tipo, el daño se <b>duplica</b> (×2).', 'También puede tener <b>resistencia</b>: el daño de ese tipo baja (en las cartas actuales, −30).', '¡Ojo! Se lee <b>en cada carta</b>. Dos cartas del mismo Pokémon pueden tener debilidades distintas.'],
+   grandes: 'Orden del cálculo: daño del ataque → efectos sobre tu Pokémon → debilidad → resistencia → efectos sobre el Pokémon que recibe. A los Pokémon en Banca no se les aplica debilidad ni resistencia.',
+   ver: 'debil',
+   ej: [{ q: 'Pikachu hace 50 de daño a Psyduck, que tiene debilidad Rayo ×2. ¿Cuánto daño recibe?', ops: ['50', '80', '100'], ok: 2, por: '50 × 2 = 100.' },
+        { q: '¿Dónde te fijás la debilidad de un Pokémon en el juego de cartas?', ops: ['En la tabla de tipos de los videojuegos', 'En la misma carta'], ok: 1, por: 'En el juego de cartas la debilidad está impresa en cada carta.' }] },
+ { t: 'Tu primera partida guiada', ico: 'i-jugar',
+   nino: ['¡Ya sabés lo necesario! Ahora jugá una partida corta con Lupi, con cartas de verdad de la colección 151.', 'Vas a tener a Pikachu. El rival tiene a Psyduck.', 'Lupi te va a decir qué hacer en cada paso, y los botones que podés usar brillan.'],
+   grandes: 'Para que sea corta, la partida guiada empieza ya preparada y el rival tiene un solo Pokémon. Las reglas que se usan son las del juego real.',
+   ej: [] }
+];
+const ESTADOS_ESP = [['Dormido', 'No puede atacar ni retirarse. Entre turnos se tira una moneda: si sale cara, se despierta.'], ['Quemado', 'Entre turnos recibe 2 contadores de daño y se tira una moneda: si sale cara, se cura.'], ['Confundido', 'Antes de atacar tira una moneda: si sale cruz, el ataque no funciona y se pone 3 contadores de daño a sí mismo.'], ['Paralizado', 'No puede atacar ni retirarse. Se cura al terminar el siguiente turno de su dueño.'], ['Envenenado', 'Entre turnos recibe 1 contador de daño.']];
+function progresoAcademia() { return (estado.aj.academiaTcg = estado.aj.academiaTcg || {}); }
+async function visualLeccion(ver) {
+  if (ver === 'tablero') return TABLERO();
+  if (ver === 'cartas' || ver === 'coste' || ver === 'debil' || ver === 'evo') {
+    const cs = await cartasDe('sv3pt5'); const por = id => cs.find(c => c.id === id);
+    if (ver === 'cartas') return `<div class="ejemplos-cartas">${[['sv3pt5-25', 'Pokémon'], ['sv3pt5-206', 'Entrenador (Objeto)'], ['sv3pt5-207', 'Energía']].map(([id, t]) => `<figure>${cartaImg(por(id))}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
+    if (ver === 'coste') { const c = por('sv3pt5-25'); const a = c.ataques[1]; return `<div class="panel-int"><p><b>${esc(c.nombre)}</b> · ataque <b>${esc(a.n)}</b>: ${esc(a.d)} de daño</p><p>Costo: <span class="coste">${a.coste.map(x => `<i style="background:${COLOR_ENERGIA[x][0]}" title="${esc(M.ENERGIAS[x])}">${esc(M.ENERGIAS[x][0])}</i>`).join('')}</span> = ${a.coste.map(x => esc(M.ENERGIAS[x])).join(' + ')}</p></div>`; }
+    if (ver === 'evo') return `<div class="evo">${[4, 5, 6].map((n, i) => `${i ? '<span class="flecha" aria-hidden="true">→</span>' : ''}<a href="#pokemon-${n}">${fotoEspecie(D.espPorN[n], false)}<b>${esc(D.espPorN[n].nombre)}</b><span class="peq">${['Básico', 'Fase 1', 'Fase 2'][i]}</span></a>`).join('')}</div>`;
+    if (ver === 'debil') { const p = por('sv3pt5-54'); return `<div class="ejemplos-cartas"><figure>${cartaImg(p)}<figcaption>${esc(p.nombre)}: debilidad ${p.deb.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ')}</figcaption></figure></div>`; }
+  }
+  return '';
+}
+V.aprender = async (arg) => {
+  await extra('historia');
+  const prog = progresoAcademia();
+  const n = +arg;
+  if (!n) {
+    const hechos = LECCIONES.filter((_, i) => prog[i + 1]).length;
+    return `<div class="pila"><h1>Aprender a jugar</h1>${guia('academia')}
+    <div class="barra-prog" role="img" aria-label="Completaste ${hechos} de ${LECCIONES.length} niveles"><span style="width:${hechos / LECCIONES.length * 100}%"></span></div><p><b>Completaste ${hechos} de ${LECCIONES.length} niveles</b></p>
+    <ol class="niveles">${LECCIONES.map((l, i) => `<li><a class="nivel ${prog[i + 1] ? 'hecho' : ''}" href="#aprender-${i + 1}"><span class="cap-n" aria-hidden="true">${prog[i + 1] ? '✓' : i + 1}</span><span><b>Nivel ${i + 1}: ${esc(l.t)}</b><span class="peq">${prog[i + 1] ? 'Completado' : 'Sin completar'}</span></span></a></li>`).join('')}</ol>
+    <section class="panel pila"><h2>Extra: los estados especiales</h2><p>Algunos ataques dejan al Pokémon rival en un estado especial. Se nota porque la carta se gira o se le pone un marcador.</p><ul class="pila sin-vineta">${ESTADOS_ESP.map(([e, x]) => `<li><b>${e}:</b> ${esc(x)}</li>`).join('')}</ul><p class="peq sub">Entre turnos se revisan en este orden: Envenenado, Quemado, Dormido, Paralizado. Cuando un Pokémon evoluciona o va a la Banca, se cura.</p></section>
+    <p class="peq sub fuente">Fuente: ${citar(FUENTE_REGLAS)}</p></div>`;
+  }
+  const l = LECCIONES[n - 1]; if (!l) return V.noEncontrado();
+  const vis = l.ver ? await visualLeccion(l.ver) : '';
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#aprender">${icono('i-back')}Todos los niveles</a></nav>
+  <h1>Nivel ${n}: ${esc(l.t)}</h1>
+  <section class="panel pila leccion"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Lupi te cuenta</h2></div>${l.nino.map(p => `<p>${p}</p>`).join('')}${vis}
+   <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(l.nino.join(' ').replace(/<[^>]+>/g, ''))}">${icono('i-voz')}Escuchar</button></div>
+   <details><summary>Para los grandes</summary><p class="peq">${esc(l.grandes)}</p></details></section>
+  ${l.ej.length ? `<section class="panel pila" aria-labelledby="h-ej"><h2 id="h-ej">¡A practicar!</h2>${l.ej.map((e, k) => `<fieldset class="ejercicio" data-ej="${k}"><legend>${esc(e.q)}</legend><div class="fila">${e.ops.map((o, j) => `<button type="button" class="boton chico" data-resp="${n}-${k}-${j}">${esc(o)}</button>`).join('')}</div><p class="resp" aria-live="polite"></p></fieldset>`).join('')}</section>` :
+    `<section class="panel pila"><a class="boton pri" href="#jugar-guiada">${icono('i-jugar')}Empezar la partida guiada</a></section>`}
+  <div class="pasos">${n > 1 ? `<a class="boton" href="#aprender-${n - 1}">← Nivel ${n - 1}</a>` : '<span></span>'}${n < LECCIONES.length ? `<a class="boton pri" href="#aprender-${n + 1}">Nivel ${n + 1} →</a>` : ''}</div>
+  <p class="peq sub fuente">Fuente: ${citar(FUENTE_REGLAS)}</p></div>`;
+};
+function responder(b) {
+  const [n, k, j] = b.dataset.resp.split('-').map(Number); const e = LECCIONES[n - 1].ej[k]; const fs = b.closest('fieldset');
+  const bien = j === e.ok;
+  fs.querySelector('.resp').innerHTML = `<b>${bien ? '¡Muy bien!' : 'Casi.'}</b> ${esc(e.por)}`;
+  fs.querySelectorAll('[data-resp]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  b.classList.toggle('mal', !bien); b.classList.toggle('bien', bien);
+  if (bien) fs.dataset.bien = '1';
+  const todos = [...document.querySelectorAll('fieldset.ejercicio')];
+  if (todos.every(f => f.dataset.bien)) { progresoAcademia()[n] = true; guardar(); aviso(`¡Completaste el nivel ${n}!`); }
+}
+
+/* ---------- Partida guiada (Pikachu contra Psyduck, cartas de la colección 151) ---------- */
+// Cada paso: qué explica Lupi, qué botones aparecen (solo uno es correcto) y qué cambia en la mesa.
+const GUIADA = [
+ { lupi: 'Tiraron una moneda y empezás vos. Primero, robá una carta: siempre se empieza así.', ok: 'robar', ops: [['robar', 'Robar 1 carta'], ['atacar', 'Atacar'], ['energia', 'Unir Energía a Pikachu']], no: { atacar: 'Todavía no: primero se roba una carta.', energia: 'Primero se roba una carta. Después podés unir la Energía.' }, hace: s => { s.mano.push('Energía Rayo'); } },
+ { lupi: '¡Robaste una Energía Rayo! Unila a Pikachu. Podés unir una sola Energía por turno.', ok: 'energia', ops: [['energia', 'Unir Energía Rayo a Pikachu'], ['atacar', 'Atacar con Pika Punch'], ['fin', 'Terminar el turno']], no: { atacar: 'Pika Punch necesita 3 Energías y Pikachu no tiene ninguna. Además, el que empieza no ataca en su primer turno.', fin: 'Podés, pero conviene unir la Energía primero: así Pikachu se prepara.' }, hace: s => { s.mano.splice(s.mano.indexOf('Energía Rayo'), 1); s.yo.en.push('Lightning'); } },
+ { lupi: 'Como empezaste vos, en este primer turno no podés atacar. Terminá el turno.', ok: 'fin', ops: [['atacar', 'Atacar'], ['fin', 'Terminar el turno']], no: { atacar: 'El jugador que empieza no puede atacar en su primer turno.' }, hace: s => { s.turno = 'rival'; } },
+ { lupi: 'Turno del rival: robó una carta, le unió una Energía Agua a Psyduck y lo atacó a Pikachu con Water Gun: 10 de daño. Pikachu tiene 60 PS, así que le quedan 50.', ok: 'seguir', ops: [['seguir', 'Seguir']], hace: s => { s.rival.en.push('Water'); s.yo.dano += 10; s.turno = 'yo'; } },
+ { lupi: '¡Tu turno! Robá una carta.', ok: 'robar', ops: [['robar', 'Robar 1 carta'], ['atacar', 'Atacar con Pika Punch']], no: { atacar: 'Primero se roba. Y Pika Punch necesita 3 Energías: Pikachu tiene 1.' }, hace: s => { s.mano.push('Energía Rayo'); } },
+ { lupi: 'Uní la Energía Rayo a Pikachu. Ya va a tener 2.', ok: 'energia', ops: [['energia', 'Unir Energía Rayo a Pikachu'], ['energia2', 'Unir 2 Energías']], no: { energia2: 'Solo se puede unir 1 Energía de la mano por turno.' }, hace: s => { s.mano.splice(s.mano.indexOf('Energía Rayo'), 1); s.yo.en.push('Lightning'); } },
+ { lupi: 'Pika Punch cuesta 3 Energías y Pikachu tiene 2. Pero Pikachu tiene otro ataque: Charge. Busca una Energía Rayo en tu mazo y se la une. ¡Usalo!', ok: 'charge', ops: [['punch', 'Pika Punch (cuesta 3)'], ['charge', 'Charge (cuesta 1)']], no: { punch: 'Le falta una Energía: Pika Punch cuesta Rayo, Rayo e Incoloro.' }, hace: s => { s.yo.en.push('Lightning'); s.turno = 'rival'; } },
+ { lupi: 'Atacar termina tu turno. El rival unió otra Energía Agua a Psyduck y volvió a usar Water Gun: 10 de daño más. Pikachu tiene 20 de daño y le quedan 40 PS.', ok: 'seguir', ops: [['seguir', 'Seguir']], hace: s => { s.rival.en.push('Water'); s.yo.dano += 10; s.turno = 'yo'; } },
+ { lupi: 'Tu turno: robá una carta.', ok: 'robar', ops: [['robar', 'Robar 1 carta']], hace: s => { s.mano.push('Switch'); } },
+ { lupi: '¡Pikachu ya tiene 3 Energías! Mirá la carta de Psyduck: su debilidad es Rayo ×2. ¡Atacá con Pika Punch!', ok: 'punch', ops: [['charge', 'Charge'], ['punch', 'Pika Punch']], no: { charge: 'Podés, pero Pika Punch hace mucho más daño y ya tenés las 3 Energías.' }, hace: s => { s.rival.dano = 100; } },
+ { lupi: 'Pika Punch hace 50. Como Psyduck es débil a Rayo, el daño se duplica: 50 × 2 = 100. Psyduck tiene 70 PS, así que queda fuera de combate. ¡Tomá una carta de Premio!', ok: 'premio', ops: [['premio', 'Tomar 1 carta de Premio']], hace: s => { s.yo.premios -= 1; s.rival.fuera = true; } },
+ { lupi: 'El rival no tiene más Pokémon en juego. ¡Ganaste la partida! Una partida también se gana tomando todas tus cartas de Premio, o si el rival no puede robar al empezar su turno.', ok: 'fin-partida', ops: [['fin-partida', '¡Ganamos!']], hace: s => { s.ganada = true; } }
+];
+let partida = null;
+function nuevaPartida() { partida = { paso: 0, turno: 'yo', mano: ['Switch'], yo: { en: [], dano: 0, premios: 6 }, rival: { en: [], dano: 0, premios: 6, fuera: false }, msg: '' }; }
+function ladoHTML(c, s, quien) {
+  const ps = +c.ps; const resto = Math.max(0, ps - s.dano);
+  return `<div class="lado-juego ${quien}${s.fuera ? ' fuera' : ''}"><p class="quien">${quien === 'yo' ? 'Tu Pokémon Activo' : 'Pokémon Activo del rival'} · Premios: ${s.premios}</p>
+   <div class="activo-carta">${cartaImg(c)}</div>
+   <p><b>${esc(c.nombre)}</b> · ${resto} de ${ps} PS${s.fuera ? ' · fuera de combate' : ''}</p><div class="barra-ps" role="img" aria-label="${resto} de ${ps} PS"><span style="width:${resto / ps * 100}%"></span></div>
+   <p class="peq">Energías: ${s.en.length ? `<span class="coste">${s.en.map(x => `<i style="background:${COLOR_ENERGIA[x][0]}">${esc(M.ENERGIAS[x][0])}</i>`).join('')}</span>` : 'ninguna'} · Debilidad: ${c.deb.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ')}</p></div>`;
+}
+V.jugar = async (arg) => {
+  if (arg !== 'guiada') return vistaJugar();
+  if (!partida) nuevaPartida();
+  const cs = await cartasDe('sv3pt5'); const pika = cs.find(c => c.id === 'sv3pt5-25'), psy = cs.find(c => c.id === 'sv3pt5-54');
+  const p = GUIADA[partida.paso];
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida guiada</h1>
+  <section class="panel pila lupi-dice" aria-live="polite">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p id="lupi-texto"><b>${esc(p.lupi)}</b></p>${partida.msg ? `<p class="nota">${esc(partida.msg)}</p>` : ''}
+   <div class="fila">${p.ops.map(([id, t]) => `<button type="button" class="boton ${id === p.ok ? 'pri brilla' : ''}" data-jugada="${id}">${esc(t)}</button>`).join('')}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(p.lupi)}">${icono('i-voz')}Escuchar</button></div></div></section>
+  <div class="mesa">${ladoHTML(psy, partida.rival, 'rival')}${ladoHTML(pika, partida.yo, 'yo')}</div>
+  <p class="peq">Tu mano: ${partida.mano.map(esc).join(', ') || 'vacía'} · Paso ${partida.paso + 1} de ${GUIADA.length}</p>
+  <div class="fila"><button type="button" class="boton" data-jugada="reiniciar">Empezar de nuevo</button><a class="boton" href="#aprender">Repasar las lecciones</a></div>
+  <p class="peq sub">Cartas reales de Scarlet &amp; Violet—151: Pikachu 25/165 y Psyduck 54/165. Partida simplificada: empieza preparada y el rival tiene un solo Pokémon.</p></div>`;
+};
+function jugar(id) {
+  if (id === 'reiniciar') { nuevaPartida(); repintarJugar(); return; }
+  const p = GUIADA[partida.paso];
+  if (id !== p.ok) { partida.msg = (p.no && p.no[id]) || 'Esa jugada ahora no se puede hacer.'; repintarJugar(); return; }
+  p.hace(partida); partida.msg = '';
+  if (partida.ganada) { progresoAcademia()[10] = true; guardar(); aviso('¡Ganaste tu primera partida!'); nuevaPartida(); location.hash = 'jugar-ganada'; return; }
+  partida.paso++; repintarJugar();
+}
+async function repintarJugar() { $('#main').innerHTML = await V.jugar('guiada'); const t = $('#lupi-texto'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
+
 /* ---------- Enrutador ---------- */
-const NAV = { escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
@@ -1017,6 +1269,8 @@ document.addEventListener('click', async ev => {
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
+  if (d.resp) { responder(b); return; }
+  if (d.jugada) { jugar(d.jugada); return; }
   if (d.hito !== undefined) { filtroHito = d.hito; ruta(); return; }
   if (d.modo) { filtroAlbum.modo = d.modo; document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.ver) { filtroAlbum.ver = d.ver; document.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
