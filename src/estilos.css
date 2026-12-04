@@ -365,3 +365,7 @@ button.loseta.l1{background:var(--s-pok)}button.loseta.l6{background:var(--s-aca
 @media (min-width:1200px){.mesa .activo-carta{width:130px}}
 .lado-juego .activo-carta{width:96px}
 @media (min-width:768px){.lado-juego .activo-carta{width:130px}}
+.estado-poke{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:4px;vertical-align:middle}
+.estado-poke.par{background:#FFE45C;color:#1E2A44}
+.estado-poke.pro{background:#BDEBFF;color:#1E2A44}
+.ataques-info summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}

@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -61,7 +61,7 @@ function cartaImg(c, grande = false) {
   const en = (c.tipos && c.tipos[0]) || (c.sup === 'E' ? null : 'Colorless');
   const col = COLOR_ENERGIA[en] || (c.sup === 'E' ? ['#8FA3C7', '#EAF0FA'] : ['#E7C949', '#FFF7D6']);
   const src = grande ? (c.imgG || c.img) : c.img;
-  return `<div class="carta-img"><div class="carta-ph" style="--marco:${col[0]};--fondo:${col[1]}" aria-hidden="true"><b>${esc(c.nombre)}</b><span class="gr"><i style="background:${col[0]}">${esc(c.sup === 'P' ? (M.ENERGIAS[en] || '?')[0] : c.sup === 'E' ? 'E' : '⚡')}</i>${esc(c.num)}</span><small>${esc(M.SUPERTIPO[c.sup] || '')}${c.ps ? ' · ' + esc(c.ps) + ' PS' : ''}</small></div>${src ? `<img src="${esc(src)}" alt="Carta ${esc(c.nombre)} ${esc(c.num)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</div>`;
+  return `<div class="carta-img"><div class="carta-ph" style="--marco:${col[0]};--fondo:${col[1]}" aria-hidden="true"><b>${esc(c.nombreEs || c.nombre)}</b><span class="gr"><i style="background:${col[0]}">${esc(c.sup === 'P' ? (M.ENERGIAS[en] || '?')[0] : c.sup === 'E' ? 'E' : '⚡')}</i>${esc(c.num)}</span><small>${esc(M.SUPERTIPO[c.sup] || '')}${c.ps ? ' · ' + esc(c.ps) + ' PS' : ''}</small></div>${src ? `<img src="${esc(src)}" alt="Carta ${esc(c.nombre)} ${esc(c.num)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</div>`;
 }
 const fecha = f => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const miles = n => Number(n).toLocaleString('es-AR');
@@ -149,7 +149,7 @@ V.pokemon = async (arg) => {
    </div></header>
   <div class="dos">
    <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
-    ${e.formas.length ? `<h3>Otras formas</h3><ul>${e.formas.map(f => `<li>${esc(f.nombre)} ${f.tipos.map(tipoChip).join(' ')}</li>`).join('')}</ul>` : ''}</section>
+    ${e.formas.length ? `<h3>Otras formas</h3><ul>${e.formas.map(f => `<li>${esc(f.nombre)} ${f.idioma === 'en' ? ' <span class="peq sub">(nombre en inglés)</span>' : ''} ${f.tipos.map(tipoChip).join(' ')}</li>`).join('')}</ul>` : ''}</section>
    <section class="panel pila" aria-labelledby="h-fuerza"><h2 id="h-fuerza">Fortalezas y debilidades</h2><p class="nota">En los <b>videojuegos</b>. En el <b>juego de cartas</b> la debilidad está impresa en cada carta: mirala en la ficha de la carta.</p>
     <div class="efec"><h3 class="peq">Ataques que son más efectivos contra ${esc(e.nombre)}</h3>${lista(def.debil, 'Ninguno.')}<h3 class="peq">Ataques que le hacen menos daño</h3>${lista(def.resiste, 'Ninguno.')}<h3 class="peq">Ataques que no le afectan</h3>${lista(def.inmune, 'Ninguno.')}</div>
     <h3>Habilidades</h3><ul>${e.hab.map(([n, o]) => `<li>${esc(n)}${o ? ' <span class="etq">oculta</span>' : ''}</li>`).join('')}</ul></section>
@@ -188,7 +188,7 @@ V.colecciones = async (arg) => {
   const grupos = M.porSerie(D.col.expansiones);
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<div class="pila"><h1>Universo de cartas</h1>${guia('colecciones')}<p class="sub">${vistaCol === 'japon' ? 'Expansiones japonesas, con su nombre original y su fecha en Japón.' : 'Expansiones internacionales en inglés, ordenadas por fecha.'} Japón y el resto del mundo tienen catálogos distintos.</p>
-  <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Internacionales por época</button><a class="chip" href="#colecciones-japon" ${vistaCol === 'japon' ? 'aria-current="true"' : ''}>Japón</a></div>
+  <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Internacionales por época</button><a class="chip" href="#colecciones-japon" ${vistaCol === 'japon' ? 'aria-current="true"' : ''}>Japón</a><a class="chip" href="#productos">¿Qué trae cada producto?</a></div>
   ${vistaCol === 'japon' ? vistaJapon() : vistaCol === 'destacadas' ? `<section class="era"><h2>Destacadas <small>${dest.length} colecciones</small></h2><div class="lista-exp">${dest.map(tarjetaExp).join('')}</div></section>` :
     grupos.map(g => `<section class="era"><h2>${esc(g.serie)} <small>${g.desde === g.hasta ? g.desde : g.desde + '–' + g.hasta} · ${g.lista.length} ${g.lista.length === 1 ? 'expansión' : 'expansiones'}</small></h2><div class="lista-exp">${g.lista.map(tarjetaExp).join('')}</div></section>`).join('')}</div>`;
 };
@@ -204,7 +204,7 @@ V.coleccion = async (arg) => {
   <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p></div></div>
    <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.total}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
    <details class="panel" ${adulto() ? 'open' : ''}><summary><b>Más datos de la colección</b></summary><div class="cifras" style="margin-top:12px"><div class="cifra"><b>${e.pokemon}</b><span>cartas de Pokémon</span></div><div class="cifra"><b>${e.entrenador}</b><span>de Entrenador</span></div><div class="cifra"><b>${e.energia}</b><span>de Energía</span></div><div class="cifra"><b>${e.holo ?? '—'}</b><span>${e.holo ? 'holográficas' : 'holográficas: sin dato'}</span></div></div>
-    <p class="peq" style="margin-top:10px">Idiomas cargados: ${esc(e.idiomas.join(', '))}. Variantes de impresión, productos, cartas por sobre y cartas más buscadas: pendientes de la investigación BRUNI-INC-002.</p>
+    <p class="peq" style="margin-top:10px">Idiomas cargados: ${esc(e.idiomas.join(', '))}. Variantes de impresión, productos, cartas por sobre y cartas más buscadas: pendientes de verificación.</p>
     <h3 style="margin-top:12px">Verificación</h3>${verif}<p class="peq sub">Fuente: Pokémon TCG Data, ${esc(e.fuente.archivo)} (sha256 ${esc(e.fuente.sha256)}), consultado el 3/12/2026.</p></details></div>
    <section class="panel pila" aria-labelledby="h-prog"><h2 id="h-prog">Mi álbum de ${esc(e.nombre)}</h2>
     <div class="chips" role="group" aria-label="Qué querés completar">${Object.entries(M.MODALIDADES).map(([k, m]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${filtroAlbum.modo === k}">${esc(m.nombre)}</button>`).join('')}</div>
@@ -295,19 +295,19 @@ V.mas = () => {
   <section class="panel pila" aria-labelledby="h-copia"><h2 id="h-copia">Copia de seguridad</h2><p class="peq">${sw ? 'Guardá tu álbum en un archivo para pasarlo a otro dispositivo.' : 'En la versión instalable podés descargar tu álbum en un archivo. Acá podés cargar una copia.'}</p>
    <div class="fila">${sw ? '<button type="button" class="boton" data-accion="exportar">Descargar copia</button>' : ''}<label class="boton" for="importar">Cargar copia</label><input type="file" id="importar" accept="application/json" class="oculto"></div><p class="peq" id="copia-txt" aria-live="polite"></p>
    <button type="button" class="boton" data-accion="borrar">Borrar mi álbum</button><div id="confirmar" hidden class="nota"><p>¿Seguro? Se borran todas las cartas marcadas.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-si">Sí, borrar</button><button type="button" class="boton" data-accion="borrar-no">No</button></div></div></section>
-  <section class="panel pila" aria-labelledby="h-ver"><h2 id="h-ver">Datos verificados del informe BRUNI-INC-001</h2><div class="tabla" tabindex="0" role="region" aria-label="Tabla de generaciones"><table><caption class="oculto">Generaciones: informe frente a PokéAPI</caption><thead><tr><th>Gen.</th><th>Región</th><th>Informe</th><th>PokéAPI</th><th></th></tr></thead><tbody>${g.map((x, i) => `<tr><td>${ROMANO[x.gen]}</td><td>${esc(x.region)}</td><td class="n">${informe[i]}</td><td class="n">${x.especies}</td><td>${informe[i] === x.especies ? '<span class="etq ok">✓</span>' : '<span class="etq no">✗</span>'}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1025</b></td><td class="n"><b>${g.reduce((a, x) => a + x.especies, 0)}</b></td><td></td></tr></tbody></table></div>
+  <section class="panel pila" aria-labelledby="h-ver"><h2 id="h-ver">Para los grandes: datos comprobados</h2><div class="tabla" tabindex="0" role="region" aria-label="Tabla de generaciones"><table><caption class="oculto">Generaciones: informe frente a PokéAPI</caption><thead><tr><th>Gen.</th><th>Región</th><th>Informe</th><th>PokéAPI</th><th></th></tr></thead><tbody>${g.map((x, i) => `<tr><td>${ROMANO[x.gen]}</td><td>${esc(x.region)}</td><td class="n">${informe[i]}</td><td class="n">${x.especies}</td><td>${informe[i] === x.especies ? '<span class="etq ok">✓</span>' : '<span class="etq no">✗</span>'}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1025</b></td><td class="n"><b>${g.reduce((a, x) => a + x.especies, 0)}</b></td><td></td></tr></tbody></table></div>
    <p class="peq sub">Las 12 colecciones del informe con cantidades coinciden con la fuente; las 9 destacadas también se cruzaron con TCGdex (cartas base y fecha). Detalle en cada colección.</p></section>
-  <section class="panel pila" aria-labelledby="h-fu"><h2 id="h-fu">Fuentes y procedencia</h2><ul class="peq">
+  <section class="panel pila" aria-labelledby="h-fu"><h2 id="h-fu">Para los grandes: de dónde salen los datos</h2><ul class="peq">
    <li><b>Pokédex:</b> ${esc(D.pokedex.fuente.nombre)}, commit ${esc(D.pokedex.fuente.commit.slice(0, 10))}, consultado el 3/12/2026.</li>
    ${D.col.fuentes.map(f => `<li><b>${esc(f.nombre)}:</b> ${esc(f.nota)}</li>`).join('')}
    <li><b>Imágenes de Pokémon:</b> ilustraciones oficiales servidas por el repositorio PokeAPI/sprites. <b>Imágenes de cartas y logos:</b> images.pokemontcg.io. Se muestran como referencia para uso personal y familiar; no se copian ni se redistribuyen. © Nintendo, Creatures, GAME FREAK y The Pokémon Company.</li></ul></section>
-  <section class="panel pila"><h2>Fuentes y verificación de datos</h2><p>Qué comprobamos del informe BRUNI-INC-002 y de dónde sale cada dato.</p><a class="boton" href="#fuentes">Ver fuentes y verificación</a></section>
+  <section class="panel pila"><h2>Fuentes y verificación de datos</h2><p>Qué comprobamos y de dónde sale cada dato, con su fuente.</p><a class="boton" href="#fuentes">Ver fuentes y verificación</a></section>
   <section class="panel pila"><h2>Acerca de</h2><p>BRUNI Pokémon v${VERSION} · Seis áreas: Pokédex, Historia, Universo de cartas, Mi colección, Academia y Jugar TCG. Proyecto personal y familiar, sin publicidad ni compras.</p></section>
   </div></div>`;
 };
 const PRONTO = {
-  escaner: { t: 'El escáner de cartas está en construcción', p: 'Muy pronto vas a poder sacarle una foto a tu carta y BRUNI te va a decir cuál es y la va a guardar en tu álbum.', a: '#colecciones', b: 'Mientras tanto, marcá tus cartas a mano' },
-  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Bruni.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
+  escaner: { t: 'Escanear una carta', p: 'El escáner ya funciona: sacale una foto a tu carta y Bruni te muestra cuál puede ser para guardarla en tu álbum.', a: '#escanear', b: 'Abrir el escáner' },
+  academia: { t: 'La Academia ya está abierta', p: 'Aprendé los tipos, las reglas de las cartas paso a paso y jugá tu primera partida con ayuda de Bruni.', a: '#academia', b: 'Ir a la Academia' }
 };
 /* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
 V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
@@ -376,7 +376,7 @@ const AREAS = [
   { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
   { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · escaneá más` : 'Tu álbum y el escáner'; } },
   { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
-  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Tu primera partida guiada' }
+  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Partida guiada y contra la computadora' }
 ];
 const tileArea = a => `<a class="area ${a.cls}" href="#${a.id}">${icono(a.ico)}<span><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span></a>`;
 const pestanas = (base, lista, actual) => `<nav class="chips pestanas" aria-label="Secciones">${lista.map(([id, t]) => `<a class="chip" href="#${base}${id ? '-' + id : ''}" ${actual === id ? 'aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
@@ -390,7 +390,7 @@ V.historia = async (arg = '') => {
   const tab = H_TABS.some(t => t[0] === arg) ? arg : '';
   let cuerpo = '';
   if (tab === '') {
-    cuerpo = `<p class="sub">${adulto() ? 'Versión para familias: con más detalles y fuentes.' : 'Tocá «Escuchar» para que BRUNI te lo lea.'}</p>
+    cuerpo = `<p class="sub">${adulto() ? 'Versión para familias: con más detalles y fuentes.' : 'Tocá «Escuchar» para que Bruni te lo lea.'}</p>
     <ol class="cuento">${D.historia.origen.map((c, i) => `<li class="panel pila capitulo"><div class="fila cap-cab"><span class="cap-n" aria-hidden="true">${i + 1}</span><h2>${esc(c.titulo)}</h2></div>
      <p>${esc(adulto() ? c.adulto : c.nino)}</p>
      ${adulto() ? '' : `<details><summary>Para los grandes</summary><p class="peq">${esc(c.adulto)}</p></details>`}
@@ -432,7 +432,7 @@ V.academia = async () => {
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas sobre Pokémon</span></div></a>
    <a class="loseta l2" href="#aprender">${icono('i-cols')}<div><b>Aprender a jugar a las cartas</b><span>10 niveles, de conocer las cartas a tu primera partida</span></div></a>
    <a class="loseta l4" href="#kanto">${icono('i-album')}<div><b>Álbum Pokémon 151</b><span>Completá los 151 Pokémon de Kanto</span></div></a>
-   <div class="loseta prox">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Juegos de azar con fichas de colores · Próximamente</span></div></div>
+   <div class="loseta prox">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir · Próximamente</span></div></div>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
 };
@@ -472,27 +472,37 @@ const vistaJugar = () => `<div class="pila"><h1>Jugar TCG</h1>
   <h2>Más modos</h2>
   <div class="mosaico">${[['Modo desafío', 'Resolvé situaciones de juego.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
   <section class="panel pila"><h2>También podés</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
-  <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. La partida guiada usa las reglas del reglamento oficial y de los textos impresos en las cartas actuales.</p></div>`;
+  <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. Las partidas usan las reglas del reglamento oficial y de los textos impresos en las cartas actuales.</p></div>`;
 
 /* Fuentes y verificación de BRUNI-INC-002 */
 const RES = { coincide: ['ok', 'Coincide'], corrige: ['no', 'Corregido'], contradictorio: ['no', 'Fuentes no coinciden'], pendiente: ['aviso', 'Pendiente de verificación'], revisar: ['no', 'Revisar'] };
+V.productos = async () => {
+  await extra('historia');
+  const P = D.historia.productos || [];
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#colecciones">${icono('i-back')}Universo de cartas</a></nav><h1>¿Qué trae cada producto?</h1>${guia('productos')}
+  <p class="sub">Las cartas Pokémon se venden en sobres y en cajas. Acá ves qué trae cada una, leído en una fuente. BRUNI no vende nada.</p>
+  <ul class="pila sin-vineta">${P.map(p => `<li class="panel pila"><h2>${esc(p.nombre)}</h2><p>${esc(p.nino)}</p><h3>Qué trae</h3><ul>${p.contenido.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.nota ? `<p class="peq sub">${esc(p.nota)}</p>` : ''}<div class="fila">${etqEstado(p.estado)}</div><p class="peq sub fuente">Fuente: ${citar(p.fuentes)}</p></li>`).join('')}</ul>
+  <section class="panel pila"><h2>Lo que todavía no sabemos</h2><p>Otras cajas y ediciones traen cosas distintas. Las vamos a sumar solo cuando podamos leerlas en una fuente. Tampoco sabemos si los sobres de las cajas grandes tienen más chances de traer cartas raras: queda <b>pendiente de verificación</b>.</p></section></div>`;
+};
 V.fuentes = async () => {
   await extra('historia');
   const H = D.historia;
   return `<div class="pila"><h1>Fuentes y verificación</h1><p class="sub">Cada dato de BRUNI dice de dónde sale. Lo que no se pudo comprobar aparece como «Pendiente de verificación».</p>
   <section class="panel pila"><h2>Estados de un dato</h2><div class="fila">${H.estados.map(etqEstado).join('')}</div></section>
-  <section class="panel pila"><h2>Qué comprobamos del informe BRUNI-INC-002</h2><ul class="verif pila sin-vineta">${H.verificacion.map(x => `<li class="panel-int"><p><span class="etq ${RES[x.resultado][0]}">${RES[x.resultado][1]}</span> <b>${esc(x.apartado)} · ${esc(x.afirmacion)}</b></p><p class="peq">${esc(x.detalle)}</p><p class="peq sub fuente">Fuente: ${citar(x.fuentes)}</p></li>`).join('')}</ul></section>
+  <section class="panel pila"><h2>Qué comprobamos y qué falta confirmar</h2><ul class="verif pila sin-vineta">${H.verificacion.map(x => `<li class="panel-int"><p><span class="etq ${RES[x.resultado][0]}">${RES[x.resultado][1]}</span> <b>${esc(x.apartado)} · ${esc(x.afirmacion)}</b></p><p class="peq">${esc(x.detalle)}</p><p class="peq sub fuente">Fuente: ${citar(x.fuentes)}</p></li>`).join('')}</ul></section>
   <section class="panel pila"><h2>Fuentes consultadas</h2><ul class="pila sin-vineta">${H.fuentes.map(f => `<li><b>${f.url ? `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)}</b><br><span class="peq sub">Nivel ${f.nivel} · ${esc(f.tipo)}${f.licencia ? ' · ' + esc(f.licencia) : ''} · consultada el ${esc(fecha(f.consultado))}${f.nota ? ' · ' + esc(f.nota) : ''}</span></li>`).join('')}</ul></section></div>`;
 };
 
 /* ---------- Guías «¿Cómo funciona?» con Bruni ---------- */
 const GUIAS = {
   pokedex: ['Buscá un Pokémon por su nombre o su número.', 'Tocá los botones de tipo o de generación para filtrar.', 'Tocá un Pokémon para ver su ficha, sus evoluciones y sus cartas.'],
-  historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y BRUNI te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
+  historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y Bruni te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
   colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Tocá una colección para ver todas sus cartas.', 'Marcá con «+ La tengo» las cartas que tenés.'],
   album: ['Acá se juntan todas las cartas que marcaste.', 'Sumá cartas sacándoles una foto con «Escanear» o buscándolas en las colecciones.', 'Probá el álbum de los 151 Pokémon de Kanto.'],
   academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
-  jugar: ['En la partida guiada, Bruni te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
+  jugar: ['TCG quiere decir «juego de cartas coleccionables». Acá aprendés a jugarlo.', 'Empezá por la partida guiada: Bruni te dice qué hacer en cada paso y el botón que tenés que tocar brilla.', 'Después jugá contra la computadora: si no sabés qué hacer, tocá «Pista de Bruni».'],
+  aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
+  productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
   kanto: ['Un álbum de especies tiene 151 lugares, uno por cada Pokémon de Kanto.', 'Se llena solo cuando marcás cartas de esos Pokémon en cualquier colección.', 'Completar los 151 Pokémon no es lo mismo que completar todas las cartas de una colección.']
 };
 function guia(id) {
@@ -603,7 +613,7 @@ V.aprender = async (arg) => {
   const n = +arg;
   if (!n) {
     const hechos = LECCIONES.filter((_, i) => prog[i + 1]).length;
-    return `<div class="pila"><h1>Aprender a jugar</h1>${guia('academia')}
+    return `<div class="pila"><h1>Aprender a jugar</h1>${guia('aprender')}
     <div class="barra-prog" role="img" aria-label="Completaste ${hechos} de ${LECCIONES.length} niveles"><span style="width:${hechos / LECCIONES.length * 100}%"></span></div><p><b>Completaste ${hechos} de ${LECCIONES.length} niveles</b></p>
     <ol class="niveles">${LECCIONES.map((l, i) => `<li><a class="nivel ${prog[i + 1] ? 'hecho' : ''}" href="#aprender-${i + 1}"><span class="cap-n" aria-hidden="true">${prog[i + 1] ? '✓' : i + 1}</span><span><b>Nivel ${i + 1}: ${esc(l.t)}</b><span class="peq">${prog[i + 1] ? 'Completado' : 'Sin completar'}</span></span></a></li>`).join('')}</ol>
     <section class="panel pila"><h2>Extra: los estados especiales</h2><p>Algunos ataques dejan al Pokémon rival en un estado especial. Se nota porque la carta se gira o se le pone un marcador.</p><ul class="pila sin-vineta">${ESTADOS_ESP.map(([e, x]) => `<li><b>${e}:</b> ${esc(x)}</li>`).join('')}</ul><p class="peq sub">Entre turnos se revisan en este orden: Envenenado, Quemado, Dormido, Paralizado. Cuando un Pokémon evoluciona o va a la Banca, se cura.</p></section>
@@ -687,7 +697,8 @@ async function cartasPorId() { const m = {}; for (const s of ['sv3pt5', 'sve']) 
 const energiasHTML = p => p.energias.length ? `<span class="coste">${p.energias.map(x => `<i style="background:${COLOR_ENERGIA[x.carta.energia][0]}" title="${esc(x.carta.nombreEs)}">${esc(M.ENERGIAS[x.carta.energia][0])}</i>`).join('')}</span>` : 'sin Energías';
 function pokeMesa(p, grande) {
   const c = Motor.tope(p); const ps = +c.ps, resto = Math.max(0, ps - p.dano);
-  return grande ? `<div class="activo-carta">${cartaImg(c)}</div><p><b>${esc(c.nombre)}</b> · ${resto} de ${ps} PS</p><div class="barra-ps" role="img" aria-label="${resto} de ${ps} PS"><span style="width:${resto / ps * 100}%"></span></div><p class="peq">${energiasHTML(p)} · Debilidad: ${(c.deb || []).map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') || 'ninguna'}${(c.res || []).length ? ' · Resistencia: ' + c.res.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') : ''}</p>`
+  const marcas = (p.paralizado != null ? '<span class="estado-poke par">Paralizado</span>' : '') + (p.proteccion ? `<span class="estado-poke pro">${p.proteccion.todo ? 'Protegido' : 'Recibe ' + p.proteccion.menos + ' menos'}</span>` : '');
+  return grande ? `<div class="activo-carta">${cartaImg(c)}</div><p><b>${esc(c.nombre)}</b> · ${resto} de ${ps} PS ${marcas}</p><div class="barra-ps" role="img" aria-label="${resto} de ${ps} PS"><span style="width:${resto / ps * 100}%"></span></div><p class="peq">${energiasHTML(p)} · Debilidad: ${(c.deb || []).map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') || 'ninguna'}${(c.res || []).length ? ' · Resistencia: ' + c.res.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') : ''}</p>`
     : `<li><b>${esc(c.nombre)}</b> <span class="peq">${resto}/${ps} PS · ${p.energias.length} Energ.</span></li>`;
 }
 function ladoLibre(P, quien) {
@@ -700,7 +711,7 @@ V.libre = async () => {
   if (!e) return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida contra la computadora</h1>
    <section class="panel pila lupi-dice">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p><b>Elegí tu mazo.</b> La computadora juega con el otro. Yo te voy a mostrar qué podés hacer en cada momento y, si querés, te doy una pista.</p></div></section>
    <div class="mosaico">${Object.entries(Motor.MAZOS).map(([k, m]) => `<button type="button" class="loseta ${k === 'agua' ? 'l1' : 'l6'}" data-mazo="${k}">${icono(k === 'agua' ? 'i-tipos' : 'i-copa')}<div><b>${esc(m.nombre)}</b><span>${esc(m.texto)}</span></div></button>`).join('')}</div>
-   <p class="peq sub">Partida de práctica: cada mazo tiene 20 cartas y se juega con 3 cartas de Premio (una partida oficial usa 60 cartas y 6 Premios). Las demás reglas son las oficiales. Por ahora se usan solo ataques sin efectos especiales.</p></div>`;
+   <p class="peq sub">Partida de práctica: cada mazo tiene 20 cartas y se juega con 3 cartas de Premio (una partida oficial usa 60 cartas y 6 Premios). Las demás reglas son las oficiales. Algunos ataques tiran una moneda o tienen un efecto: Bruni te explica qué hace cada uno.</p></div>`;
   const yo = e.J[0], rv = e.J[1];
   let panel = '';
   if (e.fase === 'preparar') {
@@ -716,6 +727,7 @@ V.libre = async () => {
     panel = `<p><b>${e.esperaPromocion === 0 ? 'Tu Pokémon quedó fuera de combate. Elegí cuál pasa al Puesto Activo.' : `Tu turno (turno ${e.turnoN}).`}</b> ${e.energiaUsada ? 'Ya uniste tu Energía de este turno.' : 'Todavía podés unir 1 Energía.'}</p>
      ${Libre.pista ? `<p class="nota">${esc(Libre.pista)}</p>` : ''}
      <div class="jugadas">${si.map((j, k) => `<button type="button" class="boton ${j.tipo === 'atacar' ? 'pri' : ''}${Libre.pistaJ === k ? ' brilla' : ''}" data-libre-j="${k}">${esc(j.texto)}</button>`).join('')}</div>
+     ${yo.activo && e.esperaPromocion !== 0 ? `<details class="ataques-info"><summary>¿Qué hace cada ataque de ${esc(Motor.tope(yo.activo).nombre)}?</summary><ul class="pila sin-vineta">${Motor.tope(yo.activo).ataques.map(at => { const ef = Motor.efectoDe(Motor.tope(yo.activo), at); return `<li><b>${esc(at.n)}</b> · cuesta ${at.coste.map(x => esc(M.ENERGIAS[x] || x)).join(' + ')}${at.d ? ' · ' + esc(at.d) + ' de daño' : ''}${ef ? `<br>${esc(ef.es)}` : ''}</li>`; }).join('')}</ul></details>` : ''}
      <div class="fila"><button type="button" class="boton chico" data-libre="pista">${icono('lupi')}Pista de Bruni</button></div>
      ${no.length ? `<details><summary>Lo que ahora no se puede (y por qué)</summary><ul>${[...new Set(no.map(x => x.texto))].map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
   }
@@ -723,7 +735,7 @@ V.libre = async () => {
   ${e.fase !== 'preparar' ? `<div class="mesa">${ladoLibre(rv, 'rival')}${ladoLibre(yo, 'yo')}</div>` : ''}
   <p class="peq"><b>Tu mano (${yo.mano.length}):</b> ${yo.mano.map(c => esc(c.carta.nombreEs || c.carta.nombre)).join(', ') || 'vacía'}</p>
   <section class="panel pila lupi-dice" aria-live="polite">${icono('lupi', 'class="lupi-chico"')}<div class="pila" id="libre-panel" tabindex="-1">${panel}</div></section>
-  <section class="panel pila"><h2>Qué pasó</h2><ol class="registro">${e.log.slice(-6).map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
+  <section class="panel pila"><h2>Qué pasó</h2><ol class="registro">${e.log.slice(-8).map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
   <div class="fila"><button type="button" class="boton" data-libre="otra">Empezar otra partida</button></div></div>`;
 };
 async function nuevaLibre(clave) {
@@ -749,7 +761,7 @@ async function accionLibre(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';

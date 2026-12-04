@@ -10,6 +10,8 @@ HOY = datetime.date.today().isoformat()
 OF, SEC, EST, CONTRA, PEND, ESTIM = 'Verificado oficialmente', 'Contrastado con fuentes secundarias', 'Estimación', 'Información contradictoria', 'Pendiente de verificación', 'Estimación'
 
 FUENTES = [
+ {'id': 'etb-sv', 'nombre': 'Pokémon · Scarlet & Violet Elite Trainer Box (galería oficial de productos)', 'url': 'https://www.pokemon.com/us/pokemon-tcg/product-gallery/scarlet-violet-elite-trainer-box/', 'nivel': 1, 'tipo': 'Oficial', 'consultado': '2026-12-04'},
+ {'id': 'bulba-ba2024', 'nombre': 'Bulbapedia · Battle Academy 2024', 'url': 'https://bulbapedia.bulbagarden.net/wiki/Battle_Academy_2024_(TCG)', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia especializada)', 'consultado': '2026-12-04'},
  {'id': 'tpc', 'nombre': 'The Pokémon Company · Historia corporativa', 'url': 'https://corporate.pokemon.co.jp/en/aboutus/history/', 'nivel': 1, 'tipo': 'Oficial', 'consultado': '2026-12-04'},
  {'id': 'soporte', 'nombre': 'Pokémon Support · Contenido de los sobres', 'url': 'https://support.pokemon.com/hc/en-us/articles/360000981613', 'nivel': 1, 'tipo': 'Oficial', 'consultado': '2026-12-04', 'nota': 'La página no muestra fecha de actualización.'},
  {'id': 'pokeapi', 'nombre': 'PokéAPI (dataset CSV)', 'url': 'https://github.com/PokeAPI/pokeapi', 'nivel': 2, 'tipo': 'Base estructurada', 'licencia': 'BSD-3-Clause (código)', 'consultado': '2026-12-03'},
@@ -64,6 +66,18 @@ ORIGEN = [
   'nino': 'Hoy hay 1.025 Pokémon, juegos para celular como Pokémon GO (2016), películas y miles de cartas. ¡Y todo empezó con un chico que juntaba bichos!',
   'adulto': 'La Pokédex Nacional llega a 1.025 especies en nueve generaciones (hasta Pecharunt). Pokémon GO se lanzó en julio de 2016 y la primera película de Hollywood, «POKÉMON Detective Pikachu», en mayo de 2019.',
   'fuentes': ['pokeapi', 'tpc'], 'estado': OF},
+]
+
+PRODUCTOS = [  # solo contenidos leídos en la fuente, edición por edición
+ {'id': 'sobre', 'nombre': 'Sobre de cartas (Escarlata y Púrpura)', 'nino': 'Es el paquete más chico. Trae cartas al azar: nunca sabés cuáles te van a tocar.',
+  'contenido': ['4 cartas comunes', '3 cartas poco comunes', '3 cartas foil (brillantes)', '1 carta de Energía básica', '1 código para Pokémon TCG Live'],
+  'nota': 'Antes de Escarlata y Púrpura solo se garantizaba 1 carta reverse foil.', 'fuentes': ['soporte'], 'estado': OF},
+ {'id': 'etb', 'nombre': 'Elite Trainer Box de Escarlata y Púrpura (2023)', 'nino': 'Es una caja grande para coleccionistas: trae sobres y también todo lo que hace falta para jugar, como dados y marcadores.',
+  'contenido': ['9 sobres de Escarlata y Púrpura', '1 carta promocional foil de Koraidon o de Miraidon', '65 fundas para cartas', '45 cartas de Energía', 'Una guía del jugador de la expansión', '6 dados para contar daño', '1 dado para tirar «cara o cruz»', '2 marcadores de estado de plástico', 'Una caja con 4 separadores para guardar todo', 'Un código para Pokémon TCG Live'],
+  'nota': 'Hay dos versiones: Koraidon y Miraidon. Cada expansión tiene su propia Elite Trainer Box, con otra carta promocional y otras fundas: no todas traen lo mismo.', 'fuentes': ['etb-sv'], 'estado': OF},
+ {'id': 'academia-2024', 'nombre': 'Battle Academy 2024', 'nino': 'Es una caja para aprender a jugar entre dos: trae tres mazos listos y un tablero.',
+  'contenido': ['3 mazos de 60 cartas, cada uno con su caja: Armarouge ex (Fuego), Pikachu ex (Rayo) y Darkrai ex (Oscuridad)', 'Guías para los mazos de Armarouge y de Pikachu', 'Un reglamento avanzado (con el mazo de Darkrai)', 'Un tablero para dos jugadores', 'Marcadores de estado', 'Una moneda grande', 'Un código para Pokémon TCG Live'],
+  'nota': 'Salió el 21 de junio de 2024. La mayoría de sus cartas son reimpresiones.', 'fuentes': ['bulba-ba2024'], 'estado': SEC},
 ]
 
 HITOS = [  # fecha ISO (o AAAA-MM si la fuente solo da el mes)
@@ -158,7 +172,9 @@ def main():
     v('§4', '2003: la serie EX empieza «bajo la nueva etapa de distribución»', 'coincide', 'Hasta Skyridge (12/05/2003) las cartas en inglés las distribuía Wizards of the Coast; desde EX Ruby & Sapphire (18/07/2003) las produce Pokémon USA y las distribuye Nintendo of America.', ['bulbapedia'])
     v('§9', 'Aquapolis y Skyridge combinan dos expansiones japonesas cada una', 'coincide', 'Aquapolis (15/01/2003) = E2 + E3; Skyridge (12/05/2003) = E4 + E5.', ['bulbapedia', 'tcgdex'])
     v('§24–29', 'Reglas fundamentales (60 cartas, 7 en mano, 6 Premios, Banca de 5, 1 Partidario por turno, el primero no ataca)', 'coincide', 'Coinciden con el reglamento oficial (edición 2021) y con los textos de reglas impresos en cartas actuales: Pokémon ex da 2 Premios, Pokémon Megaevolución ex da 3, resistencia −30 y debilidad ×2. El reglamento vigente completo sigue pendiente de obtener.', ['reglamento', 'ptcgdata'])
-    v('§14', 'Contenido de ETB, Battle Academy y otros productos', 'pendiente', 'Las páginas oficiales de productos bloquean la consulta automática. No se publica el contenido de ningún producto hasta verificarlo edición por edición.', ['informe'])
+    v('§14', 'Contenido de la Elite Trainer Box de Escarlata y Púrpura', 'coincide', 'Leído en la galería oficial de productos de pokemon.com: 9 sobres, promo de Koraidon o Miraidon, 65 fundas, 45 Energías, guía, 6 dados de daño, 1 dado de moneda, 2 marcadores, caja con 4 separadores y código.', ['etb-sv'])
+    v('§14', 'Contenido de Battle Academy 2024', 'coincide', 'Según Bulbapedia (fuente secundaria): 3 mazos de 60 cartas (Armarouge ex, Pikachu ex y Darkrai ex), tablero, marcadores, moneda y código. Salió el 21/06/2024. La página oficial bloquea la consulta automática.', ['bulba-ba2024'])
+    v('§14', 'Contenido de otras Elite Trainer Box y demás productos', 'pendiente', 'Cada edición trae cosas distintas. Se publica solo lo que se pudo leer en una fuente, edición por edición (por ejemplo, la página oficial de la ETB de Paldea Evolved bloqueó la consulta).', ['informe'])
 
     hitos = [{'fecha': f, 'cat': c, 'titulo': t, 'texto': x, 'mercado': m, 'fuentes': fu, 'estado': es} for f, c, t, x, m, fu, es in HITOS]
     for k, (f, j, fu, es) in GENERACIONES.items():
@@ -168,7 +184,7 @@ def main():
     hitos.sort(key=lambda h: h['fecha'])
     gens = [{'gen': k, 'fecha': a, 'anio': int(a[:4]), 'juegos': j, 'regionExtra': REGIONES_EXTRA.get(k), 'fuentes': f, 'estado': e} for k, (a, j, f, e) in sorted(GENERACIONES.items())]
     out = {'version': 1, 'generado': HOY, 'estados': [OF, SEC, EST, PEND, CONTRA, 'No disponible'], 'fuentes': FUENTES, 'origen': ORIGEN, 'hitos': hitos,
-           'generaciones': gens, 'relaciones': RELACIONES, 'verificacion': V}
+           'generaciones': gens, 'relaciones': RELACIONES, 'productos': PRODUCTOS, 'verificacion': V}
     json.dump(out, open(D('historia.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('historia.json:', len(ORIGEN), 'capítulos,', len(hitos), 'hitos,', len(V), 'verificaciones')
     for x in V: print(' ', x['resultado'], '·', x['afirmacion'])

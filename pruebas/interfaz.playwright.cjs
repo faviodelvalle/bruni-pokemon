@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -104,6 +104,15 @@ async function revisar(p) {
     t('partida libre: el registro cuenta lo que pasó', await r.locator('.registro li').count() > 0);
     t('partida libre: queda guardada en el historial', await r.evaluate(() => (JSON.parse(localStorage.getItem('bruni.v1')).aj.partidas || {}).jugadas === 1));
     await r.click('[data-libre="otra"]'); t('partida libre: «Jugar otra vez» vuelve a elegir mazo', await r.locator('[data-mazo]').count() === 2);
+    await r.goto(BASE + 'index.html#colecciones'); await r.waitForSelector('a.chip[href="#productos"]'); await r.click('a.chip[href="#productos"]'); await r.waitForSelector('h1:text("¿Qué trae cada producto?")');
+    t('productos: 3 productos, cada uno con fuente y estado', await r.locator('main > .pila > ul > li.panel').count() === 3 && await r.locator('main li.panel .fuente a').count() >= 3 && await r.locator('main li.panel .etq').count() >= 3);
+    t('productos: la Elite Trainer Box trae 9 sobres (fuente oficial)', (await r.textContent('main')).includes('9 sobres de Escarlata y Púrpura'));
+    await r.goto(BASE + 'index.html#pokemon-25'); await r.waitForSelector('h1:text("Pikachu")');
+    t('formas con nombre legible (sin claves internas)', !/pikachu-[a-z]/.test(await r.textContent('main')) && (await r.textContent('main')).includes('Pikachu Gigamax'));
+    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('details.guia'); t('Jugar TCG explica qué quiere decir TCG', (await r.textContent('details.guia')).includes('juego de cartas coleccionables'));
+    await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
+    if (await r.locator('.ataques-info').count()) { await r.click('.ataques-info summary'); t('partida libre: explica qué hace cada ataque', (await r.textContent('.ataques-info')).includes('cuesta')); } else t('partida libre: explica qué hace cada ataque', false, 'sin panel de ataques');
+    await r.click('[data-libre="otra"]');
     for (const v of ['aprender-4', 'jugar-guiada', 'jugar-libre', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
     t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
     await c3.close(); }
