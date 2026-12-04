@@ -5,7 +5,7 @@ Pokédex, historia, cartas, colección y academia para que los chicos aprendan P
 **Abrir la app:** https://faviodelvalle.github.io/bruni-pokemon/
 
 ## Qué tiene
-Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, Mi colección, Academia y Jugar TCG** (partida guiada con Lupi: Pikachu contra Psyduck, con cartas reales de la colección 151; los demás modos, próximamente). Cada área tiene una guía «¿Cómo funciona?».
+Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, Mi colección, Academia y Jugar TCG** (partida guiada con Bruni: Pikachu contra Psyduck; y partida libre contra la computadora con dos mazos de práctica de 20 cartas y 3 Premios, reglas oficiales y pistas de Bruni, con el motor en `src/motor.js` y sus pruebas en `pruebas/motor.test.cjs`; desafío y modo familiar, próximamente). Cada área tiene una guía «¿Cómo funciona?».
 - Historia: cómo nació Pokémon contado para chicos y para adultos, línea de tiempo (videojuegos, anime, cartas de Japón e internacionales, empresa) y las 9 generaciones. Cada dato muestra su fuente y su estado de verificación.
 - Universo de cartas: catálogo internacional y catálogo japonés (en construcción, importado de TCGdex).
 - Academia: «Aprender a jugar» (10 niveles del juego de cartas con explicaciones simples, ejercicios y progreso guardado), álbum Pokémon 151 (especies y cartas), academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas) e IQ Bruno.

@@ -352,3 +352,16 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.brilla{animation:brilla 1.4s ease-in-out infinite}@keyframes brilla{50%{box-shadow:0 0 0 6px rgba(255,210,63,.55)}}}
 .brilla{box-shadow:0 0 0 4px rgba(255,210,63,.6)}
 .boton.chico{min-width:56px}
+button.loseta{font:inherit;text-align:left;width:100%;cursor:pointer;background:var(--sup)}
+button.loseta.l1{background:var(--s-pok)}button.loseta.l6{background:var(--s-aca)}
+.jugadas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:768px){.jugadas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jugadas .boton{justify-content:flex-start;text-align:left}
+.banca-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%;max-width:300px;text-align:left}
+.banca-lista li{background:var(--sup);border-radius:10px;padding:4px 10px}
+.registro{margin:0;padding-left:22px;display:grid;gap:4px}
+.lupi-dice details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.boton.chico svg[aria-hidden]{width:28px;height:28px}
+@media (min-width:1200px){.mesa .activo-carta{width:130px}}
+.lado-juego .activo-carta{width:96px}
+@media (min-width:768px){.lado-juego .activo-carta{width:130px}}
