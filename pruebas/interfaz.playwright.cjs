@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
@@ -78,7 +78,7 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
     t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));
     t('tipos: aclara que el TCG usa otros tipos', (await r.textContent('#h-tcg')).includes('cartas'));
-    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('h1:text("Jugar TCG")'); t('Jugar TCG: próximamente sin enlaces que salgan', await r.locator('main .loseta.prox a').count() === 0 && await r.locator('main .loseta.prox').count() === 2);
+    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('h1:text("Jugar TCG")'); t('Jugar TCG: todos los modos disponibles (sin «Próximamente»)', await r.locator('main .loseta.prox').count() === 0 && await r.locator('main a[href="#jugar-desafio"]').count() === 1 && await r.locator('main a[href="#jugar-familiar"]').count() === 1);
     await r.goto(BASE + 'index.html#jugar-guiada'); await r.waitForSelector('.mesa');
     await r.click('[data-jugada="atacar"]'); t('partida guiada: impide una jugada ilegal y explica por qué', (await r.textContent('.nota')).includes('primero se roba'));
     for (let i = 0; i < 14 && await r.locator('.brilla').count(); i++) { await r.locator('.brilla').first().click(); await r.waitForTimeout(120); }
@@ -113,7 +113,21 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
     if (await r.locator('.ataques-info').count()) { await r.click('.ataques-info summary'); t('partida libre: explica qué hace cada ataque', (await r.textContent('.ataques-info')).includes('cuesta')); } else t('partida libre: explica qué hace cada ataque', false, 'sin panel de ataques');
     await r.click('[data-libre="otra"]');
-    for (const v of ['aprender-4', 'jugar-guiada', 'jugar-libre', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
+    // Modo desafío: los 5 se resuelven con la jugada correcta; un error explica y deja reintentar
+    const SOL = [['Unir Energía Lucha a Diglett', 'Mud-Slap'], ['Evolucionar', 'Mud Bomb'], ['Retirar', 'Headbutt Bounce'], ['Poner a Mankey', 'Terminar'], ['Unir Energía Agua', 'Wave Splash']];
+    await r.goto(BASE + 'index.html#jugar-desafio-0'); await r.waitForSelector('#des-panel'); await r.locator('[data-des-j]', { hasText: 'Headbutt' }).click();
+    t('desafío: un error explica qué hacer', (await r.textContent('#des-panel')).includes('Casi') && await r.locator('[data-des="otra"]').count() === 1);
+    for (let n = 0; n < 5; n++) { await r.goto(BASE + 'index.html#jugar'); await r.goto(BASE + 'index.html#jugar-desafio-' + n); await r.waitForSelector('#des-panel'); for (const paso of SOL[n]) await r.locator('[data-des-j]', { hasText: paso }).first().click(); t(`desafío ${n + 1} se resuelve`, (await r.textContent('#des-panel')).includes('Lo resolviste')); }
+    await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('a[href="#jugar-desafio"]'); t('desafío: el progreso queda guardado (5 de 5)', (await r.textContent('a[href="#jugar-desafio"]')).includes('5 de 5'));
+    // Modo familiar: dos jugadores, pantalla para pasar el dispositivo, partida completa
+    await r.goto(BASE + 'index.html#jugar-familiar'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="lucha"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]');
+    t('familiar: pide pasar el dispositivo al Jugador 2 sin mostrar su mano', (await r.textContent('#libre-panel')).includes('Jugador 2') && !(await r.textContent('main')).includes('Mano de'));
+    await r.click('[data-libre="listo"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]');
+    let pf = 0, pases = 0; while (pf++ < 600) { if (await r.locator('[data-libre="listo"]').count()) { pases++; await r.click('[data-libre="listo"]'); continue; } if (!await r.locator('[data-libre="pista"]').count()) break; await r.click('[data-libre="pista"]'); const pb = r.locator('.jugadas .brilla'); if (!await pb.count()) break; await pb.first().click(); }
+    t('familiar: la partida termina con un ganador', /¡Ganó Jugador [12]!/.test(await r.textContent('#libre-panel')), (await r.textContent('#libre-panel')).slice(0, 60));
+    t('familiar: se pasan el dispositivo en cada turno', pases >= 3, pases);
+    t('familiar: el registro nombra a cada jugador', (await r.textContent('.registro')).includes('Jugador'));
+    for (const v of ['aprender-4', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
     t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
     await c3.close(); }
   // Flujos funcionales
