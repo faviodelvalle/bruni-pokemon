@@ -377,6 +377,123 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .evol-tabla th,.evol-tabla td{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left}
 .evol-tabla td .ico{width:1.1em;height:1.1em;color:var(--ok);vertical-align:-.15em}
 
+/* ---------- Camino de aprendizaje ---------- */
+.camino{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:paso}
+.paso-in{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+.paso-in b{display:block;font:600 1.15rem Fredoka,Nunito,sans-serif}
+.paso-in small{display:block;font-size:.875rem;font-weight:700;color:var(--muted)}
+.paso-num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem Fredoka,Nunito,sans-serif;border:2px solid var(--ink);background:var(--bg)}
+.paso-num .ico{width:24px;height:24px}
+.paso.hecha .paso-in{border-color:var(--ok);background:var(--ok-bg)}
+.paso.actual .paso-in{border:3px solid var(--ink);background:var(--amarillo)}
+.paso.bloqueada .paso-in{border-style:dashed}
+.etapa-res{display:grid;gap:10px;justify-items:start}
+.etapa-res > .ico{width:36px;height:36px}
+.etapa-res.aprobo{border-color:var(--ok);background:var(--ok-bg)}
+
+/* ---------- Tanda 11: Bruni animado y pantalla de juego compacta ---------- */
+.pregunta .ilus.bruni{position:relative;background:radial-gradient(circle at 35% 28%,#FFFFFF 0,var(--surface) 70%);overflow:visible}
+.bruni-svg{width:78%;height:78%;overflow:visible;filter:drop-shadow(0 3px 0 rgba(30,42,68,.18))}
+.bruni-tema{position:absolute;right:-8px;bottom:-8px;width:38px;height:38px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);display:grid;place-items:center}
+.pregunta .ilus .bruni-tema .ico{width:22px;height:22px}
+.bruni-feliz{opacity:0}
+.bruni[data-humor=feliz] .bruni-feliz{opacity:1}
+.bruni[data-humor=feliz] .bruni-ojos{opacity:0}
+.bruni-cuerpo,.bruni-ojos,.bruni-sombra{transform-box:fill-box;transform-origin:center}
+@keyframes bruni-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes bruni-sombra{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.8)}}
+@keyframes bruni-parpadea{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes bruni-salta{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(.96,1.04)}}
+@keyframes bruni-piensa{0%,100%{transform:rotate(0)}35%{transform:rotate(-10deg)}70%{transform:rotate(6deg)}}
+.anim .bruni-cuerpo{animation:bruni-flota 3s ease-in-out infinite}
+.anim .bruni-sombra{animation:bruni-sombra 3s ease-in-out infinite}
+.anim .bruni-ojos{animation:bruni-parpadea 4.5s infinite}
+.anim .bruni[data-humor=feliz] .bruni-cuerpo{animation:bruni-salta .7s ease-out 2}
+.anim .bruni[data-humor=piensa] .bruni-cuerpo{animation:bruni-piensa .8s ease-in-out 1}
+@media (prefers-reduced-motion:reduce){.anim .bruni-cuerpo,.anim .bruni-sombra,.anim .bruni-ojos,.anim .bruni[data-humor] .bruni-cuerpo{animation:none}}
+
+/* Modo juego: en celular y tablet se ocultan las pestañas y «Siguiente» queda fijo abajo, siempre a mano. */
+@keyframes aparece-suave{from{opacity:0}to{opacity:1}}
+@media (max-width:1023px){
+ body.jugando .tabs{display:none}
+ body.jugando main{padding-top:12px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body.jugando .devolucion.aparece{animation-name:aparece-suave}
+ body.jugando .acciones-juego{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;flex-wrap:nowrap;gap:10px;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -6px 18px rgba(30,42,68,.12);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+ body.jugando .acciones-juego .btn{flex:1 1 0;min-width:0;min-height:56px;padding:8px 14px}
+ body.jugando .acciones-juego .btn.suave{flex:0 1 auto}
+}
+@media (max-width:767px){
+ body.jugando main{gap:16px}
+ .juego{gap:10px}
+ .juego-top{gap:8px}
+ .juego-top .info span{font-size:.9375rem}
+ .pregunta{gap:10px;padding:14px;border-radius:22px}
+ .pregunta .ilus{width:64px;height:64px;border-radius:20px}
+ .pregunta .ilus .ico{width:38px;height:38px}
+ .bruni-tema{width:30px;height:30px;right:-7px;bottom:-7px}
+ .pregunta .ilus .bruni-tema .ico{width:18px;height:18px}
+ .pregunta h1{font-size:clamp(1.2rem,5.4vw,1.5rem);line-height:1.25}
+ .pregunta .fila{gap:8px}
+ .pregunta .fila .btn{min-height:48px;padding:6px 14px;font-size:.9375rem;gap:6px}
+ .respuestas{gap:8px}
+ .resp{min-height:54px;padding:8px 12px;gap:10px;font-size:1.0625rem;border-radius:16px}
+ .resp .letra{width:32px;height:32px;border-radius:10px}
+ .resp.apagada{min-height:48px;padding-block:4px}
+ .devolucion{padding:14px 16px;gap:8px;border-radius:18px}
+ .devolucion h2 .ico{width:26px;height:26px}
+ .modo-chicos .pregunta h1{font-size:clamp(1.45rem,6.4vw,1.9rem)}
+ .modo-chicos .resp{min-height:64px;font-size:1.25rem}
+ .modo-chicos .resp .letra{width:40px;height:40px}
+}
+.t-corto{display:none}
+@media (max-width:479px){.t-largo{display:none}.t-corto{display:inline}}
+@media (max-width:1023px){ body.jugando .volver-bruni{display:none} }
+@media (max-width:767px){
+ .juego-top{flex-wrap:nowrap}
+ .juego-top .info{flex:1 1 auto;min-width:0}
+ .juego-top .info span{font-size:.875rem;line-height:1.25}
+ .juego-top .pill{flex:none;padding:4px 10px;font-size:.875rem}
+ .juego-top .pill .ico{width:18px;height:18px}
+ .pregunta .fila .btn{flex:1 1 auto}
+}
+@media (max-width:767px){
+ .pregunta > .fila:first-child{flex-wrap:nowrap}
+ .pregunta > .fila:first-child .meta{justify-content:flex-end;min-width:0}
+ .pregunta .meta .pill{padding:4px 10px;font-size:.875rem}
+}
+@media (max-width:767px) and (max-height:620px){
+ .pregunta{padding:12px;gap:8px}
+ .pregunta .ilus{width:52px;height:52px;border-radius:16px}
+ .bruni-tema{width:26px;height:26px}
+ .pregunta .ilus .bruni-tema .ico{width:16px;height:16px}
+ .pregunta h1{font-size:clamp(1.125rem,5vw,1.3rem)}
+ .respuestas{gap:6px}
+ .resp{min-height:50px;padding-block:6px}
+ .resp .letra{width:30px;height:30px}
+}
+/* Escritorio: panel ampliado, la pregunta a la izquierda y las respuestas a la derecha. */
+@media (min-width:1024px){
+ .juego{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:24px}
+ .juego > *{grid-column:1/-1}
+ .juego > .pregunta{grid-column:1}
+ .juego > .juego-lado{grid-column:2}
+ .juego-lado .respuestas{grid-template-columns:minmax(0,1fr)}
+ .juego-lado .respuestas.con-imagenes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .juego > .pregunta{position:sticky;top:calc(90px + env(safe-area-inset-top,0px))}
+}
+.juego-lado{display:grid;gap:inherit;align-content:start}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
+ .juego{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:16px}
+ .juego > *{grid-column:1/-1}
+ .juego > .pregunta{grid-column:1;padding:12px;gap:8px}
+ .juego > .juego-lado{grid-column:2}
+ .juego-lado .respuestas{grid-template-columns:minmax(0,1fr);gap:6px}
+ .juego-lado .respuestas.con-imagenes{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .juego-lado .resp{min-height:48px;padding-block:4px}
+ .pregunta h1{font-size:1.2rem}
+ body.jugando main{padding-top:8px}
+}
+
 </style>
 <style>.volver-bruni{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px max(16px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:#1E2A44;color:#fff;font:800 16px/1.2 Nunito,system-ui,sans-serif;text-decoration:none}.volver-bruni:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}</style>
 <a class="volver-bruni" href="../index.html#inicio">← Volver a BRUNI</a>
@@ -446,6 +563,24 @@ window.IQ_TEXTOS.es = {
   evolT: 'Tu evolución en el test', evolVacio: 'Todavía no hiciste el test de conocimiento. Hacelo hoy y repetilo en unos días para ver cuánto aprendés.',
   evolResumen: 'Primer test: {p} de {n} · Último: {u} de {n}', evolGrafico: 'Respuestas correctas en cada test', evolPrimero: 'Primero', evolUltimo: 'Último',
   evolTema: 'Tema', evolHacer: 'Hacer el test',
+  caminoT: 'Camino de aprendizaje', caminoCorto: 'Aprendé Pokémon desde cero, paso a paso',
+  caminoSub: 'Son 8 etapas, de lo más fácil a lo más difícil. En cada una leés 5 fichas y después hacés un mini desafío: con 4 de 5 bien se abre la etapa siguiente.',
+  caminoVas: 'Etapa {i} de {n}: {e}', caminoListo: '¡Terminaste las 8 etapas!', etapaN: 'Etapa {i}',
+  etHecha: 'Superada', etActual: 'Te toca', etBloq: 'Bloqueada', etMejor: 'Mejor resultado: {m} de 5',
+  etBloqTxt: 'Esta etapa todavía está cerrada. Superá la etapa anterior para abrirla.', etVolverCamino: 'Volver al camino',
+  etFichas: 'Leé estas 5 fichas', etDesafio: 'Hacer el mini desafío (5 preguntas)', etSigue: 'Ir a la etapa {i}',
+  etAprobo: '¡Superaste la etapa {i}! Se abrió «{e}».', etAproboFin: '¡Superaste la última etapa! Terminaste el camino de aprendizaje.',
+  etFalta: 'Te faltó poco: necesitás 4 de 5. Leé las fichas otra vez y probá de nuevo.', etRepetir: 'Ver las fichas otra vez',
+  caminoIntros: {
+    origen: 'Empezamos por el principio: de dónde salió Pokémon y cómo fueron los primeros juegos.',
+    pokedex: 'La Pokédex es la enciclopedia de los entrenadores: cada Pokémon tiene un número y una forma de describirlo.',
+    tipos: 'Cada Pokémon tiene uno o dos tipos, como Fuego, Agua o Planta.',
+    fuerzas: 'Algunos tipos les ganan a otros. Conocerlos ayuda a elegir bien en cada batalla.',
+    evoluciones: 'Muchos Pokémon cambian y se convierten en otro Pokémon: eso se llama evolucionar.',
+    mundo: 'Los Pokémon fueron apareciendo por generaciones, y cada generación tiene una región principal.',
+    curiosos: 'La Pokédex también cuenta dónde vive cada Pokémon y cuánto pesa o mide.',
+    historia: 'Pokémon no es solo un videojuego: también hay cartas, series y películas.'
+  },
   hola: '¡Hola, {n}!',
   holaSub: 'Jugá, aprendé y descubrí. Cada respuesta te enseña algo nuevo.',
   continuar: 'Continuar aprendiendo',
@@ -475,7 +610,7 @@ window.IQ_TEXTOS.es = {
   disponibles: 'Hay {n} preguntas para esta elección.', sinPreguntas: 'No hay preguntas con esa combinación. Probá con otra dificultad o categoría.',
   salir: 'Salir de la partida', salirT: '¿Salir de la partida?', salirD: 'Lo que aprendiste ya quedó guardado.', salirSi: 'Sí, salir', cancelar: 'Seguir jugando',
   preguntaN: 'Pregunta {i} de {n}', avance: 'Avance de la partida', vfCorto: 'Verdadero o falso', respuestas: 'Respuestas',
-  escuchar: 'Escuchar la pregunta', escucharExp: 'Escuchar la explicación',
+  escuchar: 'Escuchar la pregunta', escucharCorto: 'Escuchar', ayudaCorta: 'Ayuda ({n})', escucharExpCorto: 'Escuchar', escucharExp: 'Escuchar la explicación',
   correcta: 'Correcta', tuRespuesta: 'Tu respuesta',
   bien: ['¡Muy bien!', '¡Correcto!', '¡Excelente!', '¡Sabías la respuesta!'],
   casi: '¡Casi! Ahora ya lo sabés', laCorrecta: 'La respuesta correcta es', yaSabias: '(ya la sabías, no suma XP)',
@@ -585,6 +720,7 @@ window.IQ_TEXTOS.es = {
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      camino: {},             // camino de aprendizaje: etapa -> {mejor, aprobada (fecha)}
       tests: [],              // tests de conocimiento: {fecha, aciertos, total, temas:{id:[ok,total]}, ids}
       repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
@@ -605,6 +741,7 @@ window.IQ_TEXTOS.es = {
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
     e.repasos = Math.max(0, Number(e.repasos) || 0);
     if (!Array.isArray(e.tests)) e.tests = [];
+    if (!e.camino || typeof e.camino !== 'object') e.camino = {};
     /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
     for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
@@ -757,6 +894,8 @@ window.IQ_TEXTOS.es = {
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen && q.imagen.modo === 'silueta'; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'camino-completo', nombre: 'Camino completo', meta: 8, pista: 'Superá las 8 etapas del camino de aprendizaje.',
+      cuenta: function (e) { var c = e.camino || {}; return Object.keys(c).filter(function (k) { return c[k] && c[k].aprobada; }).length; } },
     { id: 'me-supere', nombre: 'Me superé', meta: 1, pista: 'Repetí el test de conocimiento y sacá más que la primera vez.',
       cuenta: function (e) { var t = e.tests || []; return t.length >= 2 && t[t.length - 1].aciertos > t[0].aciertos ? 1 : 0; } },
     { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
@@ -825,6 +964,52 @@ window.IQ_TEXTOS.es = {
   function ganadorDuelo(d) {
     var a = d.jugadores[0].puntos, b = d.jugadores[1].puntos;
     return a === b ? -1 : (a > b ? 0 : 1);
+  }
+
+  /* Camino de aprendizaje desde cero: 8 etapas en orden. Cada etapa toma 5 preguntas fáciles ya verificadas del banco
+     (repartidas entre sus subtemas); sus explicaciones son las fichas y las mismas preguntas forman el mini desafío.
+     Con 4 de 5 se aprueba la etapa y se desbloquea la siguiente. */
+  var CAMINO = [
+    { id: 'origen', nombre: '¿Qué es Pokémon?', temas: [['Historia Pokémon', 'Cómo nació Pokémon'], ['Historia Pokémon', 'Primeros juegos']] },
+    { id: 'pokedex', nombre: 'La Pokédex', temas: [['Conocé los Pokémon', 'Pokédex Nacional'], ['Conocé los Pokémon', 'Clasificación']] },
+    { id: 'tipos', nombre: 'Los tipos', temas: [['Tipos y habilidades', 'Tipo del Pokémon'], ['Tipos y habilidades', 'Pokémon iniciales']] },
+    { id: 'fuerzas', nombre: 'Fortalezas y debilidades', temas: [['Tipos y habilidades', 'Fortalezas y debilidades'], ['Tipos y habilidades', 'Inmunidades']] },
+    { id: 'evoluciones', nombre: 'Evoluciones', temas: [['Evoluciones', '¿En qué evoluciona?'], ['Evoluciones', 'Pokémon bebé'], ['Evoluciones', 'Evoluciones de Eevee']] },
+    { id: 'mundo', nombre: 'Generaciones y regiones', temas: [['Generaciones', 'Debut'], ['Generaciones', 'Números'], ['Regiones', 'Región principal']] },
+    { id: 'curiosos', nombre: 'Dónde viven y datos curiosos', temas: [['Datos curiosos Pokémon', 'Hábitat'], ['Datos curiosos Pokémon', 'Comparaciones'], ['Datos curiosos Pokémon', 'Clasificaciones especiales']] },
+    { id: 'historia', nombre: 'Videojuegos y cartas', temas: [['Historia Pokémon', 'Videojuegos'], ['Colecciones de cartas', 'Colecciones especiales'], ['Colecciones de cartas', 'Historia']] }
+  ];
+  var CAMINO_N = 5, CAMINO_APRUEBA = 4;
+  function etapaPreguntas(banco, etapa) {
+    var grupos = etapa.temas.map(function (t) {
+      var pool = banco.filter(function (q) { return !q.imagen && q.categoria === t[0] && q.subcategoria === t[1]; });
+      var orden = { facil: 0, intermedio: 1, avanzado: 2 };
+      return pool.sort(function (a, b) { return (orden[a.dificultad] - orden[b.dificultad]) || (a.id < b.id ? -1 : 1); });
+    });
+    var res = [], vistos = {};
+    for (var k = 0; res.length < CAMINO_N && k < 80; k++) grupos.forEach(function (g) {
+      var q = g[k]; if (!q || res.length >= CAMINO_N) return;
+      var clave = textoFicha(q).slice(0, 50);  // dos preguntas con el mismo dato darían dos fichas iguales
+      if (vistos[clave]) return; vistos[clave] = 1; res.push(q);
+    });
+    return res;
+  }
+  /* Texto de la ficha: la explicación sin el «La respuesta es …» del principio (en la ficha no hay pregunta). */
+  function textoFicha(q) { return String(q.explicacion).replace(/^La respuesta es «[^»]*»\. /, '').replace(/^(Sí|No)\. /, ''); }
+  function estadoCamino(estado) {
+    var c = estado.camino || {}, abierta = true;
+    return CAMINO.map(function (et, i) {
+      var r = c[et.id] || {}, st = r.aprobada ? 'hecha' : (abierta ? 'actual' : 'bloqueada');
+      if (!r.aprobada) abierta = false;
+      return { indice: i, id: et.id, nombre: et.nombre, estado: st, mejor: r.mejor || 0 };
+    });
+  }
+  function registrarEtapa(estado, id, aciertos, fecha) {
+    var c = estado.camino || (estado.camino = {}), r = c[id] || (c[id] = { mejor: 0, aprobada: null });
+    r.mejor = Math.max(r.mejor, aciertos);
+    var aprobo = aciertos >= CAMINO_APRUEBA;
+    if (aprobo && !r.aprobada) r.aprobada = fecha;
+    return aprobo;
   }
 
   /* Test de conocimiento: 12 preguntas, 2 por cada tema de la ruleta (una fácil y una intermedia),
@@ -935,7 +1120,7 @@ window.IQ_TEXTOS.es = {
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, CAMINO: CAMINO, CAMINO_APRUEBA: CAMINO_APRUEBA, etapaPreguntas: etapaPreguntas, textoFicha: textoFicha, estadoCamino: estadoCamino, registrarEtapa: registrarEtapa, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });
 
@@ -991,6 +1176,21 @@ const CAT = {
   'Años de lanzamiento': ['calendario', 'celeste'], 'Colecciones de cartas': ['colecciones', 'rojo'], 'Expansiones': ['capas', 'verde']
 };
 const catIco = c => (CAT[c] || ['estrella'])[0];
+/* Bruni (la lupa mascota) con el icono del tema en una insignia; se mueve solo con las animaciones activadas. */
+const bruni = icono => '<div class="ilus bruni" data-humor="espera"><svg class="bruni-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+  '<defs><radialGradient id="bl" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9F8FF"/><stop offset="1" stop-color="#9FD8F5"/></radialGradient>' +
+  '<linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA36E"/><stop offset="1" stop-color="#E8602A"/></linearGradient></defs>' +
+  '<ellipse class="bruni-sombra" cx="56" cy="112" rx="30" ry="5" fill="#1E2A44" opacity=".15"/>' +
+  '<g class="bruni-cuerpo"><rect x="74" y="74" width="16" height="38" rx="8" transform="rotate(-40 82 93)" fill="url(#bm)" stroke="#1E2A44" stroke-width="4"/>' +
+  '<circle cx="52" cy="50" r="40" fill="#BDEBFF" stroke="#1E2A44" stroke-width="5"/><circle cx="52" cy="50" r="31" fill="url(#bl)"/>' +
+  '<path class="bruni-brillo" d="M30 34 a26 26 0 0 1 18 -12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<g class="bruni-ojos"><circle cx="41" cy="50" r="6" fill="#1E2A44"/><circle cx="63" cy="50" r="6" fill="#1E2A44"/><circle cx="43" cy="48" r="2" fill="#fff"/><circle cx="65" cy="48" r="2" fill="#fff"/></g>' +
+  '<path class="bruni-feliz" d="M35 51 q6 -7 12 0 M57 51 q6 -7 12 0" stroke="#1E2A44" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '<circle cx="33" cy="60" r="5" fill="#FF9DB0"/><circle cx="71" cy="60" r="5" fill="#FF9DB0"/><path d="M44 62 q8 8 16 0" stroke="#1E2A44" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>' +
+  '<span class="bruni-tema">' + ico(icono) + '</span></div>';
+/* Texto largo en pantallas anchas y corto en celulares chicos (se lee el visible). */
+const dosTextos = (largo, corto) => '<span class="t-largo">' + esc(largo) + '</span><span class="t-corto">' + esc(corto) + '</span>';
+const humorBruni = ok => { const b = document.querySelector('.ilus.bruni'); if (b) b.dataset.humor = ok ? 'feliz' : 'piensa'; };
 const catTinta = c => 'tinta-' + (CAT[c] || [0, 'amarillo'])[1];
 const CATEGORIAS = Object.keys(CAT).filter(c => BANCO.some(q => q.categoria === c));
 const DIF = { facil: 'Fácil', intermedio: 'Intermedio', avanzado: 'Avanzado' };
@@ -1073,14 +1273,14 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', diploma: 'medallas', test: 'progreso', camino: 'aprender', etapa: 'aprender', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
 
 /* ---------- vistas ---------- */
 const V = {};
-const vista = (id, html, titulo) => { document.title = (titulo ? titulo + ' · ' : '') + 'IQ Bruno Pokémon'; $('#main').innerHTML = html + pie(); };
+const vista = (id, html, titulo) => { document.title = (titulo ? titulo + ' · ' : '') + 'IQ Bruno Pokémon'; $('#main').innerHTML = html + pie(); const antes = document.body.classList.contains('jugando'), ahora = !!document.querySelector('#main .juego'); document.body.classList.toggle('jugando', ahora); if (antes && !ahora) window.scrollTo({ top: 0, behavior: 'instant' }); };
 const pie = () => '<footer class="pie"><p>' + esc(T.pie1) + '</p><p>' + esc(T.pie2) + ' <a href="https://pokeapi.co/">PokéAPI</a> · <a href="https://github.com/tcgdex/cards-database">TCGdex</a>. ' + esc(T.pie3) + '</p></footer>';
 const nivelHTML = () => {
   const nv = M.nivelDe(E.xp), pct = Math.round(nv.progreso * 100);
@@ -1132,7 +1332,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + testArea() + repasoArea() +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + caminoArea() + testArea() + repasoArea() +
     '<button class="area tinta-celeste" data-jugar="chicos">' + ico('estrella') + '<span><b>' + esc(T.modos.chicos[0]) + '</b><small>' + esc(T.modos.chicos[1]) + '</small></span></button>' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
@@ -1220,14 +1420,14 @@ V.partida = () => {
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
     '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' +
-    (silueta(q) ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
+    (silueta(q) ? '<span></span>' : '' + bruni(catIco(q.categoria)) + '') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
     (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
     (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' + (partida.opciones.chicos && nro === 1 && E.config.voz && vozDisponible() ? '<p class="chicos-nota">' + esc(T.chicosVoz) + '</p>' : '') +
-    '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
-    (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
-    respuestasHTML(q, letras) +
-    '<div id="devol" aria-live="polite"></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
+    '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + dosTextos(T.escuchar, T.escucharCorto) + '</button>' : '') +
+    (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + dosTextos(T.ayuda.replace('{n}', partida.ayudas), T.ayudaCorta.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div id="devol" aria-live="polite"></div></div></div>', T.preguntaN.replace('{i}', nro).replace('{n}', total));
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.id === 'b-salir') return confirmar(T.salirT, T.salirD, T.salirSi, () => { const ru = partida.ruleta; partida = null; location.hash = ru ? 'ruleta' : 'inicio'; });
@@ -1242,6 +1442,26 @@ V.partida = () => {
   if (partida.opciones.chicos && E.config.voz) hablar(leerPregunta(q, letras));  // lectura automática para los que recién aprenden a leer
 };
 
+/* Tras responder: el botón queda fijo abajo en celular y tablet, y se acerca la explicación si quedó fuera de la vista. */
+function verDevolucion() {
+  const b = $('#b-seguir'); if (!b) return; b.focus({ preventScroll: true });
+  const d = $('#devol .devolucion'); if (!d) return;
+  const barra = $('.acciones-juego'), fija = barra && getComputedStyle(barra).position === 'fixed';
+  const alto = window.innerHeight - (fija ? barra.offsetHeight : 0) - 12, r = d.getBoundingClientRect();
+  const suave = document.body.classList.contains('anim') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'smooth' : 'auto';
+  if (fija) {
+    if (r.top <= alto - 96) return;
+    let dy = r.top - Math.max(80, alto - r.height);
+    // que el encabezado del juego no quede a medias debajo de la barra superior (botones tapados a medias)
+    const cab = ($('.top') || {}).offsetHeight || 0, tope = r.top - cab - 8;
+    for (const el of document.querySelectorAll('#main .juego-top, #main .pregunta button')) {
+      const t = el.getBoundingClientRect(); if (t.top - dy < cab && t.bottom - dy > cab) dy = Math.min(Math.max(dy, t.bottom - cab + 2), tope);
+    }
+    window.scrollBy({ top: dy, behavior: suave }); return;
+  }
+  const s = b.getBoundingClientRect();  // en escritorio: que se vean el botón y, en lo posible, el comienzo de la explicación
+  if (s.bottom > window.innerHeight - 12) window.scrollBy({ top: Math.min(s.bottom - window.innerHeight + 24, r.top - 84), behavior: suave });
+}
 const rachaHTML = () => '<span class="pill racha" id="p-racha"' + (partida.racha >= 2 ? '' : ' hidden') + '>' + ico('racha') + esc(T.racha) + ' ' + num(partida.racha) + '</span>';
 function usarAyuda(q, boton) {
   if (partida.ayudas <= 0 || boton.disabled) return;
@@ -1285,17 +1505,22 @@ function elegir(q, k) {
     '<p>' + esc(q.explicacion) + (xpTxt ? ' <b>' + esc(xpTxt) + '</b>' : '') + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a> · ' + esc(T.verificada) + ' ' + esc(q.fechaVerificacion) + '</p>' +
     (partida.ruleta && r.correcta ? '<p class="gana-estrella">' + ico('estrella') + esc(T.ganasteEstrella.replace('{c}', seg(partida.ruleta).nombre)) + '</p>' : '') +
-    '<div class="fila"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
-    (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + esc(T.escucharExp) + '</button>' : '') + '</div></div>';
-  $('#b-seguir').focus();
+    '<div class="fila acciones-juego"><button class="btn" id="b-seguir">' + esc(sigTxt) + '</button>' +
+    (E.config.voz && vozDisponible() ? '<button class="btn suave" id="b-voz2">' + ico('voz') + dosTextos(T.escucharExp, T.escucharExpCorto) + '</button>' : '') + '</div></div>';
+  humorBruni(r.correcta); verDevolucion();
   if (partida.opciones.chicos && E.config.voz) hablar(titulo + '. ' + (r.correcta ? '' : T.laCorrecta + ': ' + q.opciones[q.correcta] + '. ') + q.explicacion);
 }
 
 let ultimoResultado = null;
 function terminar() {
+  let etapa = null;
+  if (partida.opciones.etapa !== undefined) {
+    const n = partida.opciones.etapa, ok = partida.respuestas.filter(r => r.correcta).length;
+    etapa = { n: n, aprobo: M.registrarEtapa(E, M.CAMINO[n].id, ok, hoy()) };
+  }
   const nuevas = M.terminarPartida(E, BANCO, null, partida.delDia, hoy());
   guardar();
-  ultimoResultado = { partida: partida, nuevas: nuevas, ruleta: false };
+  ultimoResultado = { partida: partida, nuevas: nuevas, ruleta: false, etapa: etapa };
   partida = null;
   location.hash = 'resultado';
 }
@@ -1367,6 +1592,14 @@ function volverRuleta() {
   } else { guardar(); location.hash = 'ruleta'; }
 }
 
+const etapaResHTML = et => {
+  if (!et) return '';
+  const sig = M.CAMINO[et.n + 1];
+  const txt = !et.aprobo ? T.etFalta : sig ? T.etAprobo.replace('{i}', et.n + 1).replace('{e}', sig.nombre) : T.etAproboFin;
+  return '<div class="tarjeta etapa-res ' + (et.aprobo ? 'aprobo' : 'falta') + '">' + ico(et.aprobo ? 'ok' : 'bombilla') + '<p><b>' + esc(txt) + '</b></p><div class="fila">' +
+    (et.aprobo && sig ? '<a class="btn" href="#etapa-' + (et.n + 1) + '">' + esc(T.etSigue.replace('{i}', et.n + 2)) + '</a>' : '') +
+    (!et.aprobo ? '<a class="btn" href="#etapa-' + et.n + '">' + esc(T.etRepetir) + '</a>' : '') + '<a class="btn sec" href="#camino">' + ico('mapa') + esc(T.etVolverCamino) + '</a></div></div>';
+};
 V.resultado = () => {
   if (!ultimoResultado) { location.replace('#inicio'); return; }
   const p = ultimoResultado.partida, ok = p.respuestas.filter(r => r.correcta).length, total = p.respuestas.length;
@@ -1374,6 +1607,7 @@ V.resultado = () => {
   const porId = id => BANCO.find(q => q.id === id);
   vista('resultado',
     '<div class="cab"><div><h1 id="t-res" tabindex="-1">' + esc(ultimoResultado.ruleta ? T.ruletaCompleta : ok === total ? T.resPerfecto : ok >= total / 2 ? T.resBien : T.resSigue) + '</h1><p class="muted">' + esc(T.resSub) + '</p></div></div>' +
+    etapaResHTML(ultimoResultado.etapa) +
     '<div class="marcador"><div class="dato tinta-verde"><b>' + ok + ' / ' + total + '</b><span>' + esc(T.aciertos) + '</span></div>' +
     '<div class="dato tinta-amarillo"><b>+' + num(p.xp) + '</b><span>' + esc(T.xpGanada) + '</span></div>' +
     '<div class="dato tinta-celeste"><b>' + num(aprendidas()) + '</b><span>' + esc(T.datosAprendidos) + '</span></div>' +
@@ -1402,6 +1636,7 @@ V.aprender = (param) => {
   if (!cat) {
     vista('aprender', '<div class="cab"><div><h1>' + esc(T.aprenderT) + '</h1><p class="muted">' + esc(T.aprenderSub) + '</p></div>' +
       '<div class="fila"><a class="btn sec" href="#enciclopedia">' + ico('enciclopedia') + esc(T.areas.enciclopedia[0]) + '</a><a class="btn sec" href="#colecciones">' + ico('colecciones') + esc(T.areas.colecciones[0]) + '</a></div></div>' +
+      '<div class="areas repaso-jugar">' + caminoArea() + '</div>' +
       '<div class="areas">' + CATEGORIAS.map(c => {
         const tot = BANCO.filter(q => q.categoria === c).length, ap = BANCO.filter(q => q.categoria === c && E.preguntas[q.id] && E.preguntas[q.id].aprendida).length;
         return '<a class="area ' + catTinta(c) + '" href="#aprender-' + CATEGORIAS.indexOf(c) + '">' + ico(catIco(c)) + '<span><b>' + esc(c) + '</b><small>' + esc(T.fichasN.replace('{n}', tot).replace('{a}', ap)) + '</small></span></a>';
@@ -1518,8 +1753,8 @@ V.duelo = () => {
     (silueta(q) ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     (E.config.voz && vozDisponible() ? '<div><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
-    respuestasHTML(q, letras) +
-    '<div id="devol" aria-live="polite"></div></div>', T.areas.amigos[0]);
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div id="devol" aria-live="polite"></div></div></div>', T.areas.amigos[0]);
   activarImagenes(); const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
@@ -1546,8 +1781,8 @@ function elegirDuelo(q, k) {
   $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(r.correcta ? T.bien[Math.floor(Math.random() * T.bien.length)] : T.casi) + '<span class="sr">.</span></h2>' +
     (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') + '<p>' + esc(q.explicacion) + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p>' +
-    '<div class="fila"><button class="btn" id="b-seguir">' + esc(r.terminado ? T.verGanador : T.siguienteTurno.replace('{n}', sig)) + '</button></div></div>';
-  $('#b-seguir').focus();
+    '<div class="fila acciones-juego"><button class="btn" id="b-seguir">' + esc(r.terminado ? T.verGanador : T.siguienteTurno.replace('{n}', sig)) + '</button></div></div>';
+  verDevolucion();
 }
 function resultadoDuelo() {
   const g = M.ganadorDuelo(duelo), porId = id => BANCO.find(x => x.id === id);
@@ -1595,6 +1830,40 @@ V.diploma = () => {
   $('#b-imprimir').onclick = () => { try { window.print(); } catch (e) { } };
 };
 
+/* ---------- Camino de aprendizaje desde cero ---------- */
+const caminoArea = () => {
+  const c = M.estadoCamino(E), act = c.find(x => x.estado === 'actual');
+  return '<a class="area tinta-verde" href="#camino">' + ico('mapa') + '<span><b>' + esc(T.caminoT) + '</b><small>' +
+    esc(act ? T.caminoVas.replace('{i}', act.indice + 1).replace('{n}', c.length).replace('{e}', act.nombre) : T.caminoListo) + '</small></span></a>';
+};
+V.camino = () => {
+  const c = M.estadoCamino(E), hechas = c.filter(x => x.estado === 'hecha').length;
+  const est = { hecha: T.etHecha, actual: T.etActual, bloqueada: T.etBloq };
+  vista('camino', '<div class="cab"><div><h1>' + esc(T.caminoT) + '</h1><p class="muted">' + esc(T.caminoSub) + '</p></div></div>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.caminoT) + '" aria-valuemin="0" aria-valuemax="' + c.length + '" aria-valuenow="' + hechas + '"><i style="width:' + Math.round(hechas / c.length * 100) + '%"></i></div>' +
+    '<ol class="camino">' + c.map(x => {
+      const cuerpo = '<span class="paso-num" aria-hidden="true">' + (x.estado === 'hecha' ? ico('ok') : x.estado === 'bloqueada' ? ico('candado') : x.indice + 1) + '</span><span><small>' + esc(T.etapaN.replace('{i}', x.indice + 1)) + ' · ' + esc(est[x.estado]) + '</small><b>' + esc(x.nombre) + '</b>' +
+        (x.mejor ? '<small>' + esc(T.etMejor.replace('{m}', x.mejor)) + '</small>' : '') + '</span>';
+      return '<li class="paso ' + x.estado + '"' + (x.estado === 'actual' ? ' aria-current="step"' : '') + '>' + (x.estado === 'bloqueada' ? '<div class="paso-in">' + cuerpo + '</div>' : '<a class="paso-in" href="#etapa-' + x.indice + '">' + cuerpo + '</a>') + '</li>';
+    }).join('') + '</ol>', T.caminoT);
+};
+V.etapa = (_, n) => {
+  const c = M.estadoCamino(E), x = c[n];
+  if (!x) { location.replace('#camino'); return; }
+  if (x.estado === 'bloqueada') {
+    vista('etapa', '<div class="cab"><div><h1>' + esc(T.etapaN.replace('{i}', n + 1) + ': ' + x.nombre) + '</h1><p>' + esc(T.etBloqTxt) + '</p></div></div><a class="btn" href="#camino">' + ico('mapa') + esc(T.etVolverCamino) + '</a>', x.nombre);
+    return;
+  }
+  const et = M.CAMINO[n], qs = M.etapaPreguntas(BANCO, et);
+  vista('etapa', '<div class="cab"><div><a class="btn suave" href="#camino">' + ico('atras') + esc(T.etVolverCamino) + '</a></div></div>' +
+    '<div class="cab"><div><p class="muted">' + esc(T.etapaN.replace('{i}', n + 1)) + ' · ' + esc(x.estado === 'hecha' ? T.etHecha : T.etActual) + '</p><h1>' + esc(x.nombre) + '</h1><p>' + esc(T.caminoIntros[et.id]) + '</p></div></div>' +
+    '<section aria-labelledby="t-fichas" style="display:grid;gap:14px"><h2 id="t-fichas">' + esc(T.etFichas) + '</h2><ol class="fichas fichas-camino">' + qs.map(q =>
+      '<li class="ficha"><span class="num">' + esc(q.subcategoria) + '</span><p>' + esc(M.textoFicha(q)) + '</p><p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p></li>').join('') + '</ol></section>' +
+    '<div class="fila"><button class="btn" id="b-etapa">' + ico('jugar') + esc(T.etDesafio) + '</button>' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz-f">' + ico('voz') + esc(T.escuchar) + '</button>' : '') + '</div>', x.nombre);
+  $('#b-etapa').onclick = () => empezar({ ids: M.mezclar(qs.map(q => q.id), Math.random), etapa: n }, 'camino');
+  const v = $('#b-voz-f'); if (v) v.onclick = () => hablar(T.caminoIntros[et.id] + ' ' + qs.map(q => M.textoFicha(q)).join(' '));
+};
+
 /* ---------- Test de conocimiento (día 1 y repeticiones para medir el avance) ---------- */
 let test = null;
 const testArea = () => {
@@ -1619,12 +1888,12 @@ V.test = () => {
   vista('test', '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
     '<div class="info"><span>' + esc(T.testT + ' · ' + T.preguntaN.replace('{i}', test.i + 1).replace('{n}', n)) + '</span>' +
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + test.i + '"><i style="width:' + Math.round(test.i / n * 100) + '%"></i></div></div></div>' +
-    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start"><div class="ilus">' + ico(catIco(q.categoria)) + '</div>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' + bruni(catIco(q.categoria)) + '' +
     '<div class="meta"><span class="pill">' + esc(nombreTema(p.tema)) + '</span></div></div>' +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     (E.config.voz && vozDisponible() ? '<div class="fila"><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
-    respuestasHTML(q, letras) +
-    '<div class="fila"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div>', T.testT);
+    '<div class="juego-lado">' + respuestasHTML(q, letras) +
+    '<div class="fila acciones-juego"><button class="btn" id="b-tsig"' + (elegida === undefined ? ' disabled' : '') + '>' + esc(test.i + 1 >= n ? T.testVerRes : T.testSiguiente) + '</button></div></div></div>', T.testT);
   const marcar = k => document.querySelectorAll('.resp').forEach(b => { const si = +b.dataset.k === k; b.classList.toggle('elegida', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); b.querySelector('.estado').textContent = si ? T.testElegida : ''; });
   document.querySelectorAll('.resp').forEach(b => b.setAttribute('aria-pressed', 'false'));
   if (elegida !== undefined) marcar(elegida);
@@ -1720,7 +1989,7 @@ function render() {
   if (nombre !== 'partida' && vozDisponible()) try { speechSynthesis.cancel(); } catch (e) { }
   $('#main').onclick = null;
   pintarMarco(nombre);
-  V[nombre](param);
+  V[nombre](param, m && m[2] !== undefined ? +m[2] : null);
   if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo' && !(nombre === 'test' && test)) { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
   render.previo = nombre;
 }

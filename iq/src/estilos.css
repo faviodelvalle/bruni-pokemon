@@ -360,3 +360,120 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
 .evol-tabla{width:100%;border-collapse:collapse;font-size:1rem}
 .evol-tabla th,.evol-tabla td{padding:8px 6px;border-bottom:2px solid var(--line);text-align:left}
 .evol-tabla td .ico{width:1.1em;height:1.1em;color:var(--ok);vertical-align:-.15em}
+
+/* ---------- Camino de aprendizaje ---------- */
+.camino{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:paso}
+.paso-in{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 16px;border-radius:20px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+.paso-in b{display:block;font:600 1.15rem Fredoka,Nunito,sans-serif}
+.paso-in small{display:block;font-size:.875rem;font-weight:700;color:var(--muted)}
+.paso-num{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 1.2rem Fredoka,Nunito,sans-serif;border:2px solid var(--ink);background:var(--bg)}
+.paso-num .ico{width:24px;height:24px}
+.paso.hecha .paso-in{border-color:var(--ok);background:var(--ok-bg)}
+.paso.actual .paso-in{border:3px solid var(--ink);background:var(--amarillo)}
+.paso.bloqueada .paso-in{border-style:dashed}
+.etapa-res{display:grid;gap:10px;justify-items:start}
+.etapa-res > .ico{width:36px;height:36px}
+.etapa-res.aprobo{border-color:var(--ok);background:var(--ok-bg)}
+
+/* ---------- Tanda 11: Bruni animado y pantalla de juego compacta ---------- */
+.pregunta .ilus.bruni{position:relative;background:radial-gradient(circle at 35% 28%,#FFFFFF 0,var(--surface) 70%);overflow:visible}
+.bruni-svg{width:78%;height:78%;overflow:visible;filter:drop-shadow(0 3px 0 rgba(30,42,68,.18))}
+.bruni-tema{position:absolute;right:-8px;bottom:-8px;width:38px;height:38px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);display:grid;place-items:center}
+.pregunta .ilus .bruni-tema .ico{width:22px;height:22px}
+.bruni-feliz{opacity:0}
+.bruni[data-humor=feliz] .bruni-feliz{opacity:1}
+.bruni[data-humor=feliz] .bruni-ojos{opacity:0}
+.bruni-cuerpo,.bruni-ojos,.bruni-sombra{transform-box:fill-box;transform-origin:center}
+@keyframes bruni-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes bruni-sombra{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.8)}}
+@keyframes bruni-parpadea{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes bruni-salta{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14px) scale(1.06)}60%{transform:translateY(0) scale(.96,1.04)}}
+@keyframes bruni-piensa{0%,100%{transform:rotate(0)}35%{transform:rotate(-10deg)}70%{transform:rotate(6deg)}}
+.anim .bruni-cuerpo{animation:bruni-flota 3s ease-in-out infinite}
+.anim .bruni-sombra{animation:bruni-sombra 3s ease-in-out infinite}
+.anim .bruni-ojos{animation:bruni-parpadea 4.5s infinite}
+.anim .bruni[data-humor=feliz] .bruni-cuerpo{animation:bruni-salta .7s ease-out 2}
+.anim .bruni[data-humor=piensa] .bruni-cuerpo{animation:bruni-piensa .8s ease-in-out 1}
+@media (prefers-reduced-motion:reduce){.anim .bruni-cuerpo,.anim .bruni-sombra,.anim .bruni-ojos,.anim .bruni[data-humor] .bruni-cuerpo{animation:none}}
+
+/* Modo juego: en celular y tablet se ocultan las pestañas y «Siguiente» queda fijo abajo, siempre a mano. */
+@keyframes aparece-suave{from{opacity:0}to{opacity:1}}
+@media (max-width:1023px){
+ body.jugando .tabs{display:none}
+ body.jugando main{padding-top:12px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body.jugando .devolucion.aparece{animation-name:aparece-suave}
+ body.jugando .acciones-juego{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;flex-wrap:nowrap;gap:10px;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -6px 18px rgba(30,42,68,.12);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+ body.jugando .acciones-juego .btn{flex:1 1 0;min-width:0;min-height:56px;padding:8px 14px}
+ body.jugando .acciones-juego .btn.suave{flex:0 1 auto}
+}
+@media (max-width:767px){
+ body.jugando main{gap:16px}
+ .juego{gap:10px}
+ .juego-top{gap:8px}
+ .juego-top .info span{font-size:.9375rem}
+ .pregunta{gap:10px;padding:14px;border-radius:22px}
+ .pregunta .ilus{width:64px;height:64px;border-radius:20px}
+ .pregunta .ilus .ico{width:38px;height:38px}
+ .bruni-tema{width:30px;height:30px;right:-7px;bottom:-7px}
+ .pregunta .ilus .bruni-tema .ico{width:18px;height:18px}
+ .pregunta h1{font-size:clamp(1.2rem,5.4vw,1.5rem);line-height:1.25}
+ .pregunta .fila{gap:8px}
+ .pregunta .fila .btn{min-height:48px;padding:6px 14px;font-size:.9375rem;gap:6px}
+ .respuestas{gap:8px}
+ .resp{min-height:54px;padding:8px 12px;gap:10px;font-size:1.0625rem;border-radius:16px}
+ .resp .letra{width:32px;height:32px;border-radius:10px}
+ .resp.apagada{min-height:48px;padding-block:4px}
+ .devolucion{padding:14px 16px;gap:8px;border-radius:18px}
+ .devolucion h2 .ico{width:26px;height:26px}
+ .modo-chicos .pregunta h1{font-size:clamp(1.45rem,6.4vw,1.9rem)}
+ .modo-chicos .resp{min-height:64px;font-size:1.25rem}
+ .modo-chicos .resp .letra{width:40px;height:40px}
+}
+.t-corto{display:none}
+@media (max-width:479px){.t-largo{display:none}.t-corto{display:inline}}
+@media (max-width:1023px){ body.jugando .volver-bruni{display:none} }
+@media (max-width:767px){
+ .juego-top{flex-wrap:nowrap}
+ .juego-top .info{flex:1 1 auto;min-width:0}
+ .juego-top .info span{font-size:.875rem;line-height:1.25}
+ .juego-top .pill{flex:none;padding:4px 10px;font-size:.875rem}
+ .juego-top .pill .ico{width:18px;height:18px}
+ .pregunta .fila .btn{flex:1 1 auto}
+}
+@media (max-width:767px){
+ .pregunta > .fila:first-child{flex-wrap:nowrap}
+ .pregunta > .fila:first-child .meta{justify-content:flex-end;min-width:0}
+ .pregunta .meta .pill{padding:4px 10px;font-size:.875rem}
+}
+@media (max-width:767px) and (max-height:620px){
+ .pregunta{padding:12px;gap:8px}
+ .pregunta .ilus{width:52px;height:52px;border-radius:16px}
+ .bruni-tema{width:26px;height:26px}
+ .pregunta .ilus .bruni-tema .ico{width:16px;height:16px}
+ .pregunta h1{font-size:clamp(1.125rem,5vw,1.3rem)}
+ .respuestas{gap:6px}
+ .resp{min-height:50px;padding-block:6px}
+ .resp .letra{width:30px;height:30px}
+}
+/* Escritorio: panel ampliado, la pregunta a la izquierda y las respuestas a la derecha. */
+@media (min-width:1024px){
+ .juego{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:24px}
+ .juego > *{grid-column:1/-1}
+ .juego > .pregunta{grid-column:1}
+ .juego > .juego-lado{grid-column:2}
+ .juego-lado .respuestas{grid-template-columns:minmax(0,1fr)}
+ .juego-lado .respuestas.con-imagenes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .juego > .pregunta{position:sticky;top:calc(90px + env(safe-area-inset-top,0px))}
+}
+.juego-lado{display:grid;gap:inherit;align-content:start}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
+ .juego{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:16px}
+ .juego > *{grid-column:1/-1}
+ .juego > .pregunta{grid-column:1;padding:12px;gap:8px}
+ .juego > .juego-lado{grid-column:2}
+ .juego-lado .respuestas{grid-template-columns:minmax(0,1fr);gap:6px}
+ .juego-lado .respuestas.con-imagenes{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .juego-lado .resp{min-height:48px;padding-block:4px}
+ .pregunta h1{font-size:1.2rem}
+ body.jugando main{padding-top:8px}
+}

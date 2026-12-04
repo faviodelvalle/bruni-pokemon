@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'test', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'camino', 'etapa', 'etapa-bloqueada', 'test', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'diploma', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -33,7 +33,7 @@ async function revisar(p, etiqueta) {
     for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
       const [a, A] = cajas[i], [b, B] = cajas[j];
       if (a.contains(b) || b.contains(a)) continue;
-      const fx = getComputedStyle(a).position === 'fixed' || getComputedStyle(b).position === 'fixed' || a.closest('.tabs') || b.closest('.tabs') || a.closest('.top') || b.closest('.top');
+      const fx = getComputedStyle(a).position === 'fixed' || getComputedStyle(b).position === 'fixed' || a.closest('.tabs') || b.closest('.tabs') || a.closest('.top') || b.closest('.top') || a.closest('.acciones-juego') || b.closest('.acciones-juego');  // capas fijas: el contenido pasa por debajo y main deja lugar para verlo
       if (fx) continue;
       const ix = Math.min(A.right, B.right) - Math.max(A.left, B.left), iy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
       if (ix > 2 && iy > 2) sup.push((a.textContent || '').trim().slice(0, 14) + ' / ' + (b.textContent || '').trim().slice(0, 14));
@@ -64,6 +64,8 @@ async function irA(p, v) {
     for (let i = 1; i < 6; i++) { await p.click('#b-seguir'); await p.click('.resp >> nth=0'); }
     await p.click('#b-seguir'); await p.waitForSelector('#t-res'); return;
   }
+  if (v === 'etapa') { await p.goto(URL + '#inicio'); await p.goto(URL + '#etapa-0'); await p.waitForSelector('.fichas-camino'); return; }
+  if (v === 'etapa-bloqueada') { await p.goto(URL + '#inicio'); await p.goto(URL + '#etapa-5'); return; }
   if (v.startsWith('test') || v === 'progreso-evol') {
     await p.goto(URL + '#inicio'); await p.goto(URL + '#test');
     if (v === 'test') return;
@@ -119,7 +121,9 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (v === 'respondida' || v === 'chicos-respondida') registrar(await p.evaluate(() => { const r = document.querySelector('#b-seguir').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), `${extra}${w}x${h} ${v}: «Siguiente» a la vista sin deslizar`);
+    if (v === 'partida' && w < 1024) registrar(await p.evaluate(() => getComputedStyle(document.querySelector('.tabs')).display === 'none'), `${extra}${w}x${h} partida: modo juego sin pestañas`);
+    if (['inicio', 'camino', 'etapa', 'test-pregunta', 'test-resultado', 'progreso-evol', 'elegir', 'elegir-respondida', 'chicos', 'chicos-respondida', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia', 'diploma'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -214,6 +218,25 @@ async function funcional(nav) {
   await p.goto(URL + '#jugar'); await p.click('label.radio:has(input[value="chicos"])');
   registrar(await p.locator('#fs-dif[disabled]').count() === 1 && await p.locator('#fs-cat[disabled]').count() === 1, 'chicos: en Jugar se bloquean dificultad y categoría');
   registrar(!(await p.locator('#b-empezar').isDisabled()), 'chicos: se puede empezar desde Jugar');
+  // Camino de aprendizaje: la etapa 1 está abierta, la 2 cerrada; con 4 de 5 se abre la siguiente
+  await p.goto(URL + '#inicio'); await p.click('a.area[href="#camino"]'); await p.waitForSelector('.camino');
+  registrar(await p.locator('.paso.actual').count() === 1 && await p.locator('.paso.bloqueada').count() === 7, 'camino: 1 etapa abierta y 7 cerradas');
+  await p.goto(URL + '#etapa-1'); registrar((await p.locator('main').innerText()).includes('todavía está cerrada'), 'camino: la etapa 2 no se abre por link');
+  await p.goto(URL + '#camino'); await p.click('.paso.actual a'); await p.waitForSelector('.fichas-camino');
+  registrar(await p.locator('.fichas-camino .ficha').count() === 5 && !(await p.locator('.fichas-camino').innerText()).includes('La respuesta es'), 'camino: 5 fichas limpias');
+  for (const meta of [3, 5]) {
+    await p.click('#b-etapa');
+    for (let i = 0; i < 5; i++) {
+      await p.waitForSelector('.resp:not([disabled])');
+      const k = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const o = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); return IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === o.join()).correcta; });
+      await p.click(`.resp[data-k="${i < meta ? k : (k + 1) % (await p.locator('.resp').count())}"]`); await p.click('#b-seguir');
+    }
+    await p.waitForSelector('.etapa-res');
+    if (meta === 3) { registrar(await p.locator('.etapa-res.falta').count() === 1, 'camino: con 3 de 5 no se aprueba'); await revisar(p, 'camino 390 resultado etapa'); await p.click('.etapa-res a[href="#etapa-0"]'); await p.waitForSelector('#b-etapa'); }
+    else registrar((await p.locator('.etapa-res.aprobo').innerText()).includes('La Pokédex'), 'camino: con 5 de 5 se aprueba y se abre La Pokédex');
+  }
+  await p.click('.etapa-res a[href="#etapa-1"]'); await p.waitForSelector('.fichas-camino');
+  await p.goto(URL + '#camino'); registrar(await p.locator('.paso.hecha').count() === 1 && await p.locator('.paso.bloqueada').count() === 6, 'camino: queda 1 superada y la 2 abierta');
   // Test de conocimiento: el día 1 se ofrece en el inicio, no suma XP y la evolución se ve en Progreso
   await p.goto(URL + '#inicio');
   registrar((await p.locator('a.area[href="#test"]').innerText()).includes('Test del día 1'), 'test: el inicio ofrece el test del día 1');

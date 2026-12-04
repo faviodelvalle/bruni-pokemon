@@ -41,6 +41,7 @@
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
       duelos: 0,              // duelos en familia terminados
+      camino: {},             // camino de aprendizaje: etapa -> {mejor, aprobada (fecha)}
       tests: [],              // tests de conocimiento: {fecha, aciertos, total, temas:{id:[ok,total]}, ids}
       repasos: 0,             // preguntas falladas que el chico terminó de repasar (pasaron las 3 cajas)
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
@@ -61,6 +62,7 @@
     e.ruletas = Math.max(0, Number(e.ruletas) || 0);
     e.repasos = Math.max(0, Number(e.repasos) || 0);
     if (!Array.isArray(e.tests)) e.tests = [];
+    if (!e.camino || typeof e.camino !== 'object') e.camino = {};
     /* Estados anteriores al repaso: las falladas que todavía no salieron bien entran a la caja 0. */
     for (var id in e.preguntas) { var p = e.preguntas[id]; if (p && p.fallos > 0 && !p.aprendida && p.caja === undefined) { p.caja = 0; p.repasar = null; } }
     return e;
@@ -213,6 +215,8 @@
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen && q.imagen.modo === 'silueta'; }); } },
     { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
       cuenta: function (e) { return e.duelos || 0; } },
+    { id: 'camino-completo', nombre: 'Camino completo', meta: 8, pista: 'Superá las 8 etapas del camino de aprendizaje.',
+      cuenta: function (e) { var c = e.camino || {}; return Object.keys(c).filter(function (k) { return c[k] && c[k].aprobada; }).length; } },
     { id: 'me-supere', nombre: 'Me superé', meta: 1, pista: 'Repetí el test de conocimiento y sacá más que la primera vez.',
       cuenta: function (e) { var t = e.tests || []; return t.length >= 2 && t[t.length - 1].aciertos > t[0].aciertos ? 1 : 0; } },
     { id: 'memoria-bruni', nombre: 'Memoria de Bruni', meta: 5, pista: 'Terminá de repasar 5 preguntas que habías fallado.',
@@ -281,6 +285,52 @@
   function ganadorDuelo(d) {
     var a = d.jugadores[0].puntos, b = d.jugadores[1].puntos;
     return a === b ? -1 : (a > b ? 0 : 1);
+  }
+
+  /* Camino de aprendizaje desde cero: 8 etapas en orden. Cada etapa toma 5 preguntas fáciles ya verificadas del banco
+     (repartidas entre sus subtemas); sus explicaciones son las fichas y las mismas preguntas forman el mini desafío.
+     Con 4 de 5 se aprueba la etapa y se desbloquea la siguiente. */
+  var CAMINO = [
+    { id: 'origen', nombre: '¿Qué es Pokémon?', temas: [['Historia Pokémon', 'Cómo nació Pokémon'], ['Historia Pokémon', 'Primeros juegos']] },
+    { id: 'pokedex', nombre: 'La Pokédex', temas: [['Conocé los Pokémon', 'Pokédex Nacional'], ['Conocé los Pokémon', 'Clasificación']] },
+    { id: 'tipos', nombre: 'Los tipos', temas: [['Tipos y habilidades', 'Tipo del Pokémon'], ['Tipos y habilidades', 'Pokémon iniciales']] },
+    { id: 'fuerzas', nombre: 'Fortalezas y debilidades', temas: [['Tipos y habilidades', 'Fortalezas y debilidades'], ['Tipos y habilidades', 'Inmunidades']] },
+    { id: 'evoluciones', nombre: 'Evoluciones', temas: [['Evoluciones', '¿En qué evoluciona?'], ['Evoluciones', 'Pokémon bebé'], ['Evoluciones', 'Evoluciones de Eevee']] },
+    { id: 'mundo', nombre: 'Generaciones y regiones', temas: [['Generaciones', 'Debut'], ['Generaciones', 'Números'], ['Regiones', 'Región principal']] },
+    { id: 'curiosos', nombre: 'Dónde viven y datos curiosos', temas: [['Datos curiosos Pokémon', 'Hábitat'], ['Datos curiosos Pokémon', 'Comparaciones'], ['Datos curiosos Pokémon', 'Clasificaciones especiales']] },
+    { id: 'historia', nombre: 'Videojuegos y cartas', temas: [['Historia Pokémon', 'Videojuegos'], ['Colecciones de cartas', 'Colecciones especiales'], ['Colecciones de cartas', 'Historia']] }
+  ];
+  var CAMINO_N = 5, CAMINO_APRUEBA = 4;
+  function etapaPreguntas(banco, etapa) {
+    var grupos = etapa.temas.map(function (t) {
+      var pool = banco.filter(function (q) { return !q.imagen && q.categoria === t[0] && q.subcategoria === t[1]; });
+      var orden = { facil: 0, intermedio: 1, avanzado: 2 };
+      return pool.sort(function (a, b) { return (orden[a.dificultad] - orden[b.dificultad]) || (a.id < b.id ? -1 : 1); });
+    });
+    var res = [], vistos = {};
+    for (var k = 0; res.length < CAMINO_N && k < 80; k++) grupos.forEach(function (g) {
+      var q = g[k]; if (!q || res.length >= CAMINO_N) return;
+      var clave = textoFicha(q).slice(0, 50);  // dos preguntas con el mismo dato darían dos fichas iguales
+      if (vistos[clave]) return; vistos[clave] = 1; res.push(q);
+    });
+    return res;
+  }
+  /* Texto de la ficha: la explicación sin el «La respuesta es …» del principio (en la ficha no hay pregunta). */
+  function textoFicha(q) { return String(q.explicacion).replace(/^La respuesta es «[^»]*»\. /, '').replace(/^(Sí|No)\. /, ''); }
+  function estadoCamino(estado) {
+    var c = estado.camino || {}, abierta = true;
+    return CAMINO.map(function (et, i) {
+      var r = c[et.id] || {}, st = r.aprobada ? 'hecha' : (abierta ? 'actual' : 'bloqueada');
+      if (!r.aprobada) abierta = false;
+      return { indice: i, id: et.id, nombre: et.nombre, estado: st, mejor: r.mejor || 0 };
+    });
+  }
+  function registrarEtapa(estado, id, aciertos, fecha) {
+    var c = estado.camino || (estado.camino = {}), r = c[id] || (c[id] = { mejor: 0, aprobada: null });
+    r.mejor = Math.max(r.mejor, aciertos);
+    var aprobo = aciertos >= CAMINO_APRUEBA;
+    if (aprobo && !r.aprobada) r.aprobada = fecha;
+    return aprobo;
   }
 
   /* Test de conocimiento: 12 preguntas, 2 por cada tema de la ruleta (una fácil y una intermedia),
@@ -391,6 +441,6 @@
     sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
-    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
+    terminarPartida: terminarPartida, estadisticas: estadisticas, diploma: diploma, nuevoTest: nuevoTest, CAMINO: CAMINO, CAMINO_APRUEBA: CAMINO_APRUEBA, etapaPreguntas: etapaPreguntas, textoFicha: textoFicha, estadoCamino: estadoCamino, registrarEtapa: registrarEtapa, terminarTest: terminarTest, evolucionTests: evolucionTests, REPASO_DIAS: REPASO_DIAS, repasoPendiente: repasoPendiente, resumenRepaso: resumenRepaso, desafioDelDia: desafioDelDia, validarBanco: validarBanco
   };
 });

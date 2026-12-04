@@ -218,5 +218,19 @@ t('test de conocimiento: 12 preguntas, 2 por tema, sin imágenes y distintas en 
   assert.strictEqual(Object.values(ev.temas).reduce((s, x) => s + x.total, 0), 12);
   assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'me-supere'));
 });
+t('camino de aprendizaje: 8 etapas de 5 preguntas sin imágenes, en orden y con desbloqueo', () => {
+  assert.strictEqual(M.CAMINO.length, 8);
+  const vistas = new Set();
+  M.CAMINO.forEach(et => { const l = M.etapaPreguntas(B, et); assert.strictEqual(l.length, 5, et.id); assert.ok(l.every(q => !q.imagen && !vistas.has(q.id)), et.id); l.forEach(q => vistas.add(q.id));
+    assert.ok(l.filter(q => q.dificultad === 'facil').length >= 3, et.id + ' casi todas fáciles'); });
+  const e = M.estadoInicial();
+  assert.deepStrictEqual(M.estadoCamino(e).map(x => x.estado), ['actual', 'bloqueada', 'bloqueada', 'bloqueada', 'bloqueada', 'bloqueada', 'bloqueada', 'bloqueada']);
+  assert.strictEqual(M.registrarEtapa(e, 'origen', 3, '2026-12-04'), false); assert.strictEqual(M.estadoCamino(e)[1].estado, 'bloqueada');
+  assert.strictEqual(M.registrarEtapa(e, 'origen', 4, '2026-12-04'), true);
+  assert.deepStrictEqual(M.estadoCamino(e).slice(0, 3).map(x => x.estado), ['hecha', 'actual', 'bloqueada']);
+  M.CAMINO.forEach(et => M.registrarEtapa(e, et.id, 5, '2026-12-05'));
+  assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'camino-completo'));
+  assert.strictEqual(e.camino.origen.aprobada, '2026-12-04', 'conserva la primera fecha');
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);
