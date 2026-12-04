@@ -130,7 +130,7 @@ function pintarMarco(vista) {
   const nv = M.nivelDe(E.xp);
   $('#chip').innerHTML = ico('estrella') + '<span><span class="ancho">' + esc(nv.actual.nombre) + ' · </span>' + num(E.xp) + ' XP</span>';
   $('#chip').setAttribute('aria-label', T.verProgreso + ': ' + nv.actual.nombre + ', ' + E.xp + ' XP');
-  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', desafios: 'jugar', amigos: 'jugar' }[vista];
+  const base = { partida: 'jugar', resultado: 'jugar', ruleta: 'jugar', enciclopedia: 'aprender', colecciones: 'aprender', ajustes: '', desafios: 'jugar', amigos: 'jugar', duelo: 'jugar' }[vista];
   const act = base === undefined ? vista : base;
   $('#tabs').innerHTML = TABS.map(t => '<a href="#' + t[0] + '"' + (t[0] === act ? ' aria-current="page"' : '') + '>' + ico(t[1]) + '<span>' + esc(t[2]) + '</span></a>').join('');
 }
@@ -173,7 +173,7 @@ V.inicio = () => {
     '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
-      (a[0] === 'amigos' ? '<span class="pill pronto">' + esc(T.pronto) + '</span>' : '') + '</a>').join('') + '</div></section>' +
+      '</a>').join('') + '</div></section>' +
     '<section aria-labelledby="t-cats" style="display:grid;gap:14px"><h2 id="t-cats">' + esc(T.categorias) + '</h2><div class="cats">' +
     CATEGORIAS.map(c => '<button class="cat" data-cat="' + esc(c) + '">' + ico(catIco(c)) + esc(c) + '</button>').join('') + '</div></section>' +
     '<section aria-labelledby="t-ult" style="display:grid;gap:14px"><h2 id="t-ult">' + esc(T.ultimos) + '</h2>' +
@@ -485,7 +485,7 @@ V.desafios = () => {
     '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + esc(T.ruletaT) + '</h2><p>' + esc(T.ruletaCorto) + '</p><a class="btn" href="#ruleta">' + ico('ruleta') + esc(T.ruletaIr) + '</a></div>' +
     '<div class="tarjeta tinta-celeste" style="display:grid;gap:12px"><h2>' + esc(T.modos.combinado[0]) + '</h2><p>' + esc(T.modos.combinado[1]) + '</p><button class="btn" data-d="comb">' + ico('jugar') + esc(T.empezar) + '</button></div>' +
     '<div class="tarjeta tinta-rojo" style="display:grid;gap:12px"><h2>' + esc(T.modos.cartas[0]) + '</h2><p>' + esc(T.modos.cartas[1]) + '</p><button class="btn" data-d="cartas">' + ico('jugar') + esc(T.empezar) + '</button></div>' +
-    '<div class="tarjeta" style="display:grid;gap:12px"><h2>' + esc(T.areas.amigos[0]) + '</h2><p>' + esc(T.amigosCorto) + '</p><a class="btn sec" href="#amigos">' + ico('candado') + esc(T.verMas) + '</a></div></div>', T.areas.desafios[0]);
+    '<div class="tarjeta" style="display:grid;gap:12px"><h2>' + esc(T.areas.amigos[0]) + '</h2><p>' + esc(T.amigosCorto) + '</p><a class="btn" href="#amigos">' + ico('amigos') + esc(T.empezar) + '</a></div></div>', T.areas.desafios[0]);
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.d === 'dia') empezar({ ids: dia }, 'dia', true);
@@ -494,9 +494,89 @@ V.desafios = () => {
   };
 };
 
-V.amigos = () => vista('amigos', '<div class="cab"><div><h1>' + esc(T.areas.amigos[0]) + '</h1><p class="muted">' + esc(T.amigosSub) + '</p></div></div>' +
-  '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + ico('candado') + ' ' + esc(T.amigosSeguro) + '</h2><ul class="saber">' + T.amigosReglas.map(r => '<li>' + ico('ok') + '<span>' + esc(r) + '</span></li>').join('') + '</ul></div>' +
-  '<a class="btn sec" href="#desafios" style="justify-self:start">' + ico('desafios') + esc(T.irDesafios) + '</a>', T.areas.amigos[0]);
+/* ---------- Duelo en familia: dos jugadores, un dispositivo, por turnos ---------- */
+let duelo = null, nombresDuelo = ['', ''];
+V.amigos = () => {
+  const radio = (name, val, txt, chk) => '<label class="radio"><input type="radio" name="' + name + '" value="' + esc(val) + '"' + (chk ? ' checked' : '') + '><span class="marca-r"></span><span><b>' + esc(txt) + '</b></span></label>';
+  vista('amigos', '<div class="cab"><div><h1>' + esc(T.areas.amigos[0]) + '</h1><p class="muted">' + esc(T.dueloSub) + '</p></div></div>' +
+    '<form id="f-duelo" class="grid" style="gap:24px" novalidate><div class="grid dos duelo-jug">' +
+    [0, 1].map(k => '<label class="campo jug-' + k + '" for="d-n' + k + '">' + esc(T.apodoDe.replace('{n}', k ? T.jugador2 : T.jugador1)) +
+      '<input id="d-n' + k + '" maxlength="20" autocomplete="off" value="' + esc(nombresDuelo[k]) + '" placeholder="' + esc(k ? T.jugador2 : T.jugador1) + '"></label>').join('') + '</div>' +
+    '<fieldset><legend>' + esc(T.porJugador) + '</legend><div class="segm">' + [3, 5, 10].map(n => radio('n', n, String(n), n === 5)).join('') + '</div></fieldset>' +
+    '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], false)).join('') + '</div></fieldset>' +
+    '<p class="muted">' + esc(T.dueloNoXP) + '</p>' +
+    '<div class="fila"><button class="btn grande" type="submit" id="b-duelo">' + ico('amigos') + esc(T.empezarDuelo) + '</button></div></form>' +
+    '<div class="tarjeta tinta-verde" style="display:grid;gap:12px"><h2>' + ico('candado') + ' ' + esc(T.amigosSeguro) + '</h2><ul class="saber">' + T.amigosReglas.map(r => '<li>' + ico('ok') + '<span>' + esc(r) + '</span></li>').join('') + '</ul></div>', T.areas.amigos[0]);
+  $('#f-duelo').onsubmit = ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    nombresDuelo = [M.limpiarAlias($('#d-n0').value), M.limpiarAlias($('#d-n1').value)];
+    const o = { porJugador: +fd.get('n'), dificultad: fd.get('dif'), modo: 'combinado' };
+    if (!navigator.onLine) o.sinImagenes = true;
+    duelo = M.nuevoDuelo(BANCO, [nombresDuelo[0] || T.jugador1, nombresDuelo[1] || T.jugador2], o);
+    duelo.respondida = false;
+    location.hash = 'duelo';
+  };
+};
+const marcadorDuelo = () => '<div class="duelo-marcador">' + duelo.jugadores.map((j, k) => '<div class="dj jug-' + k + (k === M.turnoDuelo(duelo) && !duelo.respondida && duelo.i < duelo.preguntas.length ? ' activo' : '') + '"><b>' + esc(j.nombre) + '</b><span>' + num(j.puntos) + ' ' + esc(j.puntos === 1 ? T.punto : T.puntos) + '</span></div>').join('') + '</div>';
+V.duelo = () => {
+  if (!duelo) { location.replace('#amigos'); return; }
+  if (duelo.i >= duelo.preguntas.length && !duelo.respondida) return resultadoDuelo();
+  const idx = duelo.respondida ? duelo.i - 1 : duelo.i, q = duelo.preguntas[idx], k = idx % 2, jug = duelo.jugadores[k];
+  const letras = q.tipo === 'vf' ? ['V', 'F'] : ['A', 'B', 'C', 'D'];
+  vista('duelo', '<div class="juego"><div class="juego-top"><button class="btn-ico" id="b-salir" aria-label="' + esc(T.salir) + '">' + ico('atras') + '</button>' +
+    '<div class="info"><span>' + esc(T.preguntaN.replace('{i}', idx + 1).replace('{n}', duelo.preguntas.length)) + '</span>' +
+    '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + duelo.preguntas.length + '" aria-valuenow="' + idx + '"><i style="width:' + Math.round(idx / duelo.preguntas.length * 100) + '%"></i></div></div></div>' +
+    marcadorDuelo() +
+    '<p class="turno jug-' + k + '">' + ico('amigos') + esc(T.turnoDe.replace('{n}', jug.nombre)) + '</p>' +
+    '<section class="pregunta ' + catTinta(q.categoria) + '" aria-labelledby="enun"><div class="meta"><span class="pill">' + esc(q.categoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span></div>' +
+    (q.imagen ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
+    '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
+    (E.config.voz && vozDisponible() ? '<div><button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button></div>' : '') + '</section>' +
+    '<ul class="respuestas" aria-label="' + esc(T.respuestas) + '">' + q.opciones.map((o, n) => '<li><button class="resp" data-k="' + n + '"><span class="letra" aria-hidden="true">' + letras[n] + '</span><span class="txt">' + esc(o) + '</span><span class="estado"></span></button></li>').join('') + '</ul>' +
+    '<div id="devol" aria-live="polite"></div></div>', T.areas.amigos[0]);
+  const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
+  $('#main').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'b-salir') return confirmar(T.salirT, T.salirDueloD, T.salirSi, () => { duelo = null; location.hash = 'amigos'; });
+    if (b.id === 'b-voz') return hablar(q.enunciado + '. ' + q.opciones.map((o, n) => letras[n] + ': ' + o).join('. '));
+    if (b.id === 'b-seguir') { duelo.respondida = false; render(); return; }
+    if (b.classList.contains('resp') && !b.disabled && !duelo.respondida) elegirDuelo(q, +b.dataset.k);
+  };
+  window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
+};
+function elegirDuelo(q, k) {
+  const r = M.responderDuelo(duelo, k);
+  duelo.respondida = true;
+  sonar(r.correcta);
+  document.querySelectorAll('.resp').forEach(b => {
+    const j = +b.dataset.k; b.disabled = true; b.setAttribute('aria-disabled', 'true');
+    if (j === q.correcta) { b.classList.add('es-ok'); b.querySelector('.estado').innerHTML = ico('ok') + esc(T.correcta); }
+    else if (j === k) { b.classList.add('es-mal'); b.querySelector('.estado').innerHTML = ico('mal') + esc(T.tuRespuesta); }
+    else b.classList.add('apagada');
+  });
+  const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
+  const m = document.querySelector('.duelo-marcador'); if (m) m.outerHTML = marcadorDuelo();
+  const sig = duelo.jugadores[M.turnoDuelo(duelo)].nombre;
+  $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(r.correcta ? T.bien[Math.floor(Math.random() * T.bien.length)] : T.casi) + '<span class="sr">.</span></h2>' +
+    (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') + '<p>' + esc(q.explicacion) + '</p>' +
+    '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p>' +
+    '<div class="fila"><button class="btn" id="b-seguir">' + esc(r.terminado ? T.verGanador : T.siguienteTurno.replace('{n}', sig)) + '</button></div></div>';
+  $('#b-seguir').focus();
+}
+function resultadoDuelo() {
+  const g = M.ganadorDuelo(duelo), porId = id => BANCO.find(x => x.id === id);
+  if (!duelo.contado) { duelo.contado = true; E.duelos = (E.duelos || 0) + 1; const nuevas = M.revisarMedallas(E, BANCO); guardar(); if (nuevas.length) avisar(T.nuevaMedalla + ' ' + nuevas.map(m => m.nombre).join(', ')); }
+  vista('duelo', '<div class="cab"><div><h1 id="t-res" tabindex="-1">' + esc(g < 0 ? T.empateDuelo : T.ganaDuelo.replace('{n}', duelo.jugadores[g].nombre)) + '</h1><p class="muted">' + esc(T.dueloResSub) + '</p></div></div>' +
+    '<div class="marcador">' + duelo.jugadores.map((j, k) => '<div class="dato jug-' + k + (g === k ? ' gano' : '') + '"><b>' + num(j.puntos) + '</b><span>' + esc(j.nombre) + '</span></div>').join('') + '</div>' +
+    '<div class="fila"><button class="btn" id="b-revancha">' + ico('jugar') + esc(T.revancha) + '</button><a class="btn sec" href="#amigos">' + ico('amigos') + esc(T.cambiarJugadores) + '</a><a class="btn suave" href="#inicio">' + ico('inicio') + esc(T.volverInicio) + '</a></div>' +
+    '<section class="grid" aria-labelledby="t-rep"><h2 id="t-rep">' + esc(T.loQueVimos) + '</h2><ol class="repaso">' + duelo.respuestas.map(r => {
+      const q = porId(r.id);
+      return '<li><b>' + esc(duelo.jugadores[r.jugador].nombre) + ': ' + esc(q.enunciado) + '</b><span class="' + (r.correcta ? 'ok' : 'mal') + '">' + (r.correcta ? ico('ok') + ' ' + esc(T.respondisteBien) : ico('mal') + ' ' + esc(T.laCorrecta) + ': ' + esc(q.opciones[q.correcta])) + '</span><span>' + esc(q.explicacion) + '</span></li>';
+    }).join('') + '</ol></section>', T.areas.amigos[0]);
+  $('#b-revancha').onclick = () => { duelo = M.nuevoDuelo(BANCO, duelo.jugadores.map(j => j.nombre), duelo.opciones); duelo.respondida = false; render(); };
+  $('#t-res').focus();
+}
 
 V.medallas = () => {
   const lista = M.progresoMedallas(E, BANCO), g = lista.filter(m => m.ganada).length;
@@ -554,7 +634,7 @@ function render() {
   $('#main').onclick = null;
   pintarMarco(nombre);
   V[nombre](param);
-  if (nombre !== 'partida' && nombre !== 'resultado') { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+  if (nombre !== 'partida' && nombre !== 'resultado' && nombre !== 'duelo') { const t = $('#main h1'); if (t && render.previo !== undefined) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
   render.previo = nombre;
 }
 window.addEventListener('hashchange', render);

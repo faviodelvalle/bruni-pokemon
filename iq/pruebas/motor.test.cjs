@@ -128,6 +128,20 @@ t('siluetas: al menos 60, con imagen https de PokeAPI/sprites y número de Poké
   s.forEach(q => { assert.match(q.imagen.url, /^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/.+\/(\d+)\.png$/); assert.ok(q.explicacion.includes('número ' + q.imagen.especie + ' '), q.id); assert.ok(q.explicacion.includes(q.opciones[q.correcta])); });
 });
 t('sin conexión se excluyen las preguntas con imagen', () => { assert.ok(M.filtrar(B, { sinImagenes: true }).every(q => !q.imagen)); assert.strictEqual(M.filtrar(B, { modo: 'silueta', sinImagenes: true }).length, 0); });
+console.log('Duelo en familia');
+t('duelo: 2 jugadores, preguntas sin repetir, turnos alternados y puntaje', () => {
+  const d = M.nuevoDuelo(B, ['Rayo<b>', ''], { porJugador: 5, dificultad: 'mixta' }, M.rng(9));
+  assert.strictEqual(d.preguntas.length, 10); assert.strictEqual(new Set(d.preguntas.map(q => q.id)).size, 10);
+  assert.strictEqual(d.jugadores[0].nombre, 'Rayob'); assert.strictEqual(d.jugadores[1].nombre, 'Jugador 2');
+  for (let i = 0; i < 10; i++) { assert.strictEqual(M.turnoDuelo(d), i % 2); const q = d.preguntas[i]; const r = M.responderDuelo(d, i < 4 ? q.correcta : (q.correcta + 1) % q.opciones.length); assert.strictEqual(r.terminado, i === 9); }
+  assert.strictEqual(d.jugadores[0].puntos, 2); assert.strictEqual(d.jugadores[1].puntos, 2); assert.strictEqual(M.ganadorDuelo(d), -1);
+});
+t('duelo: no toca la XP del perfil y da la medalla Duelo en familia', () => {
+  const e = M.estadoInicial(); const d = M.nuevoDuelo(B, ['A', 'B'], { porJugador: 3 }, M.rng(2));
+  d.preguntas.forEach((q, i) => M.responderDuelo(d, q.correcta)); assert.strictEqual(e.xp, 0);
+  assert.strictEqual(M.ganadorDuelo(d), -1); d.jugadores[1].puntos++; assert.strictEqual(M.ganadorDuelo(d), 1);
+  e.duelos = 1; assert.ok(M.revisarMedallas(e, B).some(m => m.id === 'duelo-familia'));
+});
 t('banco ampliado: al menos 500 preguntas', () => assert.ok(B.length >= 500, B.length));
 t('banco ampliado: más de 300 preguntas e incluye Historia Pokémon', () => { assert.ok(B.length > 300); assert.ok(B.filter(q => q.categoria === 'Historia Pokémon').length >= 20); });
 t('estadísticas por categoría', () => {

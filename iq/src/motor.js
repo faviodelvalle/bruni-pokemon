@@ -40,6 +40,7 @@
       favoritos: [],          // números de Pokédex marcados en la enciclopedia
       mejorRacha: 0,          // mayor cantidad de respuestas correctas seguidas en una partida
       ruletas: 0,             // ruletas completas (6 estrellas)
+      duelos: 0,              // duelos en familia terminados
       dias: { ultimo: null, seguidos: 0 },  // días seguidos jugando (racha diaria)
       config: { animaciones: true, sonidos: false, voz: true, texto: 'normal', tema: 'auto' }
     };
@@ -171,6 +172,8 @@
       cuenta: function (e) { return (e.dias && e.dias.seguidos) || 0; } },
     { id: 'ojo-entrenador', nombre: 'Ojo de entrenador', meta: 10, pista: 'Adiviná 10 Pokémon por su silueta.',
       cuenta: function (e, b) { return contarAprendidas(e, b, function (q) { return !!q.imagen; }); } },
+    { id: 'duelo-familia', nombre: 'Duelo en familia', meta: 1, pista: 'Jugá un duelo completo con otra persona.',
+      cuenta: function (e) { return e.duelos || 0; } },
     { id: 'maestro-pokemon', nombre: 'Maestro Pokémon', meta: 5000, pista: 'Llegá a 5.000 XP.',
       cuenta: function (e) { return e.xp; } }
   ];
@@ -215,6 +218,26 @@
     var mal = [];
     for (var i = 0; i < q.opciones.length; i++) if (i !== q.correcta) mal.push(i);
     return mezclar(mal, r || Math.random).slice(0, 2).sort();
+  }
+
+  /* Duelo en familia: dos jugadores se turnan en el mismo dispositivo. No suma XP al perfil (cada respuesta es de un jugador distinto). */
+  function nuevoDuelo(banco, nombres, opciones, r) {
+    var o = opciones || {}, n = Math.max(1, o.porJugador || 5);
+    var lista = mezclar(filtrar(banco, o), r || Math.random).slice(0, n * 2);
+    return { jugadores: [0, 1].map(function (j) { return { nombre: limpiarAlias(nombres[j]) || ('Jugador ' + (j + 1)), puntos: 0, racha: 0 }; }),
+             preguntas: lista, i: 0, respuestas: [], opciones: o };
+  }
+  function turnoDuelo(d) { return d.i % 2; }
+  function responderDuelo(d, indice) {
+    var q = d.preguntas[d.i], j = turnoDuelo(d), ok = indice === q.correcta, jug = d.jugadores[j];
+    if (ok) { jug.puntos++; jug.racha++; } else jug.racha = 0;
+    d.respuestas.push({ id: q.id, jugador: j, elegida: indice, correcta: ok });
+    d.i++;
+    return { correcta: ok, jugador: j, terminado: d.i >= d.preguntas.length };
+  }
+  function ganadorDuelo(d) {
+    var a = d.jugadores[0].puntos, b = d.jugadores[1].puntos;
+    return a === b ? -1 : (a > b ? 0 : 1);
   }
 
   function terminarPartida(estado, banco, ahora, esDelDia, fechaLocal) {
@@ -271,7 +294,7 @@
 
   return {
     NIVELES: NIVELES, XP_DIF: XP_DIF, MEDALLAS: MEDALLAS, RULETA: RULETA, segmentoDe: segmentoDe, registrarDia: registrarDia,
-    sumarRacha: sumarRacha, descartarDos: descartarDos, estadoInicial: estadoInicial, normalizar: normalizar,
+    sumarRacha: sumarRacha, descartarDos: descartarDos, nuevoDuelo: nuevoDuelo, turnoDuelo: turnoDuelo, responderDuelo: responderDuelo, ganadorDuelo: ganadorDuelo, estadoInicial: estadoInicial, normalizar: normalizar,
     limpiarAlias: limpiarAlias, nivelDe: nivelDe, rng: rng, mezclar: mezclar, filtrar: filtrar, seleccionar: seleccionar,
     responder: responder, revisarMedallas: revisarMedallas, progresoMedallas: progresoMedallas,
     terminarPartida: terminarPartida, estadisticas: estadisticas, desafioDelDia: desafioDelDia, validarBanco: validarBanco
