@@ -2,8 +2,8 @@
    Pokédex, catálogo de expansiones, álbum y navegación transversal Pokémon ↔ cartas. */
 {
 'use strict';
-const M = window.Modelo;
-const VERSION = '0.6.0';
+const M = window.Modelo; const Motor = window.Motor;
+const VERSION = '0.7.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -98,7 +98,7 @@ V.inicio = () => {
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
-  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Explorá el mundo Pokémon. Elegí por dónde empezar.</p></div></section>
+  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Soy Bruni, tu asistente. Te acompaño a explorar el mundo Pokémon: elegí por dónde empezar.</p></div></section>
   <nav class="areas" aria-label="Las seis áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
   <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
   <aside class="pila" aria-label="Para descubrir">
@@ -307,7 +307,7 @@ V.mas = () => {
 };
 const PRONTO = {
   escaner: { t: 'El escáner de cartas está en construcción', p: 'Muy pronto vas a poder sacarle una foto a tu carta y BRUNI te va a decir cuál es y la va a guardar en tu álbum.', a: '#colecciones', b: 'Mientras tanto, marcá tus cartas a mano' },
-  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Lupi.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
+  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Bruni.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
 };
 /* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
 V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
@@ -467,10 +467,10 @@ V.tipos = async (arg) => {
 
 /* Jugar TCG */
 const vistaJugar = () => `<div class="pila"><h1>Jugar TCG</h1>
-  ${guia('jugar')}${location.hash === '#jugar-ganada' ? `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Ganaste tu primera partida!</h2><p>Aprendiste a robar, unir Energías, atacar y usar la debilidad. ¡Muy bien!</p></div></section>` : `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Jugá con Lupi!</h2><p>Empezá por la partida guiada: Lupi te explica cada paso. Gratis y sin compras.</p></div></section>`}
-  <div class="mosaico"><a class="loseta l5" href="#jugar-guiada">${icono('i-jugar')}<div><b>Partida guiada</b><span>Pikachu contra Psyduck, paso a paso</span></div></a><a class="loseta l6" href="#aprender">${icono('i-gorro')}<div><b>Aprender a jugar</b><span>10 niveles con ejercicios</span></div></a></div>
+  ${guia('jugar')}${location.hash === '#jugar-ganada' ? `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Ganaste tu primera partida!</h2><p>Aprendiste a robar, unir Energías, atacar y usar la debilidad. ¡Muy bien!</p></div></section>` : `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Jugá con Bruni!</h2><p>Empezá por la partida guiada: Bruni te explica cada paso. Gratis y sin compras.</p></div></section>`}
+  <div class="mosaico"><a class="loseta l5" href="#jugar-guiada">${icono('i-jugar')}<div><b>Partida guiada</b><span>Pikachu contra Psyduck, paso a paso</span></div></a><a class="loseta l1" href="#jugar-libre">${icono('i-copa')}<div><b>Partida contra la computadora</b><span>Elegí tu mazo y jugá con pistas de Bruni</span></div></a><a class="loseta l6" href="#aprender">${icono('i-gorro')}<div><b>Aprender a jugar</b><span>10 niveles con ejercicios</span></div></a></div>
   <h2>Más modos</h2>
-  <div class="mosaico">${[['Modo práctica', 'Vos decidís y Lupi te da pistas.'], ['Modo desafío', 'Resolvé situaciones de juego.'], ['Partida', 'Jugá contra la computadora con un mazo listo.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
+  <div class="mosaico">${[['Modo desafío', 'Resolvé situaciones de juego.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
   <section class="panel pila"><h2>También podés</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
   <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. La partida guiada usa las reglas del reglamento oficial y de los textos impresos en las cartas actuales.</p></div>`;
 
@@ -485,20 +485,20 @@ V.fuentes = async () => {
   <section class="panel pila"><h2>Fuentes consultadas</h2><ul class="pila sin-vineta">${H.fuentes.map(f => `<li><b>${f.url ? `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)}</b><br><span class="peq sub">Nivel ${f.nivel} · ${esc(f.tipo)}${f.licencia ? ' · ' + esc(f.licencia) : ''} · consultada el ${esc(fecha(f.consultado))}${f.nota ? ' · ' + esc(f.nota) : ''}</span></li>`).join('')}</ul></section></div>`;
 };
 
-/* ---------- Guías «¿Cómo funciona?» con Lupi ---------- */
+/* ---------- Guías «¿Cómo funciona?» con Bruni ---------- */
 const GUIAS = {
   pokedex: ['Buscá un Pokémon por su nombre o su número.', 'Tocá los botones de tipo o de generación para filtrar.', 'Tocá un Pokémon para ver su ficha, sus evoluciones y sus cartas.'],
   historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y BRUNI te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
   colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Tocá una colección para ver todas sus cartas.', 'Marcá con «+ La tengo» las cartas que tenés.'],
   album: ['Acá se juntan todas las cartas que marcaste.', 'Sumá cartas sacándoles una foto con «Escanear» o buscándolas en las colecciones.', 'Probá el álbum de los 151 Pokémon de Kanto.'],
-  academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Lupi te explica y probás otra vez.'],
-  jugar: ['En la partida guiada, Lupi te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
+  academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
+  jugar: ['En la partida guiada, Bruni te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
   kanto: ['Un álbum de especies tiene 151 lugares, uno por cada Pokémon de Kanto.', 'Se llena solo cuando marcás cartas de esos Pokémon en cualquier colección.', 'Completar los 151 Pokémon no es lo mismo que completar todas las cartas de una colección.']
 };
 function guia(id) {
   const pasos = GUIAS[id]; if (!pasos) return '';
   const abierta = !(estado.aj.guias || {})[id];
-  return `<details class="guia" data-guia="${id}" ${abierta ? 'open' : ''}><summary>${icono('lupi')}<b>¿Cómo funciona?</b></summary><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(pasos.join(' '))}">${icono('i-voz')}Escuchar</button></details>`;
+  return `<details class="guia" data-guia="${id}" ${abierta ? 'open' : ''}><summary>${icono('lupi')}<b>Bruni te explica: ¿cómo funciona?</b></summary><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(pasos.join(' '))}">${icono('i-voz')}Escuchar</button></details>`;
 }
 document.addEventListener('toggle', ev => { const d = ev.target; if (!d.dataset || !d.dataset.guia) return; estado.aj.guias = Object.assign({}, estado.aj.guias, { [d.dataset.guia]: !d.open }); guardar(); }, true);
 
@@ -580,7 +580,7 @@ const LECCIONES = [
    ej: [{ q: 'Pikachu hace 50 de daño a Psyduck, que tiene debilidad Rayo ×2. ¿Cuánto daño recibe?', ops: ['50', '80', '100'], ok: 2, por: '50 × 2 = 100.' },
         { q: '¿Dónde te fijás la debilidad de un Pokémon en el juego de cartas?', ops: ['En la tabla de tipos de los videojuegos', 'En la misma carta'], ok: 1, por: 'En el juego de cartas la debilidad está impresa en cada carta.' }] },
  { t: 'Tu primera partida guiada', ico: 'i-jugar',
-   nino: ['¡Ya sabés lo necesario! Ahora jugá una partida corta con Lupi, con cartas de verdad de la colección 151.', 'Vas a tener a Pikachu. El rival tiene a Psyduck.', 'Lupi te va a decir qué hacer en cada paso, y los botones que podés usar brillan.'],
+   nino: ['¡Ya sabés lo necesario! Ahora jugá una partida corta con Bruni, con cartas de verdad de la colección 151.', 'Vas a tener a Pikachu. El rival tiene a Psyduck.', 'Bruni te va a decir qué hacer en cada paso, y los botones que podés usar brillan.'],
    grandes: 'Para que sea corta, la partida guiada empieza ya preparada y el rival tiene un solo Pokémon. Las reglas que se usan son las del juego real.',
    ej: [] }
 ];
@@ -613,7 +613,7 @@ V.aprender = async (arg) => {
   const vis = l.ver ? await visualLeccion(l.ver) : '';
   return `<div class="pila"><nav class="fila"><a class="volver" href="#aprender">${icono('i-back')}Todos los niveles</a></nav>
   <h1>Nivel ${n}: ${esc(l.t)}</h1>
-  <section class="panel pila leccion"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Lupi te cuenta</h2></div>${l.nino.map(p => `<p>${p}</p>`).join('')}${vis}
+  <section class="panel pila leccion"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Bruni te cuenta</h2></div>${l.nino.map(p => `<p>${p}</p>`).join('')}${vis}
    <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(l.nino.join(' ').replace(/<[^>]+>/g, ''))}">${icono('i-voz')}Escuchar</button></div>
    <details><summary>Para los grandes</summary><p class="peq">${esc(l.grandes)}</p></details></section>
   ${l.ej.length ? `<section class="panel pila" aria-labelledby="h-ej"><h2 id="h-ej">¡A practicar!</h2>${l.ej.map((e, k) => `<fieldset class="ejercicio" data-ej="${k}"><legend>${esc(e.q)}</legend><div class="fila">${e.ops.map((o, j) => `<button type="button" class="boton chico" data-resp="${n}-${k}-${j}">${esc(o)}</button>`).join('')}</div><p class="resp" aria-live="polite"></p></fieldset>`).join('')}</section>` :
@@ -633,7 +633,7 @@ function responder(b) {
 }
 
 /* ---------- Partida guiada (Pikachu contra Psyduck, cartas de la colección 151) ---------- */
-// Cada paso: qué explica Lupi, qué botones aparecen (solo uno es correcto) y qué cambia en la mesa.
+// Cada paso: qué explica Bruni, qué botones aparecen (solo uno es correcto) y qué cambia en la mesa.
 const GUIADA = [
  { lupi: 'Tiraron una moneda y empezás vos. Primero, robá una carta: siempre se empieza así.', ok: 'robar', ops: [['robar', 'Robar 1 carta'], ['atacar', 'Atacar'], ['energia', 'Unir Energía a Pikachu']], no: { atacar: 'Todavía no: primero se roba una carta.', energia: 'Primero se roba una carta. Después podés unir la Energía.' }, hace: s => { s.mano.push('Energía Rayo'); } },
  { lupi: '¡Robaste una Energía Rayo! Unila a Pikachu. Podés unir una sola Energía por turno.', ok: 'energia', ops: [['energia', 'Unir Energía Rayo a Pikachu'], ['atacar', 'Atacar con Pika Punch'], ['fin', 'Terminar el turno']], no: { atacar: 'Pika Punch necesita 3 Energías y Pikachu no tiene ninguna. Además, el que empieza no ataca en su primer turno.', fin: 'Podés, pero conviene unir la Energía primero: así Pikachu se prepara.' }, hace: s => { s.mano.splice(s.mano.indexOf('Energía Rayo'), 1); s.yo.en.push('Lightning'); } },
@@ -658,6 +658,7 @@ function ladoHTML(c, s, quien) {
    <p class="peq">Energías: ${s.en.length ? `<span class="coste">${s.en.map(x => `<i style="background:${COLOR_ENERGIA[x][0]}">${esc(M.ENERGIAS[x][0])}</i>`).join('')}</span>` : 'ninguna'} · Debilidad: ${c.deb.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ')}</p></div>`;
 }
 V.jugar = async (arg) => {
+  if (arg === 'libre') return V.libre();
   if (arg !== 'guiada') return vistaJugar();
   if (!partida) nuevaPartida();
   const cs = await cartasDe('sv3pt5'); const pika = cs.find(c => c.id === 'sv3pt5-25'), psy = cs.find(c => c.id === 'sv3pt5-54');
@@ -679,6 +680,73 @@ function jugar(id) {
   partida.paso++; repintarJugar();
 }
 async function repintarJugar() { $('#main').innerHTML = await V.jugar('guiada'); const t = $('#lupi-texto'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
+
+/* ---------- Partida libre contra la computadora (motor de reglas en motor.js) ---------- */
+const Libre = { e: null, mazo: null, sel: null, banca: [], pista: '', pistaJ: -1 };
+async function cartasPorId() { const m = {}; for (const s of ['sv3pt5', 'sve']) (await cartasDe(s)).forEach(c => m[c.id] = c); return m; }
+const energiasHTML = p => p.energias.length ? `<span class="coste">${p.energias.map(x => `<i style="background:${COLOR_ENERGIA[x.carta.energia][0]}" title="${esc(x.carta.nombreEs)}">${esc(M.ENERGIAS[x.carta.energia][0])}</i>`).join('')}</span>` : 'sin Energías';
+function pokeMesa(p, grande) {
+  const c = Motor.tope(p); const ps = +c.ps, resto = Math.max(0, ps - p.dano);
+  return grande ? `<div class="activo-carta">${cartaImg(c)}</div><p><b>${esc(c.nombre)}</b> · ${resto} de ${ps} PS</p><div class="barra-ps" role="img" aria-label="${resto} de ${ps} PS"><span style="width:${resto / ps * 100}%"></span></div><p class="peq">${energiasHTML(p)} · Debilidad: ${(c.deb || []).map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') || 'ninguna'}${(c.res || []).length ? ' · Resistencia: ' + c.res.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') : ''}</p>`
+    : `<li><b>${esc(c.nombre)}</b> <span class="peq">${resto}/${ps} PS · ${p.energias.length} Energ.</span></li>`;
+}
+function ladoLibre(P, quien) {
+  return `<div class="lado-juego ${quien === 'yo' ? 'yo' : 'rival'}"><p class="quien">${quien === 'yo' ? 'Tu lado' : 'Lado del rival'} · Premios: ${P.premios.length} · Mazo: ${P.mazo.length}</p>
+   ${P.activo ? pokeMesa(P.activo, true) : '<p>Sin Pokémon Activo</p>'}
+   <p class="peq"><b>Banca (${P.banca.length} de 5):</b></p>${P.banca.length ? `<ul class="banca-lista">${P.banca.map(b => pokeMesa(b)).join('')}</ul>` : '<p class="peq">vacía</p>'}</div>`;
+}
+V.libre = async () => {
+  const e = Libre.e;
+  if (!e) return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida contra la computadora</h1>
+   <section class="panel pila lupi-dice">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p><b>Elegí tu mazo.</b> La computadora juega con el otro. Yo te voy a mostrar qué podés hacer en cada momento y, si querés, te doy una pista.</p></div></section>
+   <div class="mosaico">${Object.entries(Motor.MAZOS).map(([k, m]) => `<button type="button" class="loseta ${k === 'agua' ? 'l1' : 'l6'}" data-mazo="${k}">${icono(k === 'agua' ? 'i-tipos' : 'i-copa')}<div><b>${esc(m.nombre)}</b><span>${esc(m.texto)}</span></div></button>`).join('')}</div>
+   <p class="peq sub">Partida de práctica: cada mazo tiene 20 cartas y se juega con 3 cartas de Premio (una partida oficial usa 60 cartas y 6 Premios). Las demás reglas son las oficiales. Por ahora se usan solo ataques sin efectos especiales.</p></div>`;
+  const yo = e.J[0], rv = e.J[1];
+  let panel = '';
+  if (e.fase === 'preparar') {
+    const basicos = yo.mano.filter(Motor.esBasico);
+    panel = `<p><b>${esc(e.log[0])}</b></p><p>${Libre.sel ? 'Ahora elegí qué Pokémon Básicos querés poner en la Banca (podés no poner ninguno) y tocá «¡Listo!».' : 'Elegí tu <b>Pokémon Activo</b>: el que va a pelear primero.'}</p>
+     <div class="fila">${basicos.map(c => `<button type="button" class="boton ${c.uid === Libre.sel ? 'pri' : ''}" data-prep="${c.uid}" aria-pressed="${c.uid === Libre.sel || Libre.banca.includes(c.uid)}">${esc(c.carta.nombre)} · ${esc(c.carta.ps)} PS${c.uid === Libre.sel ? ' (Activo)' : Libre.banca.includes(c.uid) ? ' (Banca)' : ''}</button>`).join('')}</div>
+     ${Libre.sel ? '<div class="fila"><button type="button" class="boton pri brilla" data-libre="empezar">¡Listo!</button></div>' : ''}`;
+  } else if (e.fase === 'fin') {
+    panel = `<p><b>${e.ganador === 0 ? '¡Ganaste la partida!' : 'Esta vez ganó la computadora.'}</b> ${esc(e.motivo)}</p><p>${e.ganador === 0 ? '¡Muy bien jugado!' : 'No pasa nada: cada partida enseña algo. ¿Probamos otra vez?'}</p>
+     <div class="fila"><button type="button" class="boton pri" data-libre="otra">Jugar otra vez</button><a class="boton" href="#aprender">Repasar las lecciones</a></div>`;
+  } else {
+    const { si, no } = Motor.jugadas(e);
+    panel = `<p><b>${e.esperaPromocion === 0 ? 'Tu Pokémon quedó fuera de combate. Elegí cuál pasa al Puesto Activo.' : `Tu turno (turno ${e.turnoN}).`}</b> ${e.energiaUsada ? 'Ya uniste tu Energía de este turno.' : 'Todavía podés unir 1 Energía.'}</p>
+     ${Libre.pista ? `<p class="nota">${esc(Libre.pista)}</p>` : ''}
+     <div class="jugadas">${si.map((j, k) => `<button type="button" class="boton ${j.tipo === 'atacar' ? 'pri' : ''}${Libre.pistaJ === k ? ' brilla' : ''}" data-libre-j="${k}">${esc(j.texto)}</button>`).join('')}</div>
+     <div class="fila"><button type="button" class="boton chico" data-libre="pista">${icono('lupi')}Pista de Bruni</button></div>
+     ${no.length ? `<details><summary>Lo que ahora no se puede (y por qué)</summary><ul>${[...new Set(no.map(x => x.texto))].map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida contra la computadora</h1>
+  ${e.fase !== 'preparar' ? `<div class="mesa">${ladoLibre(rv, 'rival')}${ladoLibre(yo, 'yo')}</div>` : ''}
+  <p class="peq"><b>Tu mano (${yo.mano.length}):</b> ${yo.mano.map(c => esc(c.carta.nombreEs || c.carta.nombre)).join(', ') || 'vacía'}</p>
+  <section class="panel pila lupi-dice" aria-live="polite">${icono('lupi', 'class="lupi-chico"')}<div class="pila" id="libre-panel" tabindex="-1">${panel}</div></section>
+  <section class="panel pila"><h2>Qué pasó</h2><ol class="registro">${e.log.slice(-6).map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
+  <div class="fila"><button type="button" class="boton" data-libre="otra">Empezar otra partida</button></div></div>`;
+};
+async function nuevaLibre(clave) {
+  const porId = await cartasPorId();
+  Libre.mazo = clave; Libre.sel = null; Libre.banca = []; Libre.pista = '';
+  Libre.e = Motor.crearPartida(Motor.receta(clave, porId), Motor.receta(clave === 'agua' ? 'lucha' : 'agua', porId), { semilla: Date.now() % 1e9, premios: 3 });
+}
+async function repintarLibre() { $('#main').innerHTML = await V.libre(); const p = $('#libre-panel'); if (p) p.focus({ preventScroll: true }); }
+async function accionLibre(b) {
+  const e = Libre.e; const d = b.dataset;
+  if (d.mazo) { await nuevaLibre(d.mazo); return repintarLibre(); }
+  if (d.prep) { const u = +d.prep; if (!Libre.sel) Libre.sel = u; else if (u === Libre.sel) { Libre.sel = null; Libre.banca = []; } else Libre.banca = Libre.banca.includes(u) ? Libre.banca.filter(x => x !== u) : Libre.banca.concat(u).slice(0, 5); return repintarLibre(); }
+  if (d.libre === 'empezar') { Motor.prepararColocar(e, 0, Libre.sel, Libre.banca); Motor.prepararAuto(e, 1); Motor.empezar(e); if (e.turnoDe === 1) Motor.turnoRival(e); return repintarLibre(); }
+  if (d.libre === 'otra') { Libre.e = null; return repintarLibre(); }
+  if (d.libre === 'pista') { const j = Motor.elegir(e); Libre.pista = Motor.explicarPista(e, j); const si = Motor.jugadas(e).si; Libre.pistaJ = si.findIndex(x => x.texto === (j && j.texto)); return repintarLibre(); }
+  if (d.libreJ !== undefined) {
+    const j = Motor.jugadas(e).si[+d.libreJ]; if (!j) return;
+    Libre.pista = ''; Libre.pistaJ = -1; Motor.aplicar(e, j);
+    if (e.fase === 'jugar' && e.turnoDe === 1) Motor.turnoRival(e);
+    if (e.fase === 'fin') { const r = estado.aj.partidas = Object.assign({ jugadas: 0, ganadas: 0 }, estado.aj.partidas); r.jugadas++; if (e.ganador === 0) r.ganadas++; guardar(); }
+    return repintarLibre();
+  }
+}
 
 /* ---------- Enrutador ---------- */
 const NAV = { aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
@@ -718,6 +786,7 @@ document.addEventListener('click', async ev => {
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
+  if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.resp) { responder(b); return; }
   if (d.jugada) { jugar(d.jugada); return; }
   if (d.hito !== undefined) { filtroHito = d.hito; ruta(); return; }

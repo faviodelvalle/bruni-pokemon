@@ -366,6 +366,19 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.brilla{animation:brilla 1.4s ease-in-out infinite}@keyframes brilla{50%{box-shadow:0 0 0 6px rgba(255,210,63,.55)}}}
 .brilla{box-shadow:0 0 0 4px rgba(255,210,63,.6)}
 .boton.chico{min-width:56px}
+button.loseta{font:inherit;text-align:left;width:100%;cursor:pointer;background:var(--sup)}
+button.loseta.l1{background:var(--s-pok)}button.loseta.l6{background:var(--s-aca)}
+.jugadas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:768px){.jugadas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jugadas .boton{justify-content:flex-start;text-align:left}
+.banca-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%;max-width:300px;text-align:left}
+.banca-lista li{background:var(--sup);border-radius:10px;padding:4px 10px}
+.registro{margin:0;padding-left:22px;display:grid;gap:4px}
+.lupi-dice details summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.boton.chico svg[aria-hidden]{width:28px;height:28px}
+@media (min-width:1200px){.mesa .activo-carta{width:130px}}
+.lado-juego .activo-carta{width:96px}
+@media (min-width:768px){.lado-juego .activo-carta{width:130px}}
 </style>
 </head>
 <body>
@@ -549,12 +562,251 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
 })(this);
 
+/* BRUNI Pokémon · motor de reglas de la partida libre (sin interfaz, probado en Node).
+   Reglas del reglamento oficial del Pokémon TCG y de los textos de reglas impresos en las cartas actuales:
+   mazo, robo de 7, mulligan, Puesto Activo, Banca de 5, Premios, robo al empezar el turno, 1 Energía por turno,
+   evolución (no en el primer turno ni el mismo turno en que el Pokémon entró), retirada 1 vez por turno pagando
+   Energías, el primer jugador no ataca en su primer turno, debilidad ×2 y resistencia −30 leídas de cada carta,
+   fuera de combate → Premios, y las 3 condiciones de victoria.
+   Variante de práctica (avisada en la interfaz): mazos de 20 cartas y 3 Premios, solo Pokémon y Energías básicas,
+   y solo ataques sin efectos extra. */
+(function (raiz) {
+  'use strict';
+  const BANCA_MAX = 5;
+
+  function rngSemilla(s) { // mulberry32: partidas repetibles en las pruebas
+    let a = s >>> 0;
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function mezclar(arr, rnd) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+  let uid = 0;
+  // receta: [[carta, copias], ...]; carta = { id, nombre, sup:'P'|'N', sub, ps, tipos, deb, res, ret, evo, ataques, energia }
+  function armarMazo(receta) { const m = []; for (const [c, n] of receta) for (let i = 0; i < n; i++) m.push({ uid: ++uid, carta: c }); return m; }
+  const esBasico = x => x.carta.sup === 'P' && (x.carta.sub || []).includes('Basic');
+  const esEnergia = x => x.carta.sup === 'N';
+
+  function nuevoJugador(nombre, receta, rnd) {
+    return { nombre, mazo: mezclar(armarMazo(receta), rnd), mano: [], activo: null, banca: [], premios: [], descarte: [], mulligans: 0 };
+  }
+  function enJuego(carta, turno) { return { pila: [carta], energias: [], dano: 0, entro: turno, evoluciono: -1 }; }
+  const tope = p => p.pila[p.pila.length - 1].carta;
+
+  /* Preparación: moneda, mezclar, robar 7, mulligan, Premios. El Activo y la Banca los elige cada jugador después. */
+  function crearPartida(recetaA, recetaB, { semilla = Date.now(), premios = 3, nombres = ['Vos', 'Rival'] } = {}) {
+    const rnd = rngSemilla(semilla);
+    const J = [nuevoJugador(nombres[0], recetaA, rnd), nuevoJugador(nombres[1], recetaB, rnd)];
+    const log = [];
+    const empieza = rnd() < 0.5 ? 0 : 1;
+    log.push(`Se tiró una moneda: empieza ${empieza === 0 ? 'vos' : 'el rival'}.`);
+    for (const j of J) {
+      for (;;) {
+        j.mano = j.mazo.splice(0, 7);
+        if (j.mano.some(esBasico)) break;
+        j.mulligans++; j.mazo.push(...j.mano); j.mano = []; mezclar(j.mazo, rnd);
+      }
+    }
+    J.forEach((j, i) => { if (j.mulligans) log.push(`${i === 0 ? 'No tenías' : 'El rival no tenía'} Pokémon Básicos: mostró la mano y robó 7 de nuevo (${j.mulligans} ${j.mulligans === 1 ? 'vez' : 'veces'}).`); });
+    J.forEach((j, i) => { const otro = J[1 - i]; if (otro.mulligans) { j.mano.push(...j.mazo.splice(0, otro.mulligans)); log.push(`${i === 0 ? 'Robaste' : 'El rival robó'} ${otro.mulligans} carta${otro.mulligans > 1 ? 's' : ''} extra por el mulligan.`); } });
+    J.forEach(j => { j.premios = j.mazo.splice(0, premios); });
+    return { J, rnd, log, fase: 'preparar', empieza, turnoDe: empieza, turnoN: 0, primerTurno: true, energiaUsada: false, retiro: false, ganador: null, motivo: '', premiosIniciales: premios, esperaPromocion: null, energiaUsada: false };
+  }
+
+  /* Preparación de cada jugador: elegir Activo y Banca entre los Básicos de la mano. */
+  function prepararColocar(e, j, uidActivo, uidsBanca = []) {
+    const P = e.J[j];
+    const toma = u => { const i = P.mano.findIndex(x => x.uid === u && esBasico(x)); if (i < 0) throw new Error('No es un Pokémon Básico de la mano'); return P.mano.splice(i, 1)[0]; };
+    P.activo = enJuego(toma(uidActivo), 0);
+    for (const u of uidsBanca.slice(0, BANCA_MAX)) P.banca.push(enJuego(toma(u), 0));
+  }
+  function empezar(e) {
+    if (!e.J[0].activo || !e.J[1].activo) throw new Error('Falta elegir el Pokémon Activo');
+    e.fase = 'jugar'; e.turnoN = 1; e.turnoDe = e.empieza;
+    e.log.push('¡Dan vuelta los Pokémon y empieza la partida!');
+    inicioTurno(e);
+  }
+
+  function inicioTurno(e) {
+    const P = e.J[e.turnoDe];
+    e.energiaUsada = false; e.retiro = false;
+    if (!P.mazo.length) { return fin(e, 1 - e.turnoDe, `${e.turnoDe === 0 ? 'No tenías' : 'El rival no tenía'} cartas para robar al empezar el turno.`); }
+    const c = P.mazo.shift(); P.mano.push(c);
+    e.log.push(e.turnoDe === 0 ? `Robaste ${c.carta.nombre}.` : 'El rival robó una carta.');
+  }
+
+  // Energías: ¿alcanzan las unidas para pagar un costo? Incoloro se paga con cualquiera.
+  function alcanza(costo, energias) {
+    const resto = energias.map(x => x.carta.energia);
+    for (const t of costo.filter(t => t !== 'Colorless')) { const i = resto.indexOf(t); if (i < 0) return false; resto.splice(i, 1); }
+    return resto.length >= costo.filter(t => t === 'Colorless').length;
+  }
+  function faltan(costo, energias) {
+    const resto = energias.map(x => x.carta.energia); const f = [];
+    for (const t of costo.filter(t => t !== 'Colorless')) { const i = resto.indexOf(t); if (i < 0) f.push(t); else resto.splice(i, 1); }
+    const inc = costo.filter(t => t === 'Colorless').length - resto.length; for (let k = 0; k < inc; k++) f.push('Colorless');
+    return f;
+  }
+  // Daño: ataque → debilidad (×2) → resistencia (−30), leídas de la carta del Pokémon que recibe.
+  function calcularDano(atacante, defensor, ataque) {
+    let d = parseInt(ataque.d, 10) || 0; const pasos = [`${ataque.n}: ${d}`];
+    const tipo = atacante.tipos[0];
+    const deb = (defensor.deb || []).find(x => x[0] === tipo);
+    if (deb && d > 0) { d = deb[1].startsWith('×') ? d * +deb[1].slice(1) : d + (parseInt(deb[1], 10) || 0); pasos.push(`debilidad ${deb[1]} → ${d}`); }
+    const res = (defensor.res || []).find(x => x[0] === tipo);
+    if (res && d > 0) { d = Math.max(0, d + (parseInt(res[1], 10) || 0)); pasos.push(`resistencia ${res[1]} → ${d}`); }
+    return { dano: d, pasos, debil: !!deb, resiste: !!res };
+  }
+  const psRestantes = p => +tope(p).ps - p.dano;
+
+  /* Jugadas posibles del jugador de turno. Cada una trae un texto para chicos. Las no posibles traen el motivo. */
+  function jugadas(e) {
+    if (e.fase !== 'jugar' || e.ganador != null) return { si: [], no: [] };
+    const j = e.turnoDe, P = e.J[j]; const si = [], no = [];
+    if (e.esperaPromocion === j) { P.banca.forEach((b, i) => si.push({ tipo: 'promover', i, texto: `Pasar a ${tope(b).nombre} al Puesto Activo` })); return { si, no }; }
+    const enMesa = [P.activo, ...P.banca].filter(Boolean);
+    const nombreLugar = p => p === P.activo ? `${tope(p).nombre} (Activo)` : `${tope(p).nombre} (Banca)`;
+    const vistas = new Set();
+    for (const c of P.mano) {
+      if (esEnergia(c) || esBasico(c)) { if (vistas.has(c.carta.id)) continue; vistas.add(c.carta.id); }
+      if (esBasico(c)) { if (P.banca.length < BANCA_MAX) si.push({ tipo: 'banca', uid: c.uid, texto: `Poner a ${c.carta.nombre} en la Banca` }); else no.push({ texto: `No podés poner a ${c.carta.nombre}: la Banca ya tiene 5 Pokémon.` }); }
+      else if (c.carta.sup === 'P' && c.carta.evo) {
+        const obj = enMesa.filter(p => tope(p).nombre === c.carta.evo);
+        if (!obj.length) no.push({ texto: `${c.carta.nombre} evoluciona de ${c.carta.evo}, y no tenés a ${c.carta.evo} en la mesa.` });
+        for (const p of obj) {
+          if (e.turnoN <= 2 && e.primerTurnoDe(j)) no.push({ texto: `No se puede evolucionar en tu primer turno.` });
+          else if (p.entro === e.turnoN) no.push({ texto: `${tope(p).nombre} entró en este turno: tiene que esperar al próximo para evolucionar.` });
+          else if (p.evoluciono === e.turnoN) no.push({ texto: `${tope(p).nombre} ya evolucionó en este turno.` });
+          else si.push({ tipo: 'evolucionar', uid: c.uid, destino: enMesa.indexOf(p), texto: `Evolucionar a ${tope(p).nombre} en ${c.carta.nombre}` });
+        }
+      } else if (esEnergia(c)) {
+        if (e.energiaUsada) no.push({ texto: 'Ya uniste una Energía en este turno: se puede una sola por turno.' });
+        else enMesa.forEach((p, k) => si.push({ tipo: 'energia', uid: c.uid, destino: k, texto: `Unir ${c.carta.nombreEs || c.carta.nombre} a ${nombreLugar(p)}` }));
+      }
+    }
+    if (P.activo) {
+      const a = tope(P.activo); const costoR = a.ret || 0;
+      if (!P.banca.length) no.push({ texto: 'Para retirarte necesitás un Pokémon en la Banca.' });
+      else if (e.retiro) no.push({ texto: 'Ya te retiraste en este turno.' });
+      else if (P.activo.energias.length < costoR) no.push({ texto: `Retirar a ${a.nombre} cuesta ${costoR} Energía${costoR > 1 ? 's' : ''} y tiene ${P.activo.energias.length}.` });
+      else P.banca.forEach((b, i) => si.push({ tipo: 'retirar', i, texto: `Retirar a ${a.nombre} y poner a ${tope(b).nombre}${costoR ? ` (descartás ${costoR} Energía${costoR > 1 ? 's' : ''})` : ' (no cuesta Energías)'}` }));
+      a.ataques.forEach((at, i) => {
+        if (e.turnoN === 1) { no.push({ texto: `${at.n}: el que empieza no puede atacar en su primer turno.` }); return; }
+        if (!alcanza(at.coste, P.activo.energias)) { const f = faltan(at.coste, P.activo.energias); no.push({ texto: `${at.n}: le falta${f.length > 1 ? 'n' : ''} ${f.length} Energía${f.length > 1 ? 's' : ''}.` }); return; }
+        const R = e.J[1 - j].activo; const c = calcularDano(a, tope(R), at);
+        si.push({ tipo: 'atacar', i, texto: `Atacar con ${at.n}: ${c.dano} de daño${c.debil ? ' (¡debilidad!)' : ''}${c.resiste ? ' (resiste)' : ''}`, dano: c.dano });
+      });
+    }
+    si.push({ tipo: 'pasar', texto: 'Terminar el turno sin atacar' });
+    return { si, no };
+  }
+
+  function aplicar(e, jug) {
+    const j = e.turnoDe, P = e.J[j], R = e.J[1 - j]; const yo = j === 0;
+    const enMesa = [P.activo, ...P.banca];
+    const sacar = u => P.mano.splice(P.mano.findIndex(x => x.uid === u), 1)[0];
+    switch (jug.tipo) {
+      case 'banca': { const c = sacar(jug.uid); P.banca.push(enJuego(c, e.turnoN)); e.log.push(`${yo ? 'Pusiste' : 'El rival puso'} a ${c.carta.nombre} en la Banca.`); break; }
+      case 'evolucionar': { const c = sacar(jug.uid); const p = enMesa[jug.destino]; const antes = tope(p).nombre; p.pila.push(c); p.evoluciono = e.turnoN; e.log.push(`¡${antes} evolucionó en ${c.carta.nombre}!`); break; }
+      case 'energia': { const c = sacar(jug.uid); enMesa[jug.destino].energias.push(c); e.energiaUsada = true; e.log.push(`${yo ? 'Uniste' : 'El rival unió'} ${c.carta.nombreEs || c.carta.nombre} a ${tope(enMesa[jug.destino]).nombre}.`); break; }
+      case 'retirar': {
+        const costo = tope(P.activo).ret || 0; P.descarte.push(...P.activo.energias.splice(0, costo));
+        const b = P.banca.splice(jug.i, 1)[0]; P.banca.push(P.activo); P.activo = b; e.retiro = true;
+        e.log.push(`${yo ? 'Retiraste' : 'El rival retiró'} a su Pokémon: ahora el Activo es ${tope(P.activo).nombre}.`); break;
+      }
+      case 'promover': { P.activo = P.banca.splice(jug.i, 1)[0]; e.esperaPromocion = null; e.log.push(`${yo ? 'Pasaste' : 'El rival pasó'} a ${tope(P.activo).nombre} al Puesto Activo.`); if (e.trasPromocion) { const f = e.trasPromocion; e.trasPromocion = null; f(); } return e; }
+      case 'atacar': {
+        const a = tope(P.activo), at = a.ataques[jug.i], d = tope(R.activo);
+        const c = calcularDano(a, d, at); R.activo.dano += c.dano;
+        e.log.push(`${yo ? 'Tu' : 'El'} ${a.nombre} usó ${at.n}: ${c.pasos.join(', ')}. ${d.nombre} tiene ${Math.max(0, psRestantes(R.activo))} PS.`);
+        if (psRestantes(R.activo) <= 0) { if (fueraDeCombate(e, 1 - j)) return e; }
+        return terminarTurno(e);
+      }
+      case 'pasar': return terminarTurno(e);
+    }
+    return e;
+  }
+  function fueraDeCombate(e, k) {
+    const D = e.J[k], A = e.J[1 - k];
+    const nombre = tope(D.activo).nombre;
+    D.descarte.push(...D.activo.pila, ...D.activo.energias); D.activo = null;
+    const n = Math.min(1, A.premios.length); A.mano.push(...A.premios.splice(0, n));
+    e.log.push(`${nombre} quedó fuera de combate. ${k === 1 ? 'Tomaste' : 'El rival tomó'} ${n} carta de Premio (le quedan ${A.premios.length}).`);
+    if (!A.premios.length) { fin(e, 1 - k, k === 1 ? 'Tomaste todas tus cartas de Premio.' : 'El rival tomó todas sus cartas de Premio.'); return true; }
+    if (!D.banca.length) { fin(e, 1 - k, k === 1 ? 'El rival se quedó sin Pokémon en juego.' : 'Te quedaste sin Pokémon en juego.'); return true; }
+    return false;
+  }
+  function terminarTurno(e) {
+    const R = e.turnoDe === 0 ? 1 : 0;
+    const seguir = () => { e.turnoDe = R; e.turnoN++; inicioTurno(e); };
+    if (!e.J[R].activo && e.ganador == null) { e.esperaPromocion = R; e.turnoDe = R; e.trasPromocion = seguir; return e; }
+    seguir(); return e;
+  }
+  function fin(e, ganador, motivo) { e.ganador = ganador; e.motivo = motivo; e.fase = 'fin'; e.log.push(motivo); return e; }
+
+  /* Rival de la computadora (y pista de Bruni): reglas simples y explicables. */
+  function elegir(e) {
+    const { si } = jugadas(e); const P = e.J[e.turnoDe];
+    if (!si.length) return null;
+    const de = t => si.filter(x => x.tipo === t);
+    if (de('promover').length) { return de('promover').sort((a, b) => psRestantes(P.banca[b.i]) - psRestantes(P.banca[a.i]))[0]; }
+    if (de('evolucionar').length) return de('evolucionar')[0];
+    if (de('banca').length) return de('banca')[0];
+    const en = de('energia');
+    if (en.length) {
+      // Primero al Activo si le acerca un ataque; si no, a un Pokémon de la Banca que todavía no tenga Energías.
+      const act = en.find(x => x.destino === 0);
+      const util = act && tope(P.activo).ataques.some(at => faltan(at.coste, P.activo.energias).length > 0);
+      if (util) return act;
+      const banca = en.find(x => x.destino > 0 && !P.banca[x.destino - 1].energias.length);
+      return banca || act || en[0];
+    }
+    const at = de('atacar').sort((a, b) => b.dano - a.dano)[0];
+    if (at) return at;
+    return de('pasar')[0];
+  }
+  function explicarPista(e, j) {
+    if (!j) return '';
+    const t = { banca: 'Poné Pokémon Básicos en la Banca: si tu Activo queda fuera de combate, vas a necesitar otro.', evolucionar: 'Evolucioná: el Pokémon se hace más fuerte y conserva sus Energías.', energia: 'Uní una Energía: así tus Pokémon pueden pagar sus ataques.', atacar: 'Atacá con el ataque que más daño hace. Atacar termina tu turno.', pasar: 'Ya no queda nada útil para hacer: terminá el turno.', promover: 'Elegí qué Pokémon de la Banca pasa al Puesto Activo.', retirar: 'Retirate si tu Activo está muy lastimado.' }[j.tipo];
+    return `${t} Bruni sugiere: «${j.texto}».`;
+  }
+  function turnoRival(e, max = 30) { // juega el turno completo del rival (jugador 1)
+    let n = 0;
+    while (e.fase === 'jugar' && e.turnoDe === 1 && n++ < max) { const j = elegir(e); if (!j) break; aplicar(e, j); }
+    return e;
+  }
+  function prepararAuto(e, j) { // el rival elige: Activo = el Básico con más PS; el resto a la Banca
+    const b = e.J[j].mano.filter(esBasico).sort((x, y) => +y.carta.ps - +x.carta.ps);
+    prepararColocar(e, j, b[0].uid, b.slice(1).map(x => x.uid));
+  }
+  // primerTurnoDe: ¿es el primer turno de ese jugador? (turno 1 del que empieza o turno 2 del otro)
+  function decorar(e) { e.primerTurnoDe = j => (j === e.empieza ? e.turnoN === 1 : e.turnoN === 2); return e; }
+
+  /* Mazos de práctica: cartas reales de Scarlet & Violet—151 y Energías básicas de Escarlata y Púrpura. */
+  const ENERGIA_BASICA = { 'sve-3': ['Water', 'Energía Agua'], 'sve-6': ['Fighting', 'Energía Lucha'] };
+  const MAZOS = {
+    agua: { nombre: 'Mazo Agua', texto: 'Squirtle, Wartortle, Seel y Horsea', receta: [['sv3pt5-86', 4], ['sv3pt5-116', 3], ['sv3pt5-7', 2], ['sv3pt5-8', 2], ['sve-3', 9]] },
+    lucha: { nombre: 'Mazo Lucha', texto: 'Diglett, Dugtrio, Weedle y Oddish', receta: [['sv3pt5-50', 3], ['sv3pt5-51', 1], ['sv3pt5-13', 2], ['sv3pt5-43', 3], ['sve-6', 11]] }
+  };
+  function receta(clave, porId) {
+    return MAZOS[clave].receta.map(([id, n]) => {
+      const c = Object.assign({}, porId[id]); if (!porId[id]) throw new Error('Falta la carta ' + id);
+      if (ENERGIA_BASICA[id]) { c.energia = ENERGIA_BASICA[id][0]; c.nombreEs = ENERGIA_BASICA[id][1]; }
+      c.ataques = (c.ataques || []).filter(a => !a.t); // solo ataques sin efectos extra
+      return [c, n];
+    });
+  }
+
+  const api = { MAZOS, receta, crearPartida: (...a) => decorar(crearPartida(...a)), prepararColocar, prepararAuto, empezar, jugadas, aplicar, elegir, explicarPista, turnoRival,
+    calcularDano, alcanza, faltan, tope, psRestantes, esBasico, BANCA_MAX };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Motor = api;
+})(this);
+
 /* BRUNI Pokémon · interfaz (Fase 1 de BRUNI-INC-001)
    Pokédex, catálogo de expansiones, álbum y navegación transversal Pokémon ↔ cartas. */
 {
 'use strict';
-const M = window.Modelo;
-const VERSION = '0.6.0';
+const M = window.Modelo; const Motor = window.Motor;
+const VERSION = '0.7.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -649,7 +901,7 @@ V.inicio = () => {
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
-  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Explorá el mundo Pokémon. Elegí por dónde empezar.</p></div></section>
+  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}!</h2><p>Soy Bruni, tu asistente. Te acompaño a explorar el mundo Pokémon: elegí por dónde empezar.</p></div></section>
   <nav class="areas" aria-label="Las seis áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
   <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
   <aside class="pila" aria-label="Para descubrir">
@@ -858,7 +1110,7 @@ V.mas = () => {
 };
 const PRONTO = {
   escaner: { t: 'El escáner de cartas está en construcción', p: 'Muy pronto vas a poder sacarle una foto a tu carta y BRUNI te va a decir cuál es y la va a guardar en tu álbum.', a: '#colecciones', b: 'Mientras tanto, marcá tus cartas a mano' },
-  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Lupi.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
+  academia: { t: 'La Academia y la Partida guiada están en construcción', p: 'Muy pronto vas a aprender a jugar con las cartas paso a paso, con ayuda de Bruni.', a: '#pokedex', b: 'Mientras tanto, explorá la Pokédex' }
 };
 /* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
 V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
@@ -1018,10 +1270,10 @@ V.tipos = async (arg) => {
 
 /* Jugar TCG */
 const vistaJugar = () => `<div class="pila"><h1>Jugar TCG</h1>
-  ${guia('jugar')}${location.hash === '#jugar-ganada' ? `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Ganaste tu primera partida!</h2><p>Aprendiste a robar, unir Energías, atacar y usar la debilidad. ¡Muy bien!</p></div></section>` : `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Jugá con Lupi!</h2><p>Empezá por la partida guiada: Lupi te explica cada paso. Gratis y sin compras.</p></div></section>`}
-  <div class="mosaico"><a class="loseta l5" href="#jugar-guiada">${icono('i-jugar')}<div><b>Partida guiada</b><span>Pikachu contra Psyduck, paso a paso</span></div></a><a class="loseta l6" href="#aprender">${icono('i-gorro')}<div><b>Aprender a jugar</b><span>10 niveles con ejercicios</span></div></a></div>
+  ${guia('jugar')}${location.hash === '#jugar-ganada' ? `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Ganaste tu primera partida!</h2><p>Aprendiste a robar, unir Energías, atacar y usar la debilidad. ¡Muy bien!</p></div></section>` : `<section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Jugá con Bruni!</h2><p>Empezá por la partida guiada: Bruni te explica cada paso. Gratis y sin compras.</p></div></section>`}
+  <div class="mosaico"><a class="loseta l5" href="#jugar-guiada">${icono('i-jugar')}<div><b>Partida guiada</b><span>Pikachu contra Psyduck, paso a paso</span></div></a><a class="loseta l1" href="#jugar-libre">${icono('i-copa')}<div><b>Partida contra la computadora</b><span>Elegí tu mazo y jugá con pistas de Bruni</span></div></a><a class="loseta l6" href="#aprender">${icono('i-gorro')}<div><b>Aprender a jugar</b><span>10 niveles con ejercicios</span></div></a></div>
   <h2>Más modos</h2>
-  <div class="mosaico">${[['Modo práctica', 'Vos decidís y Lupi te da pistas.'], ['Modo desafío', 'Resolvé situaciones de juego.'], ['Partida', 'Jugá contra la computadora con un mazo listo.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
+  <div class="mosaico">${[['Modo desafío', 'Resolvé situaciones de juego.'], ['Modo familiar', 'Dos jugadores en el mismo dispositivo.']].map(([t, s]) => `<div class="loseta prox">${icono('i-jugar')}<div><b>${t}</b><span>${s} · Próximamente</span></div></div>`).join('')}</div>
   <section class="panel pila"><h2>También podés</h2><div class="fila"><a class="boton pri" href="#tipos">Aprender los tipos</a><a class="boton" href="#pokedex">Explorar la Pokédex</a></div></section>
   <p class="peq sub">El simulador no tendrá sobres virtuales, monedas, apuestas ni chat con desconocidos. La partida guiada usa las reglas del reglamento oficial y de los textos impresos en las cartas actuales.</p></div>`;
 
@@ -1036,20 +1288,20 @@ V.fuentes = async () => {
   <section class="panel pila"><h2>Fuentes consultadas</h2><ul class="pila sin-vineta">${H.fuentes.map(f => `<li><b>${f.url ? `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre)}</b><br><span class="peq sub">Nivel ${f.nivel} · ${esc(f.tipo)}${f.licencia ? ' · ' + esc(f.licencia) : ''} · consultada el ${esc(fecha(f.consultado))}${f.nota ? ' · ' + esc(f.nota) : ''}</span></li>`).join('')}</ul></section></div>`;
 };
 
-/* ---------- Guías «¿Cómo funciona?» con Lupi ---------- */
+/* ---------- Guías «¿Cómo funciona?» con Bruni ---------- */
 const GUIAS = {
   pokedex: ['Buscá un Pokémon por su nombre o su número.', 'Tocá los botones de tipo o de generación para filtrar.', 'Tocá un Pokémon para ver su ficha, sus evoluciones y sus cartas.'],
   historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y BRUNI te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
   colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Tocá una colección para ver todas sus cartas.', 'Marcá con «+ La tengo» las cartas que tenés.'],
   album: ['Acá se juntan todas las cartas que marcaste.', 'Sumá cartas sacándoles una foto con «Escanear» o buscándolas en las colecciones.', 'Probá el álbum de los 151 Pokémon de Kanto.'],
-  academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Lupi te explica y probás otra vez.'],
-  jugar: ['En la partida guiada, Lupi te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
+  academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
+  jugar: ['En la partida guiada, Bruni te dice qué hacer en cada paso.', 'Los botones que podés usar brillan.', 'No hay apuro: jugá a tu ritmo.'],
   kanto: ['Un álbum de especies tiene 151 lugares, uno por cada Pokémon de Kanto.', 'Se llena solo cuando marcás cartas de esos Pokémon en cualquier colección.', 'Completar los 151 Pokémon no es lo mismo que completar todas las cartas de una colección.']
 };
 function guia(id) {
   const pasos = GUIAS[id]; if (!pasos) return '';
   const abierta = !(estado.aj.guias || {})[id];
-  return `<details class="guia" data-guia="${id}" ${abierta ? 'open' : ''}><summary>${icono('lupi')}<b>¿Cómo funciona?</b></summary><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(pasos.join(' '))}">${icono('i-voz')}Escuchar</button></details>`;
+  return `<details class="guia" data-guia="${id}" ${abierta ? 'open' : ''}><summary>${icono('lupi')}<b>Bruni te explica: ¿cómo funciona?</b></summary><ol>${pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(pasos.join(' '))}">${icono('i-voz')}Escuchar</button></details>`;
 }
 document.addEventListener('toggle', ev => { const d = ev.target; if (!d.dataset || !d.dataset.guia) return; estado.aj.guias = Object.assign({}, estado.aj.guias, { [d.dataset.guia]: !d.open }); guardar(); }, true);
 
@@ -1131,7 +1383,7 @@ const LECCIONES = [
    ej: [{ q: 'Pikachu hace 50 de daño a Psyduck, que tiene debilidad Rayo ×2. ¿Cuánto daño recibe?', ops: ['50', '80', '100'], ok: 2, por: '50 × 2 = 100.' },
         { q: '¿Dónde te fijás la debilidad de un Pokémon en el juego de cartas?', ops: ['En la tabla de tipos de los videojuegos', 'En la misma carta'], ok: 1, por: 'En el juego de cartas la debilidad está impresa en cada carta.' }] },
  { t: 'Tu primera partida guiada', ico: 'i-jugar',
-   nino: ['¡Ya sabés lo necesario! Ahora jugá una partida corta con Lupi, con cartas de verdad de la colección 151.', 'Vas a tener a Pikachu. El rival tiene a Psyduck.', 'Lupi te va a decir qué hacer en cada paso, y los botones que podés usar brillan.'],
+   nino: ['¡Ya sabés lo necesario! Ahora jugá una partida corta con Bruni, con cartas de verdad de la colección 151.', 'Vas a tener a Pikachu. El rival tiene a Psyduck.', 'Bruni te va a decir qué hacer en cada paso, y los botones que podés usar brillan.'],
    grandes: 'Para que sea corta, la partida guiada empieza ya preparada y el rival tiene un solo Pokémon. Las reglas que se usan son las del juego real.',
    ej: [] }
 ];
@@ -1164,7 +1416,7 @@ V.aprender = async (arg) => {
   const vis = l.ver ? await visualLeccion(l.ver) : '';
   return `<div class="pila"><nav class="fila"><a class="volver" href="#aprender">${icono('i-back')}Todos los niveles</a></nav>
   <h1>Nivel ${n}: ${esc(l.t)}</h1>
-  <section class="panel pila leccion"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Lupi te cuenta</h2></div>${l.nino.map(p => `<p>${p}</p>`).join('')}${vis}
+  <section class="panel pila leccion"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Bruni te cuenta</h2></div>${l.nino.map(p => `<p>${p}</p>`).join('')}${vis}
    <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(l.nino.join(' ').replace(/<[^>]+>/g, ''))}">${icono('i-voz')}Escuchar</button></div>
    <details><summary>Para los grandes</summary><p class="peq">${esc(l.grandes)}</p></details></section>
   ${l.ej.length ? `<section class="panel pila" aria-labelledby="h-ej"><h2 id="h-ej">¡A practicar!</h2>${l.ej.map((e, k) => `<fieldset class="ejercicio" data-ej="${k}"><legend>${esc(e.q)}</legend><div class="fila">${e.ops.map((o, j) => `<button type="button" class="boton chico" data-resp="${n}-${k}-${j}">${esc(o)}</button>`).join('')}</div><p class="resp" aria-live="polite"></p></fieldset>`).join('')}</section>` :
@@ -1184,7 +1436,7 @@ function responder(b) {
 }
 
 /* ---------- Partida guiada (Pikachu contra Psyduck, cartas de la colección 151) ---------- */
-// Cada paso: qué explica Lupi, qué botones aparecen (solo uno es correcto) y qué cambia en la mesa.
+// Cada paso: qué explica Bruni, qué botones aparecen (solo uno es correcto) y qué cambia en la mesa.
 const GUIADA = [
  { lupi: 'Tiraron una moneda y empezás vos. Primero, robá una carta: siempre se empieza así.', ok: 'robar', ops: [['robar', 'Robar 1 carta'], ['atacar', 'Atacar'], ['energia', 'Unir Energía a Pikachu']], no: { atacar: 'Todavía no: primero se roba una carta.', energia: 'Primero se roba una carta. Después podés unir la Energía.' }, hace: s => { s.mano.push('Energía Rayo'); } },
  { lupi: '¡Robaste una Energía Rayo! Unila a Pikachu. Podés unir una sola Energía por turno.', ok: 'energia', ops: [['energia', 'Unir Energía Rayo a Pikachu'], ['atacar', 'Atacar con Pika Punch'], ['fin', 'Terminar el turno']], no: { atacar: 'Pika Punch necesita 3 Energías y Pikachu no tiene ninguna. Además, el que empieza no ataca en su primer turno.', fin: 'Podés, pero conviene unir la Energía primero: así Pikachu se prepara.' }, hace: s => { s.mano.splice(s.mano.indexOf('Energía Rayo'), 1); s.yo.en.push('Lightning'); } },
@@ -1209,6 +1461,7 @@ function ladoHTML(c, s, quien) {
    <p class="peq">Energías: ${s.en.length ? `<span class="coste">${s.en.map(x => `<i style="background:${COLOR_ENERGIA[x][0]}">${esc(M.ENERGIAS[x][0])}</i>`).join('')}</span>` : 'ninguna'} · Debilidad: ${c.deb.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ')}</p></div>`;
 }
 V.jugar = async (arg) => {
+  if (arg === 'libre') return V.libre();
   if (arg !== 'guiada') return vistaJugar();
   if (!partida) nuevaPartida();
   const cs = await cartasDe('sv3pt5'); const pika = cs.find(c => c.id === 'sv3pt5-25'), psy = cs.find(c => c.id === 'sv3pt5-54');
@@ -1230,6 +1483,73 @@ function jugar(id) {
   partida.paso++; repintarJugar();
 }
 async function repintarJugar() { $('#main').innerHTML = await V.jugar('guiada'); const t = $('#lupi-texto'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } }
+
+/* ---------- Partida libre contra la computadora (motor de reglas en motor.js) ---------- */
+const Libre = { e: null, mazo: null, sel: null, banca: [], pista: '', pistaJ: -1 };
+async function cartasPorId() { const m = {}; for (const s of ['sv3pt5', 'sve']) (await cartasDe(s)).forEach(c => m[c.id] = c); return m; }
+const energiasHTML = p => p.energias.length ? `<span class="coste">${p.energias.map(x => `<i style="background:${COLOR_ENERGIA[x.carta.energia][0]}" title="${esc(x.carta.nombreEs)}">${esc(M.ENERGIAS[x.carta.energia][0])}</i>`).join('')}</span>` : 'sin Energías';
+function pokeMesa(p, grande) {
+  const c = Motor.tope(p); const ps = +c.ps, resto = Math.max(0, ps - p.dano);
+  return grande ? `<div class="activo-carta">${cartaImg(c)}</div><p><b>${esc(c.nombre)}</b> · ${resto} de ${ps} PS</p><div class="barra-ps" role="img" aria-label="${resto} de ${ps} PS"><span style="width:${resto / ps * 100}%"></span></div><p class="peq">${energiasHTML(p)} · Debilidad: ${(c.deb || []).map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') || 'ninguna'}${(c.res || []).length ? ' · Resistencia: ' + c.res.map(d => esc(M.ENERGIAS[d[0]] + ' ' + d[1])).join(', ') : ''}</p>`
+    : `<li><b>${esc(c.nombre)}</b> <span class="peq">${resto}/${ps} PS · ${p.energias.length} Energ.</span></li>`;
+}
+function ladoLibre(P, quien) {
+  return `<div class="lado-juego ${quien === 'yo' ? 'yo' : 'rival'}"><p class="quien">${quien === 'yo' ? 'Tu lado' : 'Lado del rival'} · Premios: ${P.premios.length} · Mazo: ${P.mazo.length}</p>
+   ${P.activo ? pokeMesa(P.activo, true) : '<p>Sin Pokémon Activo</p>'}
+   <p class="peq"><b>Banca (${P.banca.length} de 5):</b></p>${P.banca.length ? `<ul class="banca-lista">${P.banca.map(b => pokeMesa(b)).join('')}</ul>` : '<p class="peq">vacía</p>'}</div>`;
+}
+V.libre = async () => {
+  const e = Libre.e;
+  if (!e) return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida contra la computadora</h1>
+   <section class="panel pila lupi-dice">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p><b>Elegí tu mazo.</b> La computadora juega con el otro. Yo te voy a mostrar qué podés hacer en cada momento y, si querés, te doy una pista.</p></div></section>
+   <div class="mosaico">${Object.entries(Motor.MAZOS).map(([k, m]) => `<button type="button" class="loseta ${k === 'agua' ? 'l1' : 'l6'}" data-mazo="${k}">${icono(k === 'agua' ? 'i-tipos' : 'i-copa')}<div><b>${esc(m.nombre)}</b><span>${esc(m.texto)}</span></div></button>`).join('')}</div>
+   <p class="peq sub">Partida de práctica: cada mazo tiene 20 cartas y se juega con 3 cartas de Premio (una partida oficial usa 60 cartas y 6 Premios). Las demás reglas son las oficiales. Por ahora se usan solo ataques sin efectos especiales.</p></div>`;
+  const yo = e.J[0], rv = e.J[1];
+  let panel = '';
+  if (e.fase === 'preparar') {
+    const basicos = yo.mano.filter(Motor.esBasico);
+    panel = `<p><b>${esc(e.log[0])}</b></p><p>${Libre.sel ? 'Ahora elegí qué Pokémon Básicos querés poner en la Banca (podés no poner ninguno) y tocá «¡Listo!».' : 'Elegí tu <b>Pokémon Activo</b>: el que va a pelear primero.'}</p>
+     <div class="fila">${basicos.map(c => `<button type="button" class="boton ${c.uid === Libre.sel ? 'pri' : ''}" data-prep="${c.uid}" aria-pressed="${c.uid === Libre.sel || Libre.banca.includes(c.uid)}">${esc(c.carta.nombre)} · ${esc(c.carta.ps)} PS${c.uid === Libre.sel ? ' (Activo)' : Libre.banca.includes(c.uid) ? ' (Banca)' : ''}</button>`).join('')}</div>
+     ${Libre.sel ? '<div class="fila"><button type="button" class="boton pri brilla" data-libre="empezar">¡Listo!</button></div>' : ''}`;
+  } else if (e.fase === 'fin') {
+    panel = `<p><b>${e.ganador === 0 ? '¡Ganaste la partida!' : 'Esta vez ganó la computadora.'}</b> ${esc(e.motivo)}</p><p>${e.ganador === 0 ? '¡Muy bien jugado!' : 'No pasa nada: cada partida enseña algo. ¿Probamos otra vez?'}</p>
+     <div class="fila"><button type="button" class="boton pri" data-libre="otra">Jugar otra vez</button><a class="boton" href="#aprender">Repasar las lecciones</a></div>`;
+  } else {
+    const { si, no } = Motor.jugadas(e);
+    panel = `<p><b>${e.esperaPromocion === 0 ? 'Tu Pokémon quedó fuera de combate. Elegí cuál pasa al Puesto Activo.' : `Tu turno (turno ${e.turnoN}).`}</b> ${e.energiaUsada ? 'Ya uniste tu Energía de este turno.' : 'Todavía podés unir 1 Energía.'}</p>
+     ${Libre.pista ? `<p class="nota">${esc(Libre.pista)}</p>` : ''}
+     <div class="jugadas">${si.map((j, k) => `<button type="button" class="boton ${j.tipo === 'atacar' ? 'pri' : ''}${Libre.pistaJ === k ? ' brilla' : ''}" data-libre-j="${k}">${esc(j.texto)}</button>`).join('')}</div>
+     <div class="fila"><button type="button" class="boton chico" data-libre="pista">${icono('lupi')}Pista de Bruni</button></div>
+     ${no.length ? `<details><summary>Lo que ahora no se puede (y por qué)</summary><ul>${[...new Set(no.map(x => x.texto))].map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#jugar">${icono('i-back')}Jugar TCG</a></nav><h1>Partida contra la computadora</h1>
+  ${e.fase !== 'preparar' ? `<div class="mesa">${ladoLibre(rv, 'rival')}${ladoLibre(yo, 'yo')}</div>` : ''}
+  <p class="peq"><b>Tu mano (${yo.mano.length}):</b> ${yo.mano.map(c => esc(c.carta.nombreEs || c.carta.nombre)).join(', ') || 'vacía'}</p>
+  <section class="panel pila lupi-dice" aria-live="polite">${icono('lupi', 'class="lupi-chico"')}<div class="pila" id="libre-panel" tabindex="-1">${panel}</div></section>
+  <section class="panel pila"><h2>Qué pasó</h2><ol class="registro">${e.log.slice(-6).map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
+  <div class="fila"><button type="button" class="boton" data-libre="otra">Empezar otra partida</button></div></div>`;
+};
+async function nuevaLibre(clave) {
+  const porId = await cartasPorId();
+  Libre.mazo = clave; Libre.sel = null; Libre.banca = []; Libre.pista = '';
+  Libre.e = Motor.crearPartida(Motor.receta(clave, porId), Motor.receta(clave === 'agua' ? 'lucha' : 'agua', porId), { semilla: Date.now() % 1e9, premios: 3 });
+}
+async function repintarLibre() { $('#main').innerHTML = await V.libre(); const p = $('#libre-panel'); if (p) p.focus({ preventScroll: true }); }
+async function accionLibre(b) {
+  const e = Libre.e; const d = b.dataset;
+  if (d.mazo) { await nuevaLibre(d.mazo); return repintarLibre(); }
+  if (d.prep) { const u = +d.prep; if (!Libre.sel) Libre.sel = u; else if (u === Libre.sel) { Libre.sel = null; Libre.banca = []; } else Libre.banca = Libre.banca.includes(u) ? Libre.banca.filter(x => x !== u) : Libre.banca.concat(u).slice(0, 5); return repintarLibre(); }
+  if (d.libre === 'empezar') { Motor.prepararColocar(e, 0, Libre.sel, Libre.banca); Motor.prepararAuto(e, 1); Motor.empezar(e); if (e.turnoDe === 1) Motor.turnoRival(e); return repintarLibre(); }
+  if (d.libre === 'otra') { Libre.e = null; return repintarLibre(); }
+  if (d.libre === 'pista') { const j = Motor.elegir(e); Libre.pista = Motor.explicarPista(e, j); const si = Motor.jugadas(e).si; Libre.pistaJ = si.findIndex(x => x.texto === (j && j.texto)); return repintarLibre(); }
+  if (d.libreJ !== undefined) {
+    const j = Motor.jugadas(e).si[+d.libreJ]; if (!j) return;
+    Libre.pista = ''; Libre.pistaJ = -1; Motor.aplicar(e, j);
+    if (e.fase === 'jugar' && e.turnoDe === 1) Motor.turnoRival(e);
+    if (e.fase === 'fin') { const r = estado.aj.partidas = Object.assign({ jugadas: 0, ganadas: 0 }, estado.aj.partidas); r.jugadas++; if (e.ganador === 0) r.ganadas++; guardar(); }
+    return repintarLibre();
+  }
+}
 
 /* ---------- Enrutador ---------- */
 const NAV = { aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
@@ -1269,6 +1589,7 @@ document.addEventListener('click', async ev => {
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
+  if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.resp) { responder(b); return; }
   if (d.jugada) { jugar(d.jugada); return; }
   if (d.hito !== undefined) { filtroHito = d.hito; ruta(); return; }

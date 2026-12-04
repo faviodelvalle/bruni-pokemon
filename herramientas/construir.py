@@ -6,7 +6,7 @@ import os, shutil
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda *p: os.path.join(R, 'src', *p)
 css = open(S('estilos.css'), encoding='utf-8').read()
-js = open(S('modelo.js'), encoding='utf-8').read() + '\n' + open(S('app.js'), encoding='utf-8').read()
+js = open(S('modelo.js'), encoding='utf-8').read() + '\n' + open(S('motor.js'), encoding='utf-8').read() + '\n' + open(S('app.js'), encoding='utf-8').read()
 base = open(S('plantilla.html'), encoding='utf-8').read().replace('/*CSS*/', css).replace('/*JS*/', js)
 pwa_head = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="iconos/icono-192.png">\n'
             '<link rel="apple-touch-icon" href="iconos/icono-180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
