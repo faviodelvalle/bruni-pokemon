@@ -27,14 +27,17 @@
   }
   function enJuego(carta, turno) { return { pila: [carta], energias: [], dano: 0, entro: turno, evoluciono: -1 }; }
   const tope = p => p.pila[p.pila.length - 1].carta;
+  // Textos del registro: en la partida contra la computadora se le habla al jugador 0 («vos»);
+  // en el modo familiar (neutro) se nombra a cada jugador.
+  const quien = (e, j, yoTxt, rivTxt) => e.neutro ? rivTxt.replace(/[Ee]l rival/, e.J[j].nombre) : (j === 0 ? yoTxt : rivTxt);
 
   /* Preparación: moneda, mezclar, robar 7, mulligan, Premios. El Activo y la Banca los elige cada jugador después. */
-  function crearPartida(recetaA, recetaB, { semilla = Date.now(), premios = 3, nombres = ['Vos', 'Rival'] } = {}) {
+  function crearPartida(recetaA, recetaB, { semilla = Date.now(), premios = 3, nombres = ['Vos', 'Rival'], neutro = false } = {}) {
     const rnd = rngSemilla(semilla);
     const J = [nuevoJugador(nombres[0], recetaA, rnd), nuevoJugador(nombres[1], recetaB, rnd)];
-    const log = [];
+    const log = []; const q = { neutro, J };
     const empieza = rnd() < 0.5 ? 0 : 1;
-    log.push(`Se tiró una moneda: empieza ${empieza === 0 ? 'vos' : 'el rival'}.`);
+    log.push(`Se tiró una moneda: empieza ${neutro ? J[empieza].nombre : empieza === 0 ? 'vos' : 'el rival'}.`);
     for (const j of J) {
       for (;;) {
         j.mano = j.mazo.splice(0, 7);
@@ -42,10 +45,10 @@
         j.mulligans++; j.mazo.push(...j.mano); j.mano = []; mezclar(j.mazo, rnd);
       }
     }
-    J.forEach((j, i) => { if (j.mulligans) log.push(`${i === 0 ? 'No tenías' : 'El rival no tenía'} Pokémon Básicos: mostró la mano y robó 7 de nuevo (${j.mulligans} ${j.mulligans === 1 ? 'vez' : 'veces'}).`); });
-    J.forEach((j, i) => { const otro = J[1 - i]; if (otro.mulligans) { j.mano.push(...j.mazo.splice(0, otro.mulligans)); log.push(`${i === 0 ? 'Robaste' : 'El rival robó'} ${otro.mulligans} carta${otro.mulligans > 1 ? 's' : ''} extra por el mulligan.`); } });
+    J.forEach((j, i) => { if (j.mulligans) log.push(`${quien(q, i, 'No tenías', 'El rival no tenía')} Pokémon Básicos: mostró la mano y robó 7 de nuevo (${j.mulligans} ${j.mulligans === 1 ? 'vez' : 'veces'}).`); });
+    J.forEach((j, i) => { const otro = J[1 - i]; if (otro.mulligans) { j.mano.push(...j.mazo.splice(0, otro.mulligans)); log.push(`${quien(q, i, 'Robaste', 'El rival robó')} ${otro.mulligans} carta${otro.mulligans > 1 ? 's' : ''} extra por el mulligan.`); } });
     J.forEach(j => { j.premios = j.mazo.splice(0, premios); });
-    return { J, rnd, log, fase: 'preparar', empieza, turnoDe: empieza, turnoN: 0, primerTurno: true, energiaUsada: false, retiro: false, ganador: null, motivo: '', premiosIniciales: premios, esperaPromocion: null, energiaUsada: false };
+    return { J, rnd, log, fase: 'preparar', empieza, turnoDe: empieza, turnoN: 0, primerTurno: true, energiaUsada: false, retiro: false, ganador: null, motivo: '', premiosIniciales: premios, neutro, esperaPromocion: null, energiaUsada: false };
   }
 
   /* Preparación de cada jugador: elegir Activo y Banca entre los Básicos de la mano. */
@@ -65,9 +68,9 @@
   function inicioTurno(e) {
     const P = e.J[e.turnoDe];
     e.energiaUsada = false; e.retiro = false;
-    if (!P.mazo.length) { return fin(e, 1 - e.turnoDe, `${e.turnoDe === 0 ? 'No tenías' : 'El rival no tenía'} cartas para robar al empezar el turno.`); }
+    if (!P.mazo.length) { return fin(e, 1 - e.turnoDe, `${quien(e, e.turnoDe, 'No tenías', 'El rival no tenía')} cartas para robar al empezar el turno.`); }
     const c = P.mazo.shift(); P.mano.push(c);
-    e.log.push(e.turnoDe === 0 ? `Robaste ${c.carta.nombreEs || c.carta.nombre}.` : 'El rival robó una carta.');
+    e.log.push(quien(e, e.turnoDe, `Robaste ${c.carta.nombreEs || c.carta.nombre}.`, 'El rival robó una carta.'));
   }
 
   // Energías: ¿alcanzan las unidas para pagar un costo? Incoloro se paga con cualquiera.
@@ -124,7 +127,7 @@
     const a = tope(P.activo), at = a.ataques[jug.i], d = tope(R.activo), ef = efectoDe(a, at);
     const c = { e, P, R, nombre: a.nombre, base: parseInt(at.d, 10) || 0, propio: 0, paralizar: false, proteger: null, descartarRival: 0, nota: [],
       moneda: () => { const x = moneda(e); e.log.push(`Moneda: ¡${x ? 'cara' : 'cruz'}!`); return x; } };
-    e.log.push(`${yo ? 'Tu' : 'El'} ${a.nombre} usó ${at.n}.`);
+    e.log.push(e.neutro ? `${a.nombre} de ${P.nombre} usó ${at.n}.` : `${yo ? 'Tu' : 'El'} ${a.nombre} usó ${at.n}.`);
     if (ef) ef.antes(c);
     let txt = '';
     if (c.base > 0) {
@@ -137,11 +140,11 @@
       R.activo.dano += dano;
       txt = `Hizo ${dano} de daño${pasos.length ? ' (' + pasos.join(', ') + ')' : ''}. ${d.nombre} tiene ${Math.max(0, psRestantes(R.activo))} PS.`;
     }
-    if (txt) e.log.push(txt);
     c.nota.forEach(n => e.log.push(n));
+    if (txt) e.log.push(txt);
     if (c.paralizar && psRestantes(R.activo) > 0) { R.activo.paralizado = e.turnoN; e.log.push(`¡${d.nombre} quedó Paralizado! No puede atacar ni retirarse en su próximo turno.`); }
     if (c.proteger) P.activo.proteccion = Object.assign({ turno: e.turnoN + 1 }, c.proteger);
-    if (c.descartarRival) { const q = R.mazo.splice(0, c.descartarRival); R.descarte.push(...q); e.log.push(q.length ? `${yo ? 'El rival descartó' : 'Descartaste'} ${q.map(x => x.carta.nombreEs || x.carta.nombre).join(', ')} de arriba del mazo.` : 'El mazo del rival ya estaba vacío.'); }
+    if (c.descartarRival) { const q = R.mazo.splice(0, c.descartarRival); R.descarte.push(...q); e.log.push(q.length ? `${quien(e, 1 - j, 'Descartaste', 'El rival descartó')} ${q.map(x => x.carta.nombreEs || x.carta.nombre).join(', ')} de arriba del mazo.` : 'El mazo del rival ya estaba vacío.'); }
     if (c.propio) { P.activo.dano += c.propio; e.log.push(`¡Cruz! ${a.nombre} también se hizo ${c.propio} de daño. Le quedan ${Math.max(0, psRestantes(P.activo))} PS.`); }
     // Fuera de combate: primero el Pokémon del rival, después el propio (si se lastimó a sí mismo).
     if (psRestantes(R.activo) <= 0) { if (fueraDeCombate(e, 1 - j)) return e; }
@@ -203,15 +206,15 @@
     const enMesa = [P.activo, ...P.banca];
     const sacar = u => P.mano.splice(P.mano.findIndex(x => x.uid === u), 1)[0];
     switch (jug.tipo) {
-      case 'banca': { const c = sacar(jug.uid); P.banca.push(enJuego(c, e.turnoN)); e.log.push(`${yo ? 'Pusiste' : 'El rival puso'} a ${c.carta.nombre} en la Banca.`); break; }
+      case 'banca': { const c = sacar(jug.uid); P.banca.push(enJuego(c, e.turnoN)); e.log.push(`${quien(e, j, 'Pusiste', 'El rival puso')} a ${c.carta.nombre} en la Banca.`); break; }
       case 'evolucionar': { const c = sacar(jug.uid); const p = enMesa[jug.destino]; const antes = tope(p).nombre; p.pila.push(c); p.evoluciono = e.turnoN; if (p.paralizado != null) e.log.push(`Al evolucionar, ${c.carta.nombre} ya no está Paralizado.`); p.paralizado = null; p.proteccion = null; e.log.push(`¡${antes} evolucionó en ${c.carta.nombre}!`); break; }
-      case 'energia': { const c = sacar(jug.uid); enMesa[jug.destino].energias.push(c); e.energiaUsada = true; e.log.push(`${yo ? 'Uniste' : 'El rival unió'} ${c.carta.nombreEs || c.carta.nombre} a ${tope(enMesa[jug.destino]).nombre}.`); break; }
+      case 'energia': { const c = sacar(jug.uid); enMesa[jug.destino].energias.push(c); e.energiaUsada = true; e.log.push(`${quien(e, j, 'Uniste', 'El rival unió')} ${c.carta.nombreEs || c.carta.nombre} a ${tope(enMesa[jug.destino]).nombre}.`); break; }
       case 'retirar': {
         const costo = tope(P.activo).ret || 0; P.descarte.push(...P.activo.energias.splice(0, costo));
         const b = P.banca.splice(jug.i, 1)[0]; P.activo.proteccion = null; P.banca.push(P.activo); P.activo = b; e.retiro = true;
-        e.log.push(`${yo ? 'Retiraste' : 'El rival retiró'} a su Pokémon: ahora el Activo es ${tope(P.activo).nombre}.`); break;
+        e.log.push(`${quien(e, j, 'Retiraste a tu Pokémon', 'El rival retiró a su Pokémon')}: ahora el Activo es ${tope(P.activo).nombre}.`); break;
       }
-      case 'promover': { P.activo = P.banca.splice(jug.i, 1)[0]; e.esperaPromocion = null; e.log.push(`${yo ? 'Pasaste' : 'El rival pasó'} a ${tope(P.activo).nombre} al Puesto Activo.`); if (e.trasPromocion) { const f = e.trasPromocion; e.trasPromocion = null; f(); } return e; }
+      case 'promover': { P.activo = P.banca.splice(jug.i, 1)[0]; e.esperaPromocion = null; e.log.push(`${quien(e, j, 'Pasaste', 'El rival pasó')} a ${tope(P.activo).nombre} al Puesto Activo.`); if (e.trasPromocion) { const f = e.trasPromocion; e.trasPromocion = null; f(); } return e; }
       case 'atacar': return atacar(e, jug);
       case 'pasar': return terminarTurno(e);
     }
@@ -222,9 +225,9 @@
     const nombre = tope(D.activo).nombre;
     D.descarte.push(...D.activo.pila, ...D.activo.energias); D.activo = null;
     const n = Math.min(1, A.premios.length); A.mano.push(...A.premios.splice(0, n));
-    e.log.push(`${nombre} quedó fuera de combate. ${k === 1 ? 'Tomaste' : 'El rival tomó'} ${n} carta de Premio (le quedan ${A.premios.length}).`);
-    if (!A.premios.length) { fin(e, 1 - k, k === 1 ? 'Tomaste todas tus cartas de Premio.' : 'El rival tomó todas sus cartas de Premio.'); return true; }
-    if (!D.banca.length) { fin(e, 1 - k, k === 1 ? 'El rival se quedó sin Pokémon en juego.' : 'Te quedaste sin Pokémon en juego.'); return true; }
+    e.log.push(`${nombre} quedó fuera de combate. ${quien(e, 1 - k, 'Tomaste', 'El rival tomó')} ${n} carta de Premio (le quedan ${A.premios.length}).`);
+    if (!A.premios.length) { fin(e, 1 - k, quien(e, 1 - k, 'Tomaste todas tus cartas de Premio.', 'El rival tomó todas sus cartas de Premio.')); return true; }
+    if (!D.banca.length) { fin(e, 1 - k, quien(e, k, 'Te quedaste sin Pokémon en juego.', 'El rival se quedó sin Pokémon en juego.')); return true; }
     return false;
   }
   function terminarTurno(e) {
