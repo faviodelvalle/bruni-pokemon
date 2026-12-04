@@ -74,10 +74,11 @@ Q = []
 EXISTENTES = {(q["enunciado"].lower(), tuple(sorted(q["opciones"]))) for q in base["preguntas"]}
 EXIST_ENUN = {q["enunciado"].lower() for q in base["preguntas"]}
 
-def add(cat, sub, dif, tipo, enun, correcta, distract, expl, fuente, tags=None, estado="verificada-con-fuente"):
+def add(cat, sub, dif, tipo, enun, correcta, distract, expl, fuente, tags=None, estado="verificada-con-fuente", imagen=None):
     assert correcta not in distract, (enun, correcta, distract)
     assert len(set(distract)) == len(distract), (enun, distract)
-    if enun.lower() in EXIST_ENUN:
+    clave_enun = enun.lower() + ("|" + str(imagen["especie"]) if imagen else "")
+    if clave_enun in EXIST_ENUN:
         return  # ya está en el banco original
     if tipo == "vf":
         opciones = ["Verdadero", "Falso"]
@@ -87,10 +88,10 @@ def add(cat, sub, dif, tipo, enun, correcta, distract, expl, fuente, tags=None, 
         rnd.shuffle(opciones)
         if correcta not in expl:  # la explicación siempre nombra la respuesta correcta
             expl = f"La respuesta es «{correcta}». " + expl
-    EXIST_ENUN.add(enun.lower())
+    EXIST_ENUN.add(clave_enun)
     Q.append({"id": "IQB-%04d" % (len(base["preguntas"]) + len(Q) + 1), "categoria": cat, "subcategoria": sub,
               "dificultad": dif, "edad": "6-12", "idioma": "es", "tipo": tipo, "enunciado": enun, "opciones": opciones,
-              "correcta": opciones.index(correcta), "explicacion": expl, "imagen": None, "fuente": fuente,
+              "correcta": opciones.index(correcta), "explicacion": expl, "imagen": imagen, "fuente": fuente,
               "fechaVerificacion": FECHA, "estado": estado, "revisionHumana": "pendiente", "etiquetas": tags or [],
               "version": 1, "historial": [{"fecha": FECHA, "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"}]})
 def vf(cat, sub, dif, enun, val, expl, fuente, tags=None, estado="verificada-con-fuente"):
@@ -371,11 +372,83 @@ for grp, dif in [(["Neo", "XY", "Sun & Moon", "Scarlet & Violet"], "intermedio")
 add("Expansiones", "Series", "intermedio", "multiple", "¿Cómo se llama la serie de cartas que empezó en septiembre de 2025?", "Mega Evolution",
     ["Scarlet & Violet", "Sword & Shield", "Sun & Moon"], f"La serie Mega Evolution empezó con la colección «Mega Evolution» el {EXP['me1']['fecha']}.", F_SETS)
 
+# ========== Tanda 2 (4/12/2026) ==========
+IMG = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{}.png"
+def f_imagen(sid):
+    f = f_especie(sid, ["pokemon_species", "pokemon_species_names"])
+    f["imagen"] = {"nombre": "PokeAPI/sprites (ilustración oficial, se muestra como referencia, no se copia)", "url": IMG.format(sid)}
+    return f
+def tipos_txt(s): return " y ".join(type_es[t] for t in types_of(s))
+
+# ---------- ¿Quién es ese Pokémon? (siluetas) ----------
+SILUETAS = [(25, "facil"), (1, "facil"), (4, "facil"), (7, "facil"), (133, "facil"), (39, "facil"), (52, "facil"), (54, "facil"),
+            (6, "facil"), (9, "facil"), (3, "facil"), (143, "facil"), (129, "facil"), (150, "intermedio"), (151, "intermedio"),
+            (94, "intermedio"), (131, "intermedio"), (149, "intermedio"), (130, "intermedio"), (59, "intermedio"), (65, "intermedio"),
+            (68, "intermedio"), (95, "intermedio"), (144, "intermedio"), (145, "intermedio"), (146, "intermedio"), (132, "intermedio"),
+            (37, "intermedio"), (77, "intermedio"), (123, "avanzado"), (142, "avanzado"), (115, "avanzado"), (108, "avanzado"),
+            (172, "facil"), (175, "intermedio"), (448, "intermedio"), (658, "intermedio"), (778, "intermedio"), (700, "intermedio"),
+            (249, "avanzado"), (250, "avanzado"), (384, "avanzado"), (445, "avanzado"), (196, "avanzado"), (197, "avanzado")]
+SILUETAS += [(s, "intermedio" if g <= 4 else "avanzado") for g, trio in enumerate(INICIALES, 1) if g > 1 for s in trio]
+for sid, dif in SILUETAS:
+    g = int(species[sid]["generation_id"])
+    mismo = [s for s in FAMOSOS if s != sid and chain(s) != chain(sid) and abs(int(species[s]["generation_id"]) - g) <= 1]
+    d = rnd.sample(mismo, 3)
+    add("Conocé los Pokémon", "¿Quién es ese Pokémon?", dif, "multiple", "¿Quién es ese Pokémon?", N(sid), [N(x) for x in d],
+        f"¡Es {N(sid)}! Tiene el número {sid} en la Pokédex Nacional y es de tipo {tipos_txt(sid)}.", f_imagen(sid), kt(sid) + ["silueta"],
+        imagen={"especie": sid, "modo": "silueta", "url": IMG.format(sid)})
+
+# ---------- Tipos de Pokémon famosos de las generaciones II a IX ----------
+for sid, dif in [(175, "facil"), (183, "facil"), (196, "intermedio"), (197, "intermedio"), (248, "avanzado"), (249, "intermedio"),
+                 (250, "intermedio"), (282, "intermedio"), (359, "avanzado"), (376, "avanzado"), (382, "intermedio"), (383, "intermedio"),
+                 (384, "intermedio"), (448, "intermedio"), (445, "intermedio"), (447, "facil"), (483, "avanzado"), (484, "avanzado"),
+                 (570, "intermedio"), (643, "avanzado"), (644, "avanzado"), (700, "facil"), (716, "avanzado"), (717, "avanzado"),
+                 (778, "intermedio"), (791, "avanzado"), (792, "avanzado"), (888, "avanzado"), (1007, "avanzado"), (1008, "avanzado"),
+                 (470, "facil"), (471, "facil"), (135, "facil"), (134, "facil"), (136, "facil")]:
+    ts = types_of(sid)
+    d = [type_es[t] for t in rnd.sample([t for t in TIPOS if t not in ts], 3)]
+    enun = f"¿De qué tipo es {N(sid)}?" if len(ts) == 1 else f"¿Cuál de estos es uno de los tipos de {N(sid)}?"
+    add("Tipos y habilidades", "Tipo del Pokémon", dif, "multiple", enun, type_es[ts[0]], d,
+        f"{N(sid)} es de tipo {tipos_txt(sid)}.", f_especie(sid, ["pokemon_types", "type_names"]), kt(sid))
+# Evoluciones de Eevee por tipo
+EEVEE = children[133]
+for t in sorted({types_of(s)[0] for s in EEVEE}):
+    c = [s for s in EEVEE if types_of(s)[0] == t]
+    assert len(c) == 1
+    d = rnd.sample([s for s in EEVEE if s != c[0]], 3)
+    add("Evoluciones", "Evoluciones de Eevee", "facil" if t in (10, 11, 13) else "intermedio", "multiple",
+        f"¿Cuál de las evoluciones de Eevee es de tipo {type_es[t]}?", N(c[0]), [N(x) for x in d],
+        f"{N(c[0])} es la evolución de Eevee de tipo {type_es[t]}. Eevee tiene {len(EEVEE)} evoluciones: " + ", ".join(N(s) for s in sorted(EEVEE)) + ".",
+        f_especie(c[0], ["pokemon_species", "pokemon_types"]))
+# Etapa final de los iniciales de las generaciones II a IX
+for g, trio in enumerate(INICIALES, 1):
+    if g == 1:
+        continue
+    for sid in trio:
+        mid = children[sid][0]; fin = children[mid]
+        assert len(fin) == 1
+        d = rnd.sample([s for s in FAMOSOS if chain(s) != chain(sid)], 3)
+        add("Evoluciones", "Pokémon iniciales", "intermedio" if g <= 5 else "avanzado", "multiple",
+            f"¿En qué Pokémon evoluciona {N(mid)}?", N(fin[0]), [N(x) for x in d],
+            f"{N(sid)} evoluciona en {N(mid)}, y {N(mid)} evoluciona en {N(fin[0])}, su última etapa.", f_especie(fin[0], ["pokemon_species"]), ["iniciales"])
+# ¿Cuál de estos Pokémon apareció en la generación X?
+for g in range(2, 10):
+    pool = [s for s in FAMOSOS if int(species[s]["generation_id"]) == g]
+    otros = [s for s in FAMOSOS if int(species[s]["generation_id"]) != g]
+    c = rnd.choice(pool); d = rnd.sample(otros, 3)
+    add("Generaciones", "Debut", "intermedio" if g <= 4 else "avanzado", "multiple", f"¿Cuál de estos Pokémon apareció por primera vez en la {gen_es[g]}?",
+        N(c), [N(x) for x in d], f"{N(c)} debutó en la {gen_es[g]}. " + "; ".join(f"{N(x)}: {gen_es[int(species[x]['generation_id'])]}" for x in d) + ".",
+        f_especie(c, ["pokemon_species", "generation_names"]))
+# Legendarios de portada (región en inglés según PokéAPI, generación de debut)
+for sid in [243, 149, 377, 130, 480, 448, 638, 445, 785, 248, 245, 658, 482, 376, 787, 143]:  # mitad legendarios, mitad no
+    vf("Datos curiosos Pokémon", "Legendarios", "avanzado", f"{N(sid)} es un Pokémon legendario.", species[sid]["is_legendary"] == "1",
+       f"Según PokéAPI, {N(sid)} es legendario y debutó en la {gen_es[int(species[sid]['generation_id'])]}." if species[sid]["is_legendary"] == "1"
+       else f"Según PokéAPI, {N(sid)} no es legendario.", f_especie(sid, ["pokemon_species"]))
+
 # ---------- Validación y salida ----------
 todas = base["preguntas"] + Q
 claves = set()
 for q in todas:
-    k = (q["enunciado"].lower(), tuple(sorted(q["opciones"])))
+    k = (q["enunciado"].lower(), tuple(sorted(q["opciones"])), str((q.get("imagen") or {}).get("especie")))
     assert k not in claves, k
     claves.add(k)
     assert len(q["opciones"]) == (2 if q["tipo"] == "vf" else 4) and len(set(q["opciones"])) == len(q["opciones"]), q["id"]

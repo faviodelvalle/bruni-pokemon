@@ -6,7 +6,9 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 lee = lambda p: open(os.path.join(R, p), encoding='utf-8').read()
 datos = json.load(open(os.path.join(R, 'datos/banco-preguntas.v2.json'), encoding='utf-8'))
 for q in datos['preguntas']:
-    q.pop('historial', None)  # el historial completo queda en el JSON fuente
+    for k in ('historial', 'edad', 'idioma', 'estado', 'revisionHumana', 'version'):
+        q.pop(k, None)  # quedan en el JSON fuente; la interfaz no los usa
+    q['fuente'] = {k: v for k, v in q['fuente'].items() if k in ('nombre', 'url')}
 js_datos = 'window.IQ_DATOS=' + json.dumps(datos, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
 cuerpo = (lee('src/plantilla.html').replace('/*CSS*/', lee('src/estilos.css')).replace('/*DATOS*/', js_datos)
           .replace('/*TEXTOS*/', lee('src/i18n/es.js')).replace('/*MOTOR*/', lee('src/motor.js')).replace('/*APP*/', lee('src/app.js')))

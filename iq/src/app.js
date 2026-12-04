@@ -38,6 +38,7 @@ const P = {
   libro: '<path d="M6 3h11a2 2 0 0 1 2 2v14H7.5A2.5 2.5 0 0 0 5 21.5V4a1 1 0 0 1 1-1z"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19"/><path d="M9 7h6M9 10.5h4"/>',
   ruleta: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><circle cx="12" cy="12" r="2.2"/>',
   racha: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.6 2.3 3C11 9 11.2 5.8 12 3z"/>',
+  ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
   ayuda: '<path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.2-1.5 2.2v.6"/><circle cx="12" cy="18" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9.5"/>'
 };
 const ico = (n, extra) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"' + (extra || '') + '>' + (P[n] || P.estrella) + '</svg>';
@@ -170,6 +171,7 @@ V.inicio = () => {
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
     '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' +
+    '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
       (a[0] === 'amigos' ? '<span class="pill pronto">' + esc(T.pronto) + '</span>' : '') + '</a>').join('') + '</div></section>' +
     '<section aria-labelledby="t-cats" style="display:grid;gap:14px"><h2 id="t-cats">' + esc(T.categorias) + '</h2><div class="cats">' +
@@ -179,6 +181,7 @@ V.inicio = () => {
     T.nav.inicio);
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.jugar === 'silueta') empezar({ modo: 'silueta', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'continuar') empezar({ modo: 'combinado', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'dia') empezar({ ids: dia }, 'dia', true);
     if (b.dataset.cat) empezar({ modo: 'combinado', categoria: b.dataset.cat, dificultad: 'mixta', n: 10 }, 'inicio');
@@ -186,7 +189,7 @@ V.inicio = () => {
 };
 
 V.jugar = () => {
-  const modos = [['combinado', 'capas', T.modos.combinado], ['multiple', 'jugar', T.modos.multiple], ['vf', 'vf', T.modos.vf], ['cartas', 'colecciones', T.modos.cartas]];
+  const modos = [['combinado', 'capas', T.modos.combinado], ['silueta', 'ojo', T.modos.silueta], ['multiple', 'jugar', T.modos.multiple], ['vf', 'vf', T.modos.vf], ['cartas', 'colecciones', T.modos.cartas]];
   const radio = (name, val, txt, sub, chk) => '<label class="radio"><input type="radio" name="' + name + '" value="' + esc(val) + '"' + (chk ? ' checked' : '') + '><span class="marca-r"></span><span><b>' + esc(txt) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></label>';
   vista('jugar',
     '<div class="cab"><div><h1>' + esc(T.jugarT) + '</h1><p class="muted">' + esc(T.jugarSub) + '</p></div></div>' +
@@ -201,11 +204,13 @@ V.jugar = () => {
   const f = $('#f-jugar');
   const leer = () => {
     const fd = new FormData(f), modo = fd.get('modo');
-    return { modo: modo === 'cartas' ? 'combinado' : modo, grupo: modo === 'cartas' ? 'cartas' : null, dificultad: fd.get('dif'), categoria: modo === 'cartas' ? null : (fd.get('cat') || null), n: +fd.get('n') };
+    const sinCat = modo === 'cartas' || modo === 'silueta';
+    return { modo: modo === 'cartas' ? 'combinado' : modo, grupo: modo === 'cartas' ? 'cartas' : null, dificultad: fd.get('dif'), categoria: sinCat ? null : (fd.get('cat') || null), n: +fd.get('n'), sinCat: sinCat };
   };
   const actualizar = () => {
-    const o = leer(), n = M.filtrar(BANCO, o).length;
-    $('#fs-cat').disabled = !!o.grupo; $('#fs-cat').style.opacity = o.grupo ? .5 : 1;
+    const o = leer(); if (!navigator.onLine) o.sinImagenes = true;
+    const n = M.filtrar(BANCO, o).length;
+    $('#fs-cat').disabled = o.sinCat; $('#fs-cat').style.opacity = o.sinCat ? .5 : 1;
     $('#disp').textContent = n ? T.disponibles.replace('{n}', n) : T.sinPreguntas;
     $('#b-empezar').disabled = !n;
   };
@@ -214,6 +219,7 @@ V.jugar = () => {
 };
 
 function empezar(opciones, origen, delDia) {
+  if (!navigator.onLine && !opciones.ids) opciones = Object.assign({}, opciones, { sinImagenes: true });  // sin conexión no hay siluetas
   const lista = M.seleccionar(BANCO, opciones, E);
   if (!lista.length) { avisar(T.sinPreguntas); return; }
   partida = { preguntas: lista, i: 0, respuestas: [], xp: 0, origen: origen, delDia: !!delDia, opciones: opciones, racha: 0, mejor: 0, ayudas: lista.length >= 10 ? 2 : 1 };
@@ -232,8 +238,9 @@ V.partida = () => {
     '<div class="barra" role="progressbar" aria-label="' + esc(T.avance) + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + partida.i + '"><i style="width:' + pct + '%"></i></div></div>' +
     '<span class="pill" id="p-xp">' + ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP</span>' + rachaHTML() + '</div>' +
     '<section class="pregunta ' + catTinta(q.categoria) + ' aparece" aria-labelledby="enun"><div class="fila" style="justify-content:space-between;align-items:flex-start">' +
-    '<div class="ilus">' + ico(catIco(q.categoria)) + '</div><div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
+    (q.imagen ? '<span></span>' : '<div class="ilus">' + ico(catIco(q.categoria)) + '</div>') + '<div class="meta"><span class="pill">' + esc(q.subcategoria) + '</span><span class="pill">' + esc(DIF[q.dificultad]) + '</span>' +
     (q.tipo === 'vf' ? '<span class="pill">' + esc(T.vfCorto) + '</span>' : '') + '</div></div>' +
+    (q.imagen ? '<figure class="silueta"><img id="q-img" class="es-silueta" src="' + esc(q.imagen.url) + '" alt="' + esc(T.siluetaAlt) + '" width="200" height="200" decoding="async"><figcaption id="q-img-err" hidden>' + esc(T.siluetaError.replace('{n}', q.imagen.especie)) + '</figcaption></figure>' : '') +
     '<h1 id="enun" tabindex="-1">' + esc(q.enunciado) + '</h1>' +
     '<div class="fila">' + (E.config.voz && vozDisponible() ? '<button class="btn sec" id="b-voz">' + ico('voz') + esc(T.escuchar) + '</button>' : '') +
     (q.tipo === 'multiple' ? '<button class="btn suave" id="b-ayuda"' + (partida.ayudas > 0 ? '' : ' disabled') + '>' + ico('ayuda') + esc(T.ayuda.replace('{n}', partida.ayudas)) + '</button>' : '') + '</div></section>' +
@@ -248,6 +255,7 @@ V.partida = () => {
     if (b.id === 'b-seguir') { if (partida.ruleta) return volverRuleta(); partida.i++; if (partida.i >= total) { terminar(); } else render(); return; }
     if (b.classList.contains('resp') && !b.disabled) elegir(q, +b.dataset.k);
   };
+  const im = $('#q-img'); if (im) im.onerror = () => { im.hidden = true; $('#q-img-err').hidden = false; };
   window.scrollTo(0, 0); $('#enun').focus({ preventScroll: true });
 };
 
@@ -275,6 +283,7 @@ function elegir(q, k) {
   const pxp = $('#p-xp'); if (pxp) pxp.innerHTML = ico('estrella') + '+' + num(partida.ruleta ? E.ruletaActual.xp + partida.xp : partida.xp) + ' XP';
   const pr = $('#p-racha'); if (pr) { pr.outerHTML = rachaHTML(); }
   const ay = $('#b-ayuda'); if (ay) ay.disabled = true;
+  const im = $('#q-img'); if (im) { im.classList.remove('es-silueta'); im.alt = q.opciones[q.correcta]; }
   document.querySelectorAll('.resp').forEach(b => {
     const j = +b.dataset.k; b.disabled = true; b.setAttribute('aria-disabled', 'true');
     b.classList.remove('descartada');
@@ -417,7 +426,7 @@ V.aprender = (param) => {
   const qs = BANCO.filter(q => q.categoria === cat);
   vista('aprender', '<div class="cab"><div><a class="btn suave" href="#aprender">' + ico('atras') + esc(T.volver) + '</a></div></div>' +
     '<div class="cab"><div><h1>' + esc(cat) + '</h1><p class="muted">' + esc(T.fichasSub) + '</p></div><button class="btn" id="b-mini">' + ico('jugar') + esc(T.miniDesafio) + '</button></div>' +
-    '<ul class="fichas">' + qs.map(q => '<li class="ficha"><span class="num">' + esc(q.subcategoria) + ' · ' + esc(DIF[q.dificultad]) + '</span><p>' + esc(q.explicacion) + '</p>' +
+    '<ul class="fichas">' + qs.map(q => '<li class="ficha"><span class="num">' + esc(q.subcategoria) + ' · ' + esc(DIF[q.dificultad]) + '</span>' + (q.imagen ? '<img class="ficha-img" src="' + esc(q.imagen.url) + '" alt="' + esc(q.opciones[q.correcta]) + '" width="96" height="96" loading="lazy" decoding="async">' : '') + '<p>' + esc(q.explicacion) + '</p>' +
       '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a></p></li>').join('') + '</ul>', cat);
   $('#b-mini').onclick = () => empezar({ modo: 'combinado', categoria: cat, dificultad: 'mixta', n: 5 }, 'aprender');
 };

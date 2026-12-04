@@ -255,3 +255,14 @@ legend{font:600 1.15rem Fredoka,Nunito,sans-serif;margin-bottom:10px;padding:0}
 .gana-estrella{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.1rem}
 .gana-estrella .ico{fill:#FFD23F;width:30px;height:30px}
 @media (prefers-reduced-motion:reduce){#rueda-g{transition:none!important}}
+
+/* ---------- ¿Quién es ese Pokémon? (tanda 2) ---------- */
+button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
+.silueta{margin:0;display:grid;place-items:center;justify-self:center;width:min(100%,180px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FFFFFF 0 55%,#FFF3C4 56% 100%);border:3px solid #1E2A44}
+.silueta img{width:82%;height:auto;transition:filter .5s ease}
+.silueta img.es-silueta{filter:brightness(0)}
+.silueta figcaption{padding:16px;text-align:center;font-weight:700;color:#1E2A44}
+:root[data-anim=no] .silueta img{transition:none}
+@media (prefers-reduced-motion:reduce){.silueta img{transition:none}}
+.ficha-img{width:96px;height:96px;object-fit:contain}
+@media (min-width:768px){.silueta{width:min(100%,240px)}}
