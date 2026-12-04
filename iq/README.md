@@ -6,11 +6,13 @@ Desde el 4/12/2026 el código fuente de la trivia vive en esta carpeta del repos
 - `datos/banco-preguntas.v1.json`: las 126 preguntas originales. `datos/banco-preguntas.v2.json`: banco en uso (500 preguntas).
 - `herramientas/ampliar_banco.py <carpeta CSV de PokéAPI>`: genera el v2 desde el v1 + PokéAPI (commit fijo) + `datos/historia.json` + `datos/colecciones.json`. Cada respuesta sale del dato y los distractores se comprueban contra la misma fuente.
 - `herramientas/construir.py`: arma `src/iq/index.html` (después se copia a `docs/iq/`).
-- `pruebas/motor.test.cjs` (32 pruebas) y `pruebas/interfaz.playwright.cjs <html> <capturas> <axe.min.js>` (1.455 comprobaciones en 12 tamaños, teclado, tema oscuro, axe WCAG 2.2 AA, ruleta completa, ayuda y siluetas).
+- `pruebas/motor.test.cjs` (34 pruebas) y `pruebas/interfaz.playwright.cjs <html> <capturas> <axe.min.js>` (1.681 comprobaciones en 12 tamaños, teclado, tema oscuro, axe WCAG 2.2 AA, ruleta completa, ayuda, siluetas y duelo).
 
 Tanda 1 de mejora continua (4/12/2026): Ruleta de Bruni (6 temas, una estrella por tema), rachas de respuestas, días seguidos, ayuda de Bruni (quita dos respuestas incorrectas), 4 medallas nuevas, categoría Historia Pokémon, el modo «Preguntados Pokémon» pasa a llamarse «Cuatro opciones» (sin marcas de terceros) y la mascota es Bruni, como en toda la app.
 
 Tanda 2 (4/12/2026): «¿Quién es ese Pokémon?» (69 siluetas con la ilustración oficial de PokeAPI/sprites, la misma que muestra la Pokédex de BRUNI; sin conexión se omiten), tipos de Pokémon famosos de las generaciones II a IX, evoluciones de Eevee, etapas finales de los iniciales, legendarios verdadero o falso y la medalla Ojo de entrenador. Banco: 500 preguntas.
+
+Tanda 3 (4/12/2026): Duelo en familia en lugar de «Jugar con amigos» (Próximamente): dos apodos, 3, 5 o 10 preguntas por jugador, turnos alternados en el mismo dispositivo, sin reloj ni internet, no suma XP al perfil, revancha y medalla Duelo en familia.
 
 ---
 

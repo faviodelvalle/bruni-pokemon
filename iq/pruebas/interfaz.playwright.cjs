@@ -9,7 +9,7 @@ const axe = AXE && fs.existsSync(AXE) ? fs.readFileSync(AXE, 'utf8') : null;
 fs.mkdirSync(CAPT, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const HORIZONTAL = [[667, 375], [844, 390], [1024, 768]];
-const VISTAS = ['inicio', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
+const VISTAS = ['inicio', 'duelo', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta', 'ruleta-girada', 'ruleta-pregunta', 'jugar', 'partida', 'respondida', 'resultado', 'aprender', 'aprender-1', 'enciclopedia', 'colecciones', 'desafios', 'amigos', 'medallas', 'progreso', 'ajustes'];
 let fallas = 0, total = 0;
 const registrar = (ok, msg) => { total++; if (!ok) { fallas++; console.log('  ✗ ' + msg); } };
 
@@ -55,6 +55,15 @@ async function revisar(p, etiqueta) {
 }
 
 async function irA(p, v) {
+  if (v.startsWith('duelo')) {
+    await p.goto(URL + '#inicio'); await p.goto(URL + '#amigos'); await p.fill('#d-n0', 'Bruno'); await p.fill('#d-n1', 'Papá');
+    await p.click('label.radio:has(input[value="3"])'); await p.click('#b-duelo'); await p.waitForSelector('.turno');
+    if (v === 'duelo') return;
+    await p.click('.resp >> nth=0'); await p.waitForSelector('#b-seguir');
+    if (v === 'duelo-respondida') return;
+    for (let i = 1; i < 6; i++) { await p.click('#b-seguir'); await p.click('.resp >> nth=0'); }
+    await p.click('#b-seguir'); await p.waitForSelector('#t-res'); return;
+  }
   if (v === 'silueta' || v === 'silueta-respondida') {
     await p.goto(URL + '#medallas'); await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
     await p.waitForFunction(() => { const i = document.querySelector('#q-img'); return i.complete || i.hidden; }, null, { timeout: 15000 }).catch(() => {});
@@ -87,7 +96,7 @@ async function porAncho(nav, w, h, extra) {
   for (const v of VISTAS) {
     await irA(p, v);
     await revisar(p, `${extra}${w}x${h} ${v}`);
-    if (['inicio', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
+    if (['inicio', 'duelo-respondida', 'duelo-resultado', 'silueta', 'silueta-respondida', 'ruleta-girada', 'ruleta-pregunta', 'respondida', 'resultado', 'enciclopedia'].includes(v)) await p.screenshot({ path: path.join(CAPT, `${extra}${w}x${h}-${v}.png`), fullPage: v !== 'enciclopedia' });
   }
   registrar(!errores.length, `${extra}${w}x${h}: errores de consola ${errores.join(' | ')}`);
   await ctx.close();
@@ -137,6 +146,22 @@ async function funcional(nav) {
   registrar(await p.locator('text=Ruleta completa').count() >= 1 && await p.evaluate(() => !!JSON.parse(localStorage.getItem('iqbruno.estado.v1')).medallas['ruleta-completa']), 'ruleta: entrega la medalla Ruleta completa');
   registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).mejorRacha) >= 5, 'racha: la mejor racha se guarda');
   registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).dias.seguidos) === 1, 'días seguidos: cuenta hoy');
+  // Duelo en familia completo: turnos alternados, puntaje y ganador
+  const xpAntes = await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp);
+  await p.goto(URL + '#amigos'); await p.fill('#d-n0', 'Bruno'); await p.fill('#d-n1', 'Papá'); await p.click('label.radio:has(input[value="3"])'); await p.click('#b-duelo');
+  const aciertos = [0, 0];
+  for (let i = 0; i < 6; i++) {
+    await p.waitForSelector('.resp:not([disabled])');
+    registrar((await p.locator('.turno').innerText()).includes(i % 2 ? 'Papá' : 'Bruno'), `duelo: turno ${i + 1} de ${i % 2 ? 'Papá' : 'Bruno'}`);
+    const k = await p.evaluate(() => { const t = document.querySelector('#enun').textContent; const o = [...document.querySelectorAll('.resp .txt')].map(e => e.textContent); return IQ_DATOS.preguntas.find(x => x.enunciado === t && x.opciones.join() === o.join()).correcta; });
+    const bien = i % 2 === 0 || i === 1; if (bien) aciertos[i % 2]++;
+    await p.click(`.resp[data-k="${bien ? k : (k + 1) % (await p.locator('.resp').count())}"]`); await p.click('#b-seguir');
+  }
+  await p.waitForSelector('#t-res');
+  registrar((await p.locator('#t-res').innerText()).includes('Bruno'), `duelo: gana Bruno ${aciertos.join('-')}`);
+  registrar(await p.evaluate(() => JSON.parse(localStorage.getItem('iqbruno.estado.v1')).xp) === xpAntes, 'duelo: no suma XP al perfil');
+  registrar(await p.evaluate(() => !!JSON.parse(localStorage.getItem('iqbruno.estado.v1')).medallas['duelo-familia']), 'duelo: medalla Duelo en familia');
+  await p.click('#b-revancha'); registrar(await p.locator('.turno').count() === 1, 'duelo: revancha con los mismos jugadores');
   // ¿Quién es ese Pokémon?: la silueta se ve negra y se revela al responder
   await p.goto(URL + '#inicio'); await p.click('[data-jugar="silueta"]'); await p.waitForSelector('#q-img');
   registrar(await p.locator('#q-img.es-silueta').count() === 1, 'silueta: la imagen empieza como silueta');
