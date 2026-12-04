@@ -167,5 +167,23 @@ t('diploma: resume nivel, datos aprendidos y medallas sin datos personales', () 
   assert.deepStrictEqual(Object.keys(d).sort(), ['apodo', 'aprendidas', 'dominadas', 'fecha', 'indice', 'medallas', 'mejorRacha', 'nivel', 'partidas', 'siguiente', 'total', 'totalMedallas', 'xp']);
   const m = M.diploma(Object.assign(M.estadoInicial(), { xp: 6000 }), B, '2026-12-04'); assert.strictEqual(m.siguiente, null); assert.strictEqual(m.nivel, 'Maestro Pokémon');
 });
+t('repaso de Bruni: fallar, repasar en 1, 3 y 7 días y quedar repasada', () => {
+  const e = M.estadoInicial(), q = B.find(x => x.tipo === 'multiple'), mal = (q.correcta + 1) % 4, dia = '2026-12-04';
+  assert.strictEqual(M.responder(e, q, mal, dia + 'T10:00:00Z', dia).repaso, 'fallada');
+  assert.deepStrictEqual(M.repasoPendiente(e, B, dia), [q.id]);
+  assert.strictEqual(M.responder(e, q, q.correcta, dia + 'T10:05:00Z', dia).repaso, 'subio');
+  assert.strictEqual(e.preguntas[q.id].repasar, '2026-12-05'); assert.deepStrictEqual(M.repasoPendiente(e, B, dia), []);
+  assert.strictEqual(M.responder(e, q, q.correcta, null, dia).repaso, null, 'acertar antes de tiempo no adelanta la caja');
+  const r = M.resumenRepaso(e, B, dia); assert.strictEqual(r.hoy, 0); assert.strictEqual(r.esperan, 1); assert.strictEqual(r.proxima, '2026-12-05');
+  M.responder(e, q, q.correcta, null, '2026-12-05'); assert.strictEqual(e.preguntas[q.id].repasar, '2026-12-08');
+  M.responder(e, q, q.correcta, null, '2026-12-09'); assert.strictEqual(e.preguntas[q.id].repasar, '2026-12-16', 'si se atrasa, cuenta desde el día que repasó');
+  assert.strictEqual(M.responder(e, q, q.correcta, null, '2026-12-16').repaso, 'repasada');
+  assert.strictEqual(e.preguntas[q.id].caja, undefined); assert.strictEqual(e.repasos, 1);
+  M.responder(e, q, mal, null, '2026-12-20'); assert.strictEqual(e.preguntas[q.id].caja, 0, 'volver a fallar la trae de nuevo');
+});
+t('repaso: los estados viejos con falladas entran a la caja 0', () => {
+  const q = B[0]; const e = M.normalizar({ v: 1, xp: 0, preguntas: { [q.id]: { ok: 0, fallos: 2, aprendida: false } }, config: {} });
+  assert.deepStrictEqual(M.repasoPendiente(e, B, '2026-12-04'), [q.id]); assert.strictEqual(e.repasos, 0);
+});
 console.log(`\n${ok} pruebas aprobadas, ${fallas} fallidas`);
 process.exit(fallas ? 1 : 0);

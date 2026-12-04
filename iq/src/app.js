@@ -150,6 +150,25 @@ const aprendidas = () => BANCO.filter(q => E.preguntas[q.id] && E.preguntas[q.id
 const diasSeguidos = () => { const d = E.dias || {}; if (!d.ultimo) return 0; const ayer = new Date(Date.now() - 864e5); const a = ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0'); return d.ultimo === hoy() || d.ultimo === a ? d.seguidos : 0; };
 const logrosHTML = () => '<ul class="logros"><li>' + ico('racha') + '<span><b>' + num(diasSeguidos()) + '</b> ' + esc(diasSeguidos() === 1 ? T.diaSeguido : T.diasSeguidos) + '</span></li><li>' + ico('rayo') + '<span>' + esc(T.mejorRacha) + ': <b>' + num(E.mejorRacha || 0) + '</b></span></li></ul>';
 
+/* Repaso de Bruni: texto corto después de responder y tarjeta para el inicio y Jugar. */
+const repasoTxt = (r, q) => {
+  if (r.repaso === 'fallada') return T.repasoVuelve;
+  if (r.repaso === 'repasada') return T.repasoListo;
+  if (r.repaso === 'subio') { const p = E.preguntas[q.id], n = M.REPASO_DIAS[p.caja - 1]; return T.repasoSube.replace('{n}', n === 1 ? T.dias1 : T.diasN.replace('{n}', n)); }
+  return '';
+};
+const fechaCorta = f => { try { return new Date(f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return f; } };
+const repasoArea = () => {
+  const r = M.resumenRepaso(E, BANCO, hoy());
+  const sub = r.hoy ? (r.hoy === 1 ? T.repasoHoy1 : T.repasoHoy.replace('{n}', num(Math.min(r.hoy, 10)))) : (r.proxima ? T.repasoNada.replace('{f}', fechaCorta(r.proxima)) : T.repasoVacio);
+  return '<button class="area tinta-verde' + (r.hoy ? ' repaso-hoy' : '') + '" data-jugar="repaso">' + ico('bombilla') + '<span><b>' + esc(T.repasoT) + (r.hoy ? ' <span class="cuenta-repaso" aria-hidden="true">' + num(Math.min(r.hoy, 10)) + '</span>' : '') + '</b><small>' + esc(sub) + '</small></span></button>';
+};
+function empezarRepaso() {
+  const ids = M.repasoPendiente(E, BANCO, hoy(), 10);
+  if (!ids.length) { const r = M.resumenRepaso(E, BANCO, hoy()); avisar(r.proxima ? T.repasoNada.replace('{f}', fechaCorta(r.proxima)) : T.repasoVacioAviso); return; }
+  empezar({ ids: ids }, 'repaso');
+}
+
 V.inicio = () => {
   const nombre = E.alias || T.explorador;
   const dia = M.desafioDelDia(BANCO, hoy()), diaHecho = E.diaCompletado === hoy();
@@ -170,7 +189,7 @@ V.inicio = () => {
     '<p><b>' + num(aprendidas()) + '</b> ' + esc(T.de) + ' ' + num(BANCO.length) + ' ' + esc(T.datosAprendidos) + '</p>' + logrosHTML() +
     '<a class="btn sec" href="#progreso">' + ico('progreso') + esc(T.verProgreso) + '</a></div></section>' +
     (Almacen.ok ? '' : '<p class="aviso" role="status">' + esc(T.sinGuardado) + '</p>') +
-    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' +
+    '<section aria-labelledby="t-areas" style="display:grid;gap:14px"><h2 id="t-areas">' + esc(T.queHacemos) + '</h2><div class="areas">' + repasoArea() +
     '<button class="area tinta-rojo" data-jugar="silueta">' + ico('ojo') + '<span><b>' + esc(T.modos.silueta[0]) + '</b><small>' + esc(T.modos.silueta[1]) + '</small></span></button>' +
     AREAS.map(a => '<a class="area tinta-' + a[2] + '" href="#' + a[0] + '">' + ico(a[1]) + '<span><b>' + esc(a[3][0]) + '</b><small>' + esc(a[3][1]) + '</small></span>' +
       '</a>').join('') + '</div></section>' +
@@ -181,6 +200,7 @@ V.inicio = () => {
     T.nav.inicio);
   $('#main').onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.jugar === 'repaso') empezarRepaso();
     if (b.dataset.jugar === 'silueta') empezar({ modo: 'silueta', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'continuar') empezar({ modo: 'combinado', dificultad: 'mixta', n: 10 }, 'inicio');
     if (b.dataset.jugar === 'dia') empezar({ ids: dia }, 'dia', true);
@@ -194,6 +214,7 @@ V.jugar = () => {
   vista('jugar',
     '<div class="cab"><div><h1>' + esc(T.jugarT) + '</h1><p class="muted">' + esc(T.jugarSub) + '</p></div></div>' +
     '<a class="area tinta-amarillo ruleta-promo" href="#ruleta">' + ico('ruleta') + '<span><b>' + esc(T.ruletaT) + '</b><small>' + esc(T.ruletaCorto) + '</small></span></a>' +
+    '<div class="areas repaso-jugar">' + repasoArea() + '</div><p class="muted">' + esc(T.repasoRegla) + '</p>' +
     '<form id="f-jugar" class="grid" style="gap:28px" novalidate>' +
     '<fieldset><legend>' + esc(T.elegiModo) + '</legend><div class="opciones-modo">' + modos.map((m, i) => radio('modo', m[0], m[2][0], m[2][1], i === 0)).join('') + '</div></fieldset>' +
     '<fieldset><legend>' + esc(T.dificultad) + '</legend><div class="segm">' + radio('dif', 'mixta', T.mixta, '', true) + Object.keys(DIF).map(k => radio('dif', k, DIF[k], '', false)).join('') + '</div></fieldset>' +
@@ -216,6 +237,7 @@ V.jugar = () => {
   };
   f.onchange = actualizar; actualizar();
   f.onsubmit = ev => { ev.preventDefault(); empezar(leer(), 'jugar'); };
+  $('.repaso-jugar button').onclick = empezarRepaso;
 };
 
 function empezar(opciones, origen, delDia) {
@@ -273,7 +295,7 @@ function usarAyuda(q, boton) {
   const libre = document.querySelector('.resp:not([disabled])'); if (libre) libre.focus();
 }
 function elegir(q, k) {
-  const r = M.responder(E, q, k);
+  const r = M.responder(E, q, k, undefined, hoy());
   partida.respuestas.push({ id: q.id, elegida: k, correcta: r.correcta, xp: r.xp });
   partida.xp += r.xp;
   partida.racha = M.sumarRacha(E, partida.racha, r.correcta);
@@ -298,6 +320,7 @@ function elegir(q, k) {
   const xpTxt = r.correcta ? (r.xp ? ' +' + r.xp + ' XP' : ' ' + T.yaSabias) : '';
   $('#devol').innerHTML = '<div class="devolucion aparece"><h2>' + ico(r.correcta ? 'ok' : 'bombilla') + esc(titulo) + '<span class="sr">.</span></h2>' +
     (r.correcta ? '' : '<p><b>' + esc(T.laCorrecta) + ':</b> ' + esc(q.opciones[q.correcta]) + '</p>') +
+    (repasoTxt(r, q) ? '<p class="repaso-nota">' + ico('bombilla') + '<span>' + esc(repasoTxt(r, q)) + '</span></p>' : '') +
     '<p>' + esc(q.explicacion) + (xpTxt ? ' <b>' + esc(xpTxt) + '</b>' : '') + '</p>' +
     '<p class="fuente">' + esc(T.fuente) + ': <a href="' + esc(q.fuente.url) + '" rel="noopener">' + esc(q.fuente.nombre) + '</a> · ' + esc(T.verificada) + ' ' + esc(q.fechaVerificacion) + '</p>' +
     (partida.ruleta && r.correcta ? '<p class="gana-estrella">' + ico('estrella') + esc(T.ganasteEstrella.replace('{c}', seg(partida.ruleta).nombre)) + '</p>' : '') +
