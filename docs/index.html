@@ -879,7 +879,7 @@ button.loseta.l1{background:var(--s-pok)}button.loseta.l6{background:var(--s-aca
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.10.2';
+const VERSION = '0.10.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1123,7 +1123,7 @@ V.coleccion = async (arg) => {
     <div class="chips" role="group" aria-label="Qué querés completar">${Object.entries(M.MODALIDADES).map(([k, m]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${filtroAlbum.modo === k}">${esc(m.nombre)}</button>`).join('')}</div>
     <p class="peq sub" id="modo-texto"></p><div class="barra-prog" id="barra"><span></span></div><p id="prog-texto" aria-live="polite"><b></b></p>
     <p class="peq sub">Master Set: su alcance (variantes de cada carta) se definirá por expansión con datos verificados.</p></section></header>
-  <section class="pila" aria-labelledby="h-album"><h2 id="h-album">Álbum</h2>
+  <section class="pila" aria-labelledby="h-album"><h2 id="h-album">Marcá tus cartas</h2><p class="nota">Tocá <b>«+ La tengo»</b> debajo de cada carta que tengas. Si tenés repetidas, tocalo otra vez. Se guarda solo y lo ves en «Mi colección».</p>
    <div class="chips" role="group" aria-label="Filtrar cartas">${[['todas', 'Todas'], ['tengo', 'Las que tengo'], ['faltan', 'Me faltan'], ['repetidas', 'Repetidas'], ['favoritas', 'Favoritas'], ['pendientes', 'Por identificar']].map(([k, t]) => `<button type="button" class="chip" data-ver="${k}" aria-pressed="${filtroAlbum.ver === k}">${t}</button>`).join('')}</div>
    <div class="grilla-cartas" id="album" data-set="${esc(e.id)}"></div></section>
   <section class="panel pila" aria-labelledby="h-esp"><h2 id="h-esp">Pokémon de esta colección (${especies.length})</h2><div class="fila">${especies.map(n => D.espPorN[n] ? `<a class="chip" href="#pokemon-${n}">${esc(D.espPorN[n].nombre)}</a>` : '').join('')}</div></section></div>`;
@@ -1183,7 +1183,10 @@ V.album = () => {
   const rep = ids.filter(id => estado.col[id].c > 1).length, fav = ids.filter(id => estado.col[id].f).length;
   const sets = Object.keys(porSet).map(s => D.expPorId[s]).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha));
   return `<div class="pila"><h1>Mi colección</h1>${guia('album')}
-  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#kanto">Álbum Pokémon 151</a><a class="boton" href="#colecciones">Buscar en las colecciones</a></div>
+  <section class="panel pila marcar-cartas" aria-labelledby="h-marcar"><h2 id="h-marcar">Marcar las cartas que tengo</h2>
+   <p>Elegí una colección, buscá tu carta y tocá <b>«+ La tengo»</b>. Si tenés más de una, tocalo otra vez.</p>
+   <div class="fila">${D.col.expansiones.filter(x => x.prioritaria).map(x => { const n = Object.keys(estado.col).filter(id => id.startsWith(x.id + '-') && estado.col[id].c > 0).length; return `<a class="boton" href="#coleccion-${esc(x.id)}">${esc(x.nombre)}${n ? ` · tengo ${n}` : ''}</a>`; }).join('')}<a class="boton pri" href="#colecciones">Ver todas las colecciones</a></div></section>
+  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
   ${sets.length ? `<section class="era"><h2>Mis colecciones</h2><div class="lista-exp">${sets.map(tarjetaExp).join('')}</div></section>` :
     `<section class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h2>Tu álbum está vacío</h2><p>Entrá a una colección y tocá <b>+ La tengo</b> en cada carta que tengas.</p><a class="boton pri" href="#colecciones">Elegir una colección</a></section>`}
@@ -1287,7 +1290,7 @@ const AREAS = [
   { id: 'pokedex', cls: 'l1', ico: 'i-dex', t: 'Pokédex', s: () => `Conocé los ${miles(D.pokedex.especies.length)} Pokémon` },
   { id: 'historia', cls: 'l3', ico: 'i-reloj', t: 'Historia Pokémon', s: () => 'Cómo nació todo, desde 1996' },
   { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
-  { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · escaneá más` : 'Tu álbum y el escáner'; } },
+  { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · marcá más` : 'Marcá las cartas que tenés'; } },
   { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
   { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Partidas, desafíos y modo familiar' }
 ];

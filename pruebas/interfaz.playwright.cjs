@@ -138,6 +138,9 @@ async function revisar(p) {
     t('Inicio: enlaces al test y al camino de IQ Bruno', await r.locator('.seguir a[href="iq/index.html#test"]').count() === 1 && await r.locator('.seguir a[href="iq/index.html#camino"]').count() === 1);
     await r.evaluate(() => localStorage.setItem('iqbruno.estado.v1', JSON.stringify({ tests: [{ fecha: '2026-12-04', aciertos: 7, total: 10 }], camino: { 1: { mejor: 5, aprobada: true }, 2: { mejor: 4, aprobada: true } } }))); await r.reload(); await r.waitForSelector('#h-seguir');
     { const sg = await r.textContent('.seguir'); t('Inicio: muestra el avance de IQ Bruno', sg.includes('Último test: 7 de 10') && sg.includes('Etapa 3 de 8'), sg); }
+    await r.goto(BASE + 'index.html#album'); await r.waitForSelector('#h-marcar');
+    t('Mi colección: muestra cómo marcar cartas con accesos a las colecciones', await r.locator('.marcar-cartas a[href^="#coleccion-"]').count() >= 9);
+    await r.click('.marcar-cartas a[href="#coleccion-base1"]'); await r.waitForSelector('#album [data-marcar]'); t('Mi colección → colección con «+ La tengo»', (await r.textContent('#h-album')).includes('Marcá tus cartas') && await r.locator('#album [data-marcar]').count() === 102);
     for (const v of ['aprender-4', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-cartas', 'colecciones-japon', 'tipos-10', 'academia', 'jugar', 'fuentes']) { const q = await c3.newPage(); await q.goto(BASE + 'index.html#' + v); await q.waitForSelector('body[data-listo]'); t('carga directa #' + v, !/Algo no cargó/.test(await q.textContent('h1'))); await q.close(); }
     t('sin enlaces a claude.ai', !(await r.content()).includes('claude.ai'));
     await c3.close(); }
