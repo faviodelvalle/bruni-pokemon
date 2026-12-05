@@ -7,7 +7,7 @@ const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [10
 const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
-const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|raw\.githubusercontent/.test(m);
+const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
 async function revisar(p) {
   return p.evaluate(() => {
     const vis = el => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !el.closest('[hidden],details:not([open]) > :not(summary)'); };
@@ -186,6 +186,17 @@ async function revisar(p) {
   t('IQ Bruno abre dentro del sitio', /IQ Bruno/.test(await p.title()) && await p.locator('.volver-bruni').count() === 1);
   await p.click('.volver-bruni'); await p.waitForSelector('body[data-listo]'); t('volver de IQ Bruno a BRUNI', (await p.textContent('h1')) === 'Inicio');
   await ctx.close();
+  // Imágenes de cartas: si el servidor principal falla, se usa el servidor nuevo (Scrydex) y la carta se ve
+  { const ci = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const pi = await ci.newPage();
+    const png = fs.readFileSync(__dirname + '/fixtures/carta-sintetica.png'); const pedidos = [];
+    await pi.route(/images\.pokemontcg\.io/, rt => { pedidos.push('ptcg'); rt.abort(); });
+    await pi.route(/images\.scrydex\.com/, rt => { pedidos.push(rt.request().url()); rt.fulfill({ status: 200, contentType: 'image/png', body: png }); });
+    await pi.goto(BASE + 'index.html#coleccion-sv3pt5'); await pi.waitForSelector('#album .hueco'); await pi.waitForTimeout(1500);
+    const vistas = await pi.$$eval('#album .carta-img img', x => x.filter(i => i.complete && i.naturalWidth > 0).length);
+    t('cartas: si falla el servidor principal se ven con el servidor de respaldo', vistas >= 6 && pedidos.some(u => /scrydex\.com\/pokemon\/sv3pt5-1\/small/.test(u)), vistas + ' visibles');
+    await pi.goto(BASE + 'index.html#carta-sv3pt5-11'); await pi.waitForSelector('.carta-img'); await pi.waitForTimeout(1500);
+    t('ficha de Metapod 151 11: imagen grande con respaldo', await pi.$$eval('.carta-img img', x => x.some(i => i.complete && i.naturalWidth > 0 && /sv3pt5-11\/large/.test(i.src))));
+    await ci.close(); }
   // Sin conexión (service worker)
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c2.newPage();
   await q.goto(BASE + 'index.html#coleccion-base3'); await q.waitForSelector('#album .hueco');

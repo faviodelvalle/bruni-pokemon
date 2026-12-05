@@ -1,15 +1,18 @@
 /* BRUNI Pokémon · service worker: funciona sin conexión.
    Núcleo precargado; colecciones e imágenes se guardan al usarlas (o con "Guardar todo"). */
-const VERSION = 'bruni-0.10.4';
+const VERSION = 'bruni-0.10.6';
 const NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'fuentes/fredoka.woff2', 'fuentes/nunito.woff2', 'iconos/icono-192.png', 'iconos/icono-512.png',
   'iq/index.html', 'datos/pokedex.json', 'datos/colecciones.json', 'datos/indice-cartas.json', 'datos/historia.json', 'datos/japon.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(NUCLEO)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bruni-') && !k.startsWith('bruni-datos') && !k.startsWith('bruni-imagenes') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bruni-') && !k.startsWith('bruni-datos') && k !== 'bruni-imagenes-v2' && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const imagen = /images\.pokemontcg\.io|raw\.githubusercontent\.com\/PokeAPI\/sprites/.test(url.href);
-  if (imagen) { e.respondWith(primeroCache(req, 'bruni-imagenes-v1')); return; }
+  // Ilustraciones de la Pokédex (con CORS: se puede comprobar que llegaron bien) → primero la copia guardada.
+  if (/raw\.githubusercontent\.com\/PokeAPI\/sprites/.test(url.href)) { e.respondWith(primeroCache(req, 'bruni-imagenes-v2')); return; }
+  // Imágenes de cartas: respuesta opaca (no se puede saber si es un error). Primero la red, sin guardarla sola;
+  // si no hay conexión, la copia que el usuario guardó con «Guardar imágenes».
+  if (/images\.pokemontcg\.io|images\.scrydex\.com/.test(url.href)) { e.respondWith(fetch(req).catch(() => caches.open('bruni-imagenes-v2').then(c => c.match(req, { ignoreSearch: true })).then(r => r || new Response('', { status: 504 })))); return; }
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/datos/cartas/') || url.pathname.includes('/escaner/') || url.pathname.includes('/ocr/')) { e.respondWith(primeroCache(req, 'bruni-datos-v1')); return; }
   // Núcleo: primero la red (para recibir actualizaciones), si no hay conexión, la copia guardada.
@@ -18,6 +21,6 @@ self.addEventListener('fetch', e => {
 });
 async function primeroCache(req, nombre) {
   const c = await caches.open(nombre); const g = await c.match(req); if (g) return g;
-  try { const r = await fetch(req); if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }
+  try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; }
   catch (e) { return new Response('', { status: 504 }); }
 }
