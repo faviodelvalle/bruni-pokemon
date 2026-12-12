@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.10.6';
+const VERSION = '0.11.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -13,6 +13,15 @@ const ICONO_TIPO = { 1: '○', 2: '✊', 3: '〜', 4: '☠', 5: '⛰', 6: '◆',
 const COLOR_ENERGIA = { Grass: ['#7CC66B', '#E6F7DF'], Fire: ['#F08A5D', '#FFE5D9'], Water: ['#5AA9E6', '#DDF0FF'], Lightning: ['#F2C531', '#FFF6CF'], Psychic: ['#B27CD9', '#F2E6FB'], Fighting: ['#C9834B', '#F8E6D6'], Darkness: ['#5F6B7A', '#E3E7EC'], Metal: ['#9AA8B5', '#EEF2F5'], Fairy: ['#EE8FC0', '#FDE6F2'], Dragon: ['#B59A3E', '#F5EED6'], Colorless: ['#C9C3B5', '#F6F4EE'] };
 const IMG_ESPECIE = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
 const ENLACES = { iq: 'iq/index.html' };
+// Conteo anónimo de visitas (GoatCounter, gratis y sin cookies). Vacío = apagado. Solo se envía el nombre de la sección
+// (por ejemplo «pokedex»), nunca el apodo, el álbum ni datos del dispositivo; respeta «No rastrear».
+const CONTEO = '';
+const contadas = new Set();
+function contarVisita(vista) {
+  if (!CONTEO || contadas.has(vista) || navigator.doNotTrack === '1' || !/^https:/.test(location.protocol) || !/^[a-z]+$/.test(vista)) return;
+  contadas.add(vista); const i = new Image(); i.referrerPolicy = 'no-referrer';
+  i.src = `https://${CONTEO}.goatcounter.com/count?p=${encodeURIComponent('/' + vista)}&rnd=${Math.random().toString(36).slice(2)}`;
+}
 
 /* ---------- Almacén local (adaptador reemplazable por IndexedDB) ---------- */
 const Almacen = {
@@ -246,6 +255,7 @@ V.coleccion = async (arg) => {
   const verif = e.verificacion.length ? `<ul class="verif">${e.verificacion.map(v => `<li><span class="etq ${v.coincide ? 'ok' : 'no'}">${v.coincide ? '✓ coincide' : '✗ no coincide'}</span> ${esc(v.campo)}: ${esc(v.fuente)}${v.informe != null ? ` (informe: ${esc(v.informe)})` : ''}</li>`).join('')}</ul>` : '<p class="peq sub">Sin segunda fuente todavía: dato de una sola fuente, pendiente de verificación cruzada.</p>';
   return `${migas()}<div class="pila">
   <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p></div></div>
+   <button type="button" class="boton pri ir-cartas" data-accion="ir-album">${icono('i-cols')}Ver las cartas</button>
    <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.total}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
    <details class="panel" ${adulto() ? 'open' : ''}><summary><b>Más datos de la colección</b></summary><div class="cifras" style="margin-top:12px"><div class="cifra"><b>${e.pokemon}</b><span>cartas de Pokémon</span></div><div class="cifra"><b>${e.entrenador}</b><span>de Entrenador</span></div><div class="cifra"><b>${e.energia}</b><span>de Energía</span></div><div class="cifra"><b>${e.holo ?? '—'}</b><span>${e.holo ? 'holográficas' : 'holográficas: sin dato'}</span></div></div>
     <p class="peq" style="margin-top:10px">Idiomas cargados: ${esc(e.idiomas.join(', '))}. Variantes de impresión, productos, cartas por sobre y cartas más buscadas: pendientes de verificación.</p>
@@ -254,7 +264,7 @@ V.coleccion = async (arg) => {
     <div class="chips" role="group" aria-label="Qué querés completar">${Object.entries(M.MODALIDADES).map(([k, m]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${filtroAlbum.modo === k}">${esc(m.nombre)}</button>`).join('')}</div>
     <p class="peq sub" id="modo-texto"></p><div class="barra-prog" id="barra"><span></span></div><p id="prog-texto" aria-live="polite"><b></b></p>
     <p class="peq sub">Master Set: su alcance (variantes de cada carta) se definirá por expansión con datos verificados.</p></section></header>
-  <section class="pila" aria-labelledby="h-album"><h2 id="h-album">Marcá tus cartas</h2><p class="nota">Tocá <b>«+ La tengo»</b> debajo de cada carta que tengas. Si tenés repetidas, tocalo otra vez. Se guarda solo y lo ves en «Mi colección».</p>
+  <section class="pila" aria-labelledby="h-album"><div class="fila" style="justify-content:space-between"><h2 id="h-album">Marcá tus cartas</h2><a class="chip" href="#rarezas-${esc(e.id)}">★ Rarezas de esta colección</a></div><p class="nota">Tocá <b>«+ La tengo»</b> debajo de cada carta que tengas. Si tenés repetidas, tocalo otra vez. Se guarda solo y lo ves en «Mi colección».</p>
    <div class="chips" role="group" aria-label="Filtrar cartas">${[['todas', 'Todas'], ['tengo', 'Las que tengo'], ['faltan', 'Me faltan'], ['repetidas', 'Repetidas'], ['favoritas', 'Favoritas'], ['pendientes', 'Por identificar']].map(([k, t]) => `<button type="button" class="chip" data-ver="${k}" aria-pressed="${filtroAlbum.ver === k}">${t}</button>`).join('')}</div>
    <div class="grilla-cartas" id="album" data-set="${esc(e.id)}"></div></section>
   <section class="panel pila" aria-labelledby="h-esp"><h2 id="h-esp">Pokémon de esta colección (${especies.length})</h2><div class="fila">${especies.map(n => D.espPorN[n] ? `<a class="chip" href="#pokemon-${n}">${esc(D.espPorN[n].nombre)}</a>` : '').join('')}</div></section></div>`;
@@ -480,9 +490,118 @@ V.academia = async () => {
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas sobre Pokémon</span></div></a>
    <a class="loseta l2" href="#aprender">${icono('i-cols')}<div><b>Aprender a jugar a las cartas</b><span>10 niveles, de conocer las cartas a tu primera partida</span></div></a>
    <a class="loseta l4" href="#kanto">${icono('i-album')}<div><b>Álbum Pokémon 151</b><span>Completá los 151 Pokémon de Kanto</span></div></a>
-   <div class="loseta prox">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir · Próximamente</span></div></div>
+   <a class="loseta l5" href="#probable">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir${(estado.aj.probable || {}).mejor ? ` · tu mejor: ${estado.aj.probable.mejor} de ${RONDAS_PROB}` : ''}</span></div></a>
+   <a class="loseta l1" href="#rarezas">${icono('i-cols')}<div><b>Rarezas de las cartas</b><span>Qué quiere decir cada símbolo y cuáles son las más difíciles</span></div></a>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
+};
+
+/* ---------- ¿Probable o imposible? (bolsa de fichas: imposible, poco probable, muy probable, seguro) ---------- */
+const FICHAS = [
+  { id: 'roja', nom: 'roja', pl: 'rojas', col: '#FFB3B5', sim: '♥' }, { id: 'azul', nom: 'azul', pl: 'azules', col: '#B5DCFF', sim: '◆' },
+  { id: 'verde', nom: 'verde', pl: 'verdes', col: '#BDEFD3', sim: '♣' }, { id: 'amarilla', nom: 'amarilla', pl: 'amarillas', col: '#FFE88A', sim: '★' },
+  { id: 'violeta', nom: 'violeta', pl: 'violetas', col: '#D9CCFF', sim: '●' }];
+const RESP_PROB = [['imposible', 'Imposible'], ['poco', 'Poco probable'], ['muy', 'Muy probable'], ['seguro', 'Seguro']];
+const RONDAS_PROB = 8;
+const Prob = { ronda: 0, aciertos: 0, bolsa: [], buscada: null, ok: '', resp: '', sacada: null, orden: [] };
+const azar = n => Math.floor(Math.random() * n);
+function mezclar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = azar(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// Arma una bolsa cuya respuesta correcta es «cat»; nunca deja la mitad exacta para que no haya dudas.
+function armarRonda(cat) {
+  const cols = mezclar(FICHAS); const total = 4 + azar(4); let bolsa = [], buscada;
+  if (cat === 'seguro') { buscada = cols[0]; bolsa = Array(total).fill(buscada); }
+  else if (cat === 'imposible') { buscada = cols[0]; const otras = cols.slice(1, 2 + azar(2)); for (let i = 0; i < total; i++) bolsa.push(otras[i % otras.length]); }
+  else { buscada = cols[0]; const menos = Math.floor((total - 1) / 2); const k = cat === 'poco' ? 1 + azar(Math.max(1, menos)) : total - 1 - azar(Math.max(1, menos));
+    const otras = cols.slice(1, 1 + 1 + azar(2)); for (let i = 0; i < k; i++) bolsa.push(buscada); for (let i = k; i < total; i++) bolsa.push(otras[i % otras.length]); }
+  Object.assign(Prob, { bolsa: mezclar(bolsa), buscada, ok: cat, resp: '', sacada: null });
+}
+function nuevoJuegoProb() { Prob.ronda = 1; Prob.aciertos = 0; Prob.orden = mezclar(['imposible', 'imposible', 'poco', 'poco', 'muy', 'muy', 'seguro', 'seguro']); armarRonda(Prob.orden[0]); }
+const fichaHTML = (f, extra = '') => `<span class="ficha-c" style="background:${f.col}" ${extra}><span aria-hidden="true">${f.sim}</span></span>`;
+function contarBolsa(b) { const m = new Map(); b.forEach(f => m.set(f, (m.get(f) || 0) + 1)); return [...m].map(([f, n]) => `${n} ${n === 1 ? f.nom : f.pl}`).join(', '); }
+function explicarProb() {
+  const k = Prob.bolsa.filter(f => f === Prob.buscada).length, n = Prob.bolsa.length, f = Prob.buscada;
+  if (Prob.ok === 'imposible') return `En la bolsa no hay ninguna ficha ${f.nom}. Si no está, no puede salir: es <b>imposible</b>.`;
+  if (Prob.ok === 'seguro') return `Las ${n} fichas son ${f.pl}. Saques la que saques, va a ser ${f.nom}: es <b>seguro</b>.`;
+  if (Prob.ok === 'poco') return `Hay ${k} ${k === 1 ? 'ficha ' + f.nom : 'fichas ' + f.pl} entre ${n}. Puede salir, pero hay más de otros colores: es <b>poco probable</b>.`;
+  return `Hay ${k} fichas ${f.pl} entre ${n}: son la mayoría. Lo más fácil es que salga ${f.nom}: es <b>muy probable</b>.`;
+}
+V.probable = async () => {
+  const mejor = (estado.aj.probable || {}).mejor || 0;
+  if (!Prob.ronda) return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>¿Probable o imposible?</h1>${guia('probable')}
+   <section class="panel pila prob-intro"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Bruni tiene una bolsa de fichas</h2></div>
+    <p>Bruni mete la mano en la bolsa <b>sin mirar</b> y saca una ficha. Vos tenés que adivinar si el color que te dice puede salir.</p>
+    <div class="prob-escala">${RESP_PROB.map(([k, t], i) => `<div class="prob-paso p${i}"><b>${t}</b><span>${['No puede salir nunca', 'Puede salir, pero cuesta', 'Sale casi siempre', 'Sale siempre'][i]}</span></div>`).join('')}</div>
+    <p class="peq sub">En el juego de cartas pasa lo mismo cuando un ataque dice «lanzá una moneda»: aprender qué es probable te ayuda a decidir mejor.</p>
+    <button type="button" class="boton pri" data-prob="empezar">${icono('i-dado')}Empezar (${RONDAS_PROB} rondas)</button>${mejor ? `<p class="peq"><b>Tu mejor resultado:</b> ${mejor} de ${RONDAS_PROB}</p>` : ''}</section></div>`;
+  if (Prob.ronda > RONDAS_PROB) {
+    const a = Prob.aciertos; return `<div class="pila"><h1>¡Terminaste!</h1><section class="panel pila prob-fin" id="prob-panel" tabindex="-1">${icono('lupi', 'class="lupi-chico"')}
+     <p class="prob-num"><b>${a}</b> de ${RONDAS_PROB}</p><p>${a === RONDAS_PROB ? '¡Perfecto! Sos un experto en probabilidades.' : a >= 6 ? '¡Muy bien! Ya sabés distinguir lo probable de lo imposible.' : 'Bien hecho. Jugá otra vez y vas a ver que cada vez te sale mejor.'}</p>
+     <div class="fila"><button type="button" class="boton pri" data-prob="empezar">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+  }
+  const f = Prob.buscada; const r = Prob.resp;
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>¿Probable o imposible?</h1>
+  <section class="panel pila" id="prob-panel" tabindex="-1" aria-labelledby="prob-preg">
+   <div class="fila prob-cab"><span class="etq">Ronda ${Prob.ronda} de ${RONDAS_PROB}</span><span class="etq ok">Aciertos: ${Prob.aciertos}</span></div>
+   <div class="bolsa" role="img" aria-label="La bolsa tiene ${Prob.bolsa.length} fichas: ${contarBolsa(Prob.bolsa)}">${Prob.bolsa.map(x => fichaHTML(x, Prob.sacada === x ? '' : '')).join('')}</div>
+   <h2 id="prob-preg" class="prob-preg">Bruni saca una ficha sin mirar. ¿Puede salir una ficha ${fichaHTML(f, 'role="img" aria-label=""')} <b>${f.nom}</b>?</h2>
+   <div class="prob-ops" role="group" aria-label="Elegí tu respuesta">${RESP_PROB.map(([k, t]) => `<button type="button" class="boton prob-op ${r ? (k === Prob.ok ? 'bien' : k === r ? 'mal' : '') : ''}" data-prob-r="${k}" ${r ? 'disabled' : ''} aria-pressed="${k === r}">${t}</button>`).join('')}</div>
+   <div aria-live="polite" class="pila">${r ? `<p class="prob-expl"><b>${r === Prob.ok ? '¡Muy bien!' : 'Casi.'}</b> ${explicarProb()}</p>
+    ${Prob.sacada ? `<p class="prob-sacada">Bruni sacó: ${fichaHTML(Prob.sacada)} <b>${Prob.sacada.nom}</b>.</p>` : ''}
+    <div class="fila">${Prob.sacada ? '' : `<button type="button" class="boton" data-prob="sacar">${icono('i-dado')}Que Bruni saque una ficha</button>`}<button type="button" class="boton pri" data-prob="siguiente">${Prob.ronda === RONDAS_PROB ? 'Ver resultado' : 'Siguiente ronda'}</button></div>` : ''}</div>
+  </section></div>`;
+};
+async function accionProb(b) {
+  const d = b.dataset;
+  if (d.prob === 'empezar') nuevoJuegoProb();
+  else if (d.probR && !Prob.resp) { Prob.resp = d.probR; if (d.probR === Prob.ok) Prob.aciertos++; }
+  else if (d.prob === 'sacar') Prob.sacada = Prob.bolsa[azar(Prob.bolsa.length)];
+  else if (d.prob === 'siguiente') {
+    Prob.ronda++;
+    if (Prob.ronda <= RONDAS_PROB) armarRonda(Prob.orden[Prob.ronda - 1]);
+    else { const p = estado.aj.probable = estado.aj.probable || { mejor: 0, jugadas: 0 }; p.jugadas++; p.mejor = Math.max(p.mejor, Prob.aciertos); guardar(); }
+  }
+  $('#main').innerHTML = await V.probable();
+  const foco = d.probR ? document.querySelector('.prob-expl') : $('#prob-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.probR }); }
+}
+
+/* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
+const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
+const SIMBOLOS_RAREZA = [
+  ['●', 'negro', 'Común', 'La más fácil de conseguir. En cada sobre vienen varias.'],
+  ['◆', 'negro', 'Poco común', 'Un poco más difícil que la común.'],
+  ['★', 'negro', 'Rara', 'Cuesta más encontrarla.'],
+  ['★★', 'negro', 'Doble rara', 'Desde Escarlata y Púrpura: suelen ser las cartas «ex».'],
+  ['★★', 'plata', 'Ultra rara', 'Cartas de arte completo, con el Pokémon ocupando toda la carta.'],
+  ['★', 'oro', 'Ilustración rara', 'Una ilustración especial que cubre toda la carta.'],
+  ['★★', 'oro', 'Ilustración especial rara', 'De las más buscadas: ilustraciones que cuentan una escena.'],
+  ['★★★', 'oro', 'Hiper rara', 'Cartas doradas: las más difíciles de la colección.']];
+let rarezaSet = 'sv3pt5';
+V.rarezas = async (arg) => {
+  if (arg && D.expPorId[arg]) rarezaSet = arg;
+  const e = D.expPorId[rarezaSet] || D.expPorId.sv3pt5; const cartas = await cartasDe(e.id);
+  const grupos = new Map(); cartas.forEach(c => { const r = M.rareza(c.rar); const k = r.es; if (!grupos.has(k)) grupos.set(k, { r, cartas: [] }); grupos.get(k).cartas.push(c); });
+  const lista = [...grupos.values()].sort((a, b) => a.r.nivel - b.r.nivel || b.cartas.length - a.cartas.length);
+  const max = Math.max(...lista.map(g => g.cartas.length));
+  const top = lista.filter(g => g.r.nivel > 0); const nivelTop = top.length ? Math.max(...top.map(g => g.r.nivel)) : 0;
+  const dificiles = top.filter(g => g.r.nivel === nivelTop).flatMap(g => g.cartas);
+  const tengo = c => (estado.col[c.id] || {}).c > 0;
+  const series = [...new Set(D.col.expansiones.map(x => x.serie))];
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>Rarezas de las cartas</h1>${guia('rarezas')}
+  <section class="panel pila" aria-labelledby="h-simb"><h2 id="h-simb">Los símbolos de rareza</h2>
+   <p>Cada carta tiene un símbolo chiquito <b>abajo, cerca de su número</b>. Ese símbolo dice qué tan difícil es conseguirla.</p>
+   <ul class="simbolos sin-vineta">${SIMBOLOS_RAREZA.map(([s, c, n, x]) => `<li><span class="simb ${c}" aria-hidden="true">${s}</span><span><b>${n}</b>${c !== 'negro' ? ` <span class="peq sub">(${c === 'oro' ? 'dorada' : 'plateada'})</span>` : ''}<span class="peq">${x}</span></span></li>`).join('')}</ul>
+   <p class="peq sub">Círculo, rombo y estrella se usan desde las primeras colecciones. Las estrellas dobles, plateadas y doradas son de Escarlata y Púrpura en adelante.</p>
+   <p class="peq sub fuente">Fuente: <a class="enlace-t" href="${FUENTE_RAREZA.url}" rel="noopener" target="_blank">${FUENTE_RAREZA.nombre}</a> (consultado el ${fecha(FUENTE_RAREZA.consultado)}).</p></section>
+  <section class="panel pila" aria-labelledby="h-rcol"><h2 id="h-rcol">¿Cuántas hay de cada rareza?</h2>
+   <label class="campo-sel"><span>Elegí una colección</span><select id="rar-set">${series.map(s => `<optgroup label="${esc(s)}">${D.col.expansiones.filter(x => x.serie === s).map(x => `<option value="${esc(x.id)}" ${x.id === e.id ? 'selected' : ''}>${esc(x.nombre)} (${x.fecha.slice(0, 4)})</option>`).join('')}</optgroup>`).join('')}</select></label>
+   <p><b>${esc(e.nombre)}</b> tiene ${miles(cartas.length)} cartas. Cuanto más larga la barra, más cartas de esa rareza hay.</p>
+   <ul class="barras-rar sin-vineta">${lista.map(g => { const t = g.cartas.filter(tengo).length; return `<li><span class="br-nom"><b>${esc(g.r.es)}</b><span class="peq sub">Tenés ${t} de ${g.cartas.length}</span></span><span class="br-barra" role="img" aria-label="${g.cartas.length} cartas"><span style="width:${Math.max(4, g.cartas.length / max * 100)}%"></span></span><b class="br-n">${g.cartas.length}</b></li>`; }).join('')}</ul>
+   <p class="peq sub">Contado carta por carta de Pokémon TCG Data. «Promocional» no es una rareza: son cartas que se consiguen en eventos o productos especiales.</p></section>
+  ${dificiles.length ? `<section class="pila" aria-labelledby="h-dif"><h2 id="h-dif">Las más difíciles de ${esc(e.nombre)}</h2><p class="sub">Son las de rareza «${esc(top.find(g => g.r.nivel === nivelTop).r.es)}». Tocá una para verla grande.</p>
+   <div class="grilla-cartas">${dificiles.slice(0, 12).map(c => `<div class="hueco ${tengo(c) ? '' : 'falta'}"><a href="#carta-${encodeURIComponent(c.id)}">${cartaImg(c)}</a><span class="num">N.º ${esc(c.num)} · ${esc(c.nombre)}${tengo(c) ? ' · ✓ la tengo' : ''}</span></div>`).join('')}</div>
+   ${dificiles.length > 12 ? `<a class="boton" href="#coleccion-${esc(e.id)}">Ver las ${dificiles.length} en la colección</a>` : ''}</section>` : ''}
+  <section class="panel pila"><h2>¿Cuántas salen en cada sobre?</h2><p>Las cartas más raras aparecen en pocos sobres, pero nadie sabe de antemano cuáles. Las cifras de «cuántas salen» que circulan en internet las calculan coleccionistas abriendo muchos sobres: no son datos oficiales, así que BRUNI no las muestra.</p>
+   <a class="boton" href="#productos">Ver qué trae cada producto</a></section></div>`;
 };
 
 /* Academia de tipos (videojuegos ≠ juego de cartas) */
@@ -551,6 +670,8 @@ const GUIAS = {
   jugar: ['TCG quiere decir «juego de cartas coleccionables». Acá aprendés a jugarlo.', 'Empezá por la partida guiada: Bruni te dice qué hacer en cada paso y el botón que tenés que tocar brilla.', 'Después jugá contra la computadora: si no sabés qué hacer, tocá «Pista de Bruni».'],
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
+  probable: ['Bruni saca una ficha de la bolsa sin mirar.', 'Mirá cuántas fichas hay de cada color y elegí: imposible, poco probable, muy probable o seguro.', 'Después podés pedirle a Bruni que saque una ficha de verdad.'],
+  rarezas: ['Buscá el símbolo chiquito abajo de cada carta.', 'Elegí una colección para ver cuántas cartas hay de cada rareza.', 'Las barras cortas son las cartas más difíciles de conseguir.'],
   kanto: ['Un álbum de especies tiene 151 lugares, uno por cada Pokémon de Kanto.', 'Se llena solo cuando marcás cartas de esos Pokémon en cualquier colección.', 'Completar los 151 Pokémon no es lo mismo que completar todas las cartas de una colección.']
 };
 function guia(id) {
@@ -901,12 +1022,13 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   const i = h.indexOf('-'); const vista = i < 0 ? h : h.slice(0, i); const arg = i < 0 ? '' : h.slice(i + 1);
   const f = V[vista] || V.noEncontrado;
+  if (V[vista]) contarVisita(vista);
   if (!['pokemon', 'coleccion', 'carta'].includes(vista)) estado.camino = [];
   document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', false) || a.removeAttribute('aria-current'));
   const act = document.querySelector(`.nav a[href="#${NAV[vista] || 'inicio'}"]`); if (act) act.setAttribute('aria-current', 'page');
@@ -940,6 +1062,7 @@ document.addEventListener('click', async ev => {
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
   if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.des || d.desJ !== undefined) { await accionDesafio(b); return; }
+  if (d.prob || d.probR) { await accionProb(b); return; }
   if (d.leido) { const L = leidos(); const i = L.indexOf(d.leido); if (i < 0) L.push(d.leido); else L.splice(i, 1); guardar(); const y = scrollY; $('#main').innerHTML = await V.historia(''); scrollTo(0, y); const nb = document.querySelector(`[data-leido="${CSS.escape(d.leido)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.resp) { responder(b); return; }
   if (d.jugada) { jugar(d.jugada); return; }
@@ -956,6 +1079,7 @@ document.addEventListener('click', async ev => {
     case 'volver': history.back(); break;
     case 'hablar': hablar(d.texto); break;
     case 'ir-cartas': $('#cartas').scrollIntoView({ behavior: 'smooth' }); $('#h-cartas').setAttribute('tabindex', '-1'); $('#h-cartas').focus({ preventScroll: true }); break;
+    case 'ir-album': { const h = $('#h-album'); h.scrollIntoView({ behavior: 'smooth' }); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); break; }
     case 'recargar': location.reload(); break;
     case 'exportar': {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });
@@ -975,6 +1099,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', async ev => {
   const t = ev.target;
   if ((t.id === 'foto-camara' || t.id === 'foto-galeria') && t.files[0]) { escanearFoto(t.files[0]); t.value = ''; return; }
+  if (t.id === 'rar-set') { location.hash = 'rarezas-' + t.value; return; }
   if (t.id === 'aj-apodo') estado.aj.apodo = t.value.replace(/[<>]/g, '').trim().slice(0, 20);
   if (t.id === 'aj-modo') estado.aj.modo = t.value;
   if (t.id === 'aj-tema') estado.aj.tema = t.value;

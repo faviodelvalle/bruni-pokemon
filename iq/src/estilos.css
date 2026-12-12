@@ -74,6 +74,7 @@ main{flex:1;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(108px + e
 .tinta-amarillo{background:var(--amarillo)}.tinta-rojo{background:var(--rojo)}.tinta-celeste{background:var(--celeste)}.tinta-verde{background:var(--verde)}
 .muted{color:var(--muted)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:2px 12px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-size:.875rem;font-weight:800;white-space:nowrap}
+.pregunta .meta{min-width:0;justify-content:flex-end}.pregunta .meta .pill{white-space:normal;max-width:100%}
 .barra{height:14px;border-radius:999px;background:var(--bg);border:2px solid var(--ink);overflow:hidden}
 .barra>i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .5s ease}
 .cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -476,4 +477,19 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
  .juego-lado .resp{min-height:48px;padding-block:4px}
  .pregunta h1{font-size:1.2rem}
  body.jugando main{padding-top:8px}
+}
+
+/* Celulares bajos (iPhone SE 1.ª gen., 320×568): pregunta y las 4 respuestas sin deslizar */
+@media (max-width:767px) and (max-height:600px) and (orientation:portrait){
+ body.jugando .pregunta{padding:12px;gap:10px}
+ body.jugando .pregunta .ilus{display:none}
+ body.jugando .pregunta > .fila:first-child{display:none}
+ body.jugando .pregunta:has(.silueta){grid-template-columns:96px minmax(0,1fr);align-items:center}
+ body.jugando .pregunta:has(.silueta) > :not(.silueta):not(h1){grid-column:1/-1}
+ body.jugando .pregunta .silueta{width:96px}
+ body.jugando .pregunta > .fila:first-child{justify-content:flex-start!important}
+ body.jugando .pregunta > .fila:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.jugando .pregunta > .fila:not(:first-child) .btn{min-height:48px;padding:6px 10px}
+ body.jugando .resp{min-height:52px;padding:6px 12px}
+ body.jugando .respuestas{gap:8px}
 }

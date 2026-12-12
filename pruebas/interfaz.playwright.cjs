@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['probable', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -88,6 +88,13 @@ async function revisar(p) {
     await r.click('[data-resp="5-0-1"]'); await r.click('[data-resp="5-1-1"]');
     await r.goto(BASE + 'index.html#aprender'); await r.waitForSelector('.niveles'); t('lección completada queda marcada', await r.locator('.nivel.hecho').count() === 2, await r.locator('.nivel.hecho').count());
     await r.goto(BASE + 'index.html#carta-sv3pt5-25'); await r.waitForSelector('#copias'); await r.click('[data-copias="1"]');
+    await r.goto(BASE + 'index.html#academia'); await r.waitForSelector('a[href="#probable"]'); t('Academia: sin «Próximamente» y con rarezas', await r.locator('main .loseta.prox').count() === 0 && await r.locator('main a[href="#rarezas"]').count() === 1);
+    await r.goto(BASE + 'index.html#probable'); await r.click('[data-prob="empezar"]');
+    for (let k = 0; k < 8; k++) { await r.waitForSelector('[data-prob-r]'); await r.locator('[data-prob-r]').first().click(); t('probable: ronda ' + (k + 1) + ' muestra explicación', await r.locator('.prob-expl').count() === 1); await r.click('[data-prob="siguiente"]'); }
+    await r.waitForSelector('.prob-fin'); t('probable: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('probable')) || '{}'); return !!(e.aj && e.aj.probable && e.aj.probable.jugadas === 1); }));
+    await r.goto(BASE + 'index.html#rarezas-sv3pt5'); await r.waitForSelector('.barras-rar'); t('rarezas: 151 suma 207 cartas en las barras', (await r.locator('.br-n').allTextContents()).reduce((a, x) => a + +x, 0) === 207);
+    t('rarezas: 8 símbolos con fuente', await r.locator('.simbolos li').count() === 8 && await r.locator('a[href*="Rarity_(TCG)"]').count() === 1);
+    await r.goto(BASE + 'index.html#coleccion-sv3pt5'); await r.waitForSelector('a[href="#rarezas-sv3pt5"]'); t('colección: enlaza sus rarezas', true);
     await r.goto(BASE + 'index.html#kanto'); await r.waitForSelector('.grilla-kanto'); t('álbum 151: 151 lugares y Pikachu obtenido', await r.locator('.hueco-esp').count() === 151 && await r.locator('.hueco-esp:not(.falta)').count() === 1 && (await r.textContent('main .panel p b')).includes('1 de 151'));
     await r.click('details.guia summary'); await r.waitForTimeout(400); await r.reload(); await r.waitForSelector('details.guia'); t('guía «¿Cómo funciona?» recuerda que se cerró', !(await r.getAttribute('details.guia', 'open') !== null));
     await r.goto(BASE + 'index.html#fuentes'); await r.waitForSelector('h1:text("Fuentes")'); t('fuentes: verificación del informe', await r.locator('.verif li').count() >= 15 && (await r.textContent('.verif')).includes('63,6'));

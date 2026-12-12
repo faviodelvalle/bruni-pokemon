@@ -10,7 +10,7 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 «¿Qué trae cada producto?» (en Universo de cartas): sobre de Escarlata y Púrpura, Elite Trainer Box de Escarlata y Púrpura y Battle Academy 2024, cada uno con su fuente (`datos/historia.json`, sección `productos`).
 - Historia: cómo nació Pokémon contado para chicos y para adultos, línea de tiempo (videojuegos, anime, cartas de Japón e internacionales, empresa) y las 9 generaciones. Cada dato muestra su fuente y su estado de verificación.
 - Universo de cartas: catálogo internacional y catálogo japonés (en construcción, importado de TCGdex).
-- Academia: «Aprender a jugar» (10 niveles del juego de cartas con explicaciones simples, ejercicios y progreso guardado), álbum Pokémon 151 (especies y cartas), academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas) e IQ Bruno.
+- Academia: «Aprender a jugar» (10 niveles del juego de cartas con explicaciones simples, ejercicios y progreso guardado), álbum Pokémon 151 (especies y cartas), academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas), «¿Probable o imposible?» (juego de 8 rondas con una bolsa de fichas para entender qué es imposible, poco probable, muy probable o seguro), «Rarezas de las cartas» (los 8 símbolos de rareza con su fuente y, para cada colección, cuántas cartas hay de cada rareza y cuáles son las más difíciles, contado de los datos) e IQ Bruno.
 - Fuentes y verificación: qué afirmaciones del informe BRUNI-INC-002 coinciden con las fuentes, cuáles se corrigieron y cuáles siguen pendientes.
 - Pokédex con los 1.025 Pokémon: ficha, tipos, evoluciones, fortalezas y debilidades, y todas sus cartas.
 - 177 colecciones de cartas en inglés (1999–2026), con cantidades verificadas.
@@ -18,6 +18,9 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 - Escáner: sacale una foto a una carta y BRUNI la busca en el catálogo. La foto se lee en el propio dispositivo, sin enviarla a ningún lado.
 - IQ Bruno Pokémon: 578 preguntas verificadas con fuente (incluye Historia Pokémon y «¿Quién es ese Pokémon?» con siluetas), Camino de aprendizaje desde cero (8 etapas con fichas y preguntas), Ruleta de Bruni (girá y juntá las 6 estrellas de los temas), Duelo en familia (dos jugadores por turnos en un mismo dispositivo), rachas, días seguidos, ayuda de Bruni, medallas, test de conocimiento con gráfico de evolución, diploma imprimible y Repaso de Bruni (las preguntas falladas vuelven hoy y en 1, 3 y 7 días) y modo «Para los más chicos» (6 y 7 años: fáciles, letra grande y lectura en voz alta). Código fuente en `iq/` (`python3 iq/herramientas/construir.py` arma `src/iq/index.html`).
 - Modo infantil y avanzado, tema claro y oscuro, letra grande y lectura en voz alta.
+
+## Conteo de visitas
+Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de una cuenta gratuita de GoatCounter, se cuenta una visita por sección (solo el nombre de la sección, sin cookies ni datos del chico ni del dispositivo, y respetando «No rastrear»).
 
 ## Cómo instalarla
 - iPhone o iPad (Safari): Compartir → Agregar a inicio.

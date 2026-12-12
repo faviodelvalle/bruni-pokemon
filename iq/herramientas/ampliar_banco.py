@@ -486,7 +486,7 @@ for sid, dif in ELEGIR:
 # ---------- Revisión humana de FAVIO (4/12/2026, doc «Revisión de preguntas de IQ Bruno») ----------
 # Se aplica al final para no alterar el orden aleatorio ni los IDs. FAVIO revisó la muestra sin marcar errores.
 REVISADAS = ['IQB-0302', 'IQB-0152', 'IQB-0332', 'IQB-0299', 'IQB-0271', 'IQB-0322', 'IQB-0338', 'IQB-0502', 'IQB-0306', 'IQB-0238', 'IQB-0304', 'IQB-0446', 'IQB-0183', 'IQB-0259', 'IQB-0171', 'IQB-0251', 'IQB-0248', 'IQB-0282', 'IQB-0226', 'IQB-0128', 'IQB-0294', 'IQB-0340', 'IQB-0252', 'IQB-0443', 'IQB-0307', 'IQB-0212', 'IQB-0342', 'IQB-0072', 'IQB-0110', 'IQB-0018', 'IQB-0038', 'IQB-0054', 'IQB-0019']
-CORRECCIONES = {"IQB-0302": ("Pikachu, la película", "Pokémon Héroes")}  # duda de Claude: el distractor se parecía a otro título de la 1.ª película
+CORRECCIONES = {"IQB-0302": ("Pikachu, la película", "Pokémon Héroes")}  # duda de revisión: el distractor se parecía a otro título de la 1.ª película
 for q in base["preguntas"] + Q:
     if q["id"] in CORRECCIONES:
         viejo, nuevo = CORRECCIONES[q["id"]]
