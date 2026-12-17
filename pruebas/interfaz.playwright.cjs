@@ -232,6 +232,9 @@ async function revisar(p) {
   const man = await q.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).display);
   t('manifest instalable (standalone)', man === 'standalone');
   await q.goto(BASE + 'iq/index.html').catch(() => {}); await q.waitForTimeout(1500); t('sin conexión: IQ Bruno', await q.locator('.volver-bruni').count() === 1);
+  { const pc = await b.newPage({ viewport: { width: 390, height: 844 } }); await pc.goto(BASE + 'index.html#carta-base1-58'); await pc.waitForSelector('#h-bruni');
+    const tb = await pc.textContent('#h-bruni + p'); t('carta: Bruni cuenta colección, año, tipos y rareza', /colección Base, que salió en 1999.*tipo Rayo.*tipo Eléctrico.*Común/.test(tb), tb);
+    t('carta: subtipo en español (Básico)', (await pc.textContent('header.pila')).includes('Básico')); await pc.close(); }
   // Escáner: con el lector reemplazado por uno fijo (Pikachu Base 58), el resultado dice colección, año y tipos.
   for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
     const pe = await b.newPage({ viewport: { width: w, height: h } });

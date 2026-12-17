@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.12.2';
+const VERSION = '0.12.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -323,8 +323,9 @@ V.carta = async (arg) => {
   const VAR = ['Normal', 'Holográfica', 'Reverse holo', '1.ª edición', 'Otra variante'];
   const ant = cartas[i - 1], sig = cartas[i + 1];
   return `${migas()}<article class="carta-ficha"><div class="carta-grande">${cartaImg(c, true)}<p class="peq sub" style="margin-top:6px">Imagen de referencia: Pokémon TCG Data (images.pokemontcg.io). © The Pokémon Company. Si no se ve, falta conexión o el navegador la bloquea.</p></div>
-  <div class="pila"><header class="pila"><p class="sub"><b>${esc(M.SUPERTIPO[c.sup] || '')}</b>${c.sub.length ? ' · ' + esc(c.sub.join(', ')) : ''}</p><h1>${esc(c.nombre)}</h1>
+  <div class="pila"><header class="pila"><p class="sub"><b>${esc(M.SUPERTIPO[c.sup] || '')}</b>${c.sub.length ? ' · ' + esc(c.sub.map(x => M.SUBTIPOS[x] || x).join(', ')) : ''}</p><h1>${esc(c.nombre)}</h1>
    <div class="fila"><a class="chip" href="#coleccion-${esc(e.id)}">${esc(e.nombre)} · ${e.fecha.slice(0, 4)}</a><span class="etq">N.º ${esc(c.num)} de ${e.base}${c.sec ? ' (secreta)' : ''}</span></div></header>
+   ${(() => { const x = datosEscaneo(c, e); const t = `${x.texto} Su rareza es: ${r.es}.`; return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(t)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(t)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
    <section class="panel pila" aria-labelledby="h-mia"><h2 id="h-mia">En mi colección</h2>
     <div class="contador"><button type="button" class="boton" data-copias="-1" aria-label="Quitar una copia">−</button><output id="copias" aria-live="polite">${reg.c || 0}</output><button type="button" class="boton ok" data-copias="1" aria-label="Sumar una copia">+</button><span class="sub" id="copias-txt">${reg.c > 1 ? 'copias (repetida)' : reg.c === 1 ? 'copia' : 'me falta'}</span></div>
     <div class="fila"><button type="button" class="boton" data-flag="f" aria-pressed="${!!reg.f}">♥ Favorita</button><button type="button" class="boton" data-flag="p" aria-pressed="${!!reg.p}">? Por identificar</button></div>

@@ -33,6 +33,9 @@
     Darkness: 'Oscuridad', Metal: 'Metálico', Fairy: 'Hada', Dragon: 'Dragón', Colorless: 'Incoloro'
   };
   const SUPERTIPO = { P: 'Pokémon', E: 'Entrenador', N: 'Energía' };
+  // Subtipos impresos en la carta, con el nombre que usan las cartas en español. Las mecánicas (ex, GX, V, VMAX, TAG TEAM…) quedan como están.
+  const SUBTIPOS = { Basic: 'Básico', 'Stage 1': 'Fase 1', 'Stage 2': 'Fase 2', Supporter: 'Partidario', Item: 'Objeto', 'Pokémon Tool': 'Herramienta Pokémon',
+    Stadium: 'Estadio', Special: 'Especial', 'Technical Machine': 'Máquina Técnica', 'Ultra Beast': 'Ultraente', Radiant: 'Radiante', Baby: 'Bebé' };
 
   function rareza(r) {
     if (!r) return { es: 'Sin rareza registrada', clase: 'rareza', claseTexto: 'Sin dato en la fuente', nivel: 0, oficial: '' };
@@ -151,7 +154,7 @@
   }
   function normalizar(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
-  const api = { RAREZAS, ENERGIAS, SUPERTIPO, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
+  const api = { RAREZAS, ENERGIAS, SUPERTIPO, SUBTIPOS, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
     cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, sugerirEspecies, normalizar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
 })(this);
