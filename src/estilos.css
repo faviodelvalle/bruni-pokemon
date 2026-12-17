@@ -441,3 +441,5 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .br-barra span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B5DCFF,#D9CCFF,#FFB3C8)}
 .br-n{text-align:right;font:600 20px Fredoka,sans-serif}
 @media (max-width:480px){.barras-rar li{grid-template-columns:minmax(0,1fr) 3em}.br-barra{grid-column:1/-1;order:3}}
+.foto img.pix{image-rendering:pixelated;width:100%;height:100%;transform:scale(1.15)}
+#cartas-esp>.fila{margin-bottom:10px}#cartas-esp h3{margin-top:16px}#cartas-esp>.boton{margin-top:10px}

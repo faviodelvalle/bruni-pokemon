@@ -116,6 +116,17 @@ async function revisar(p) {
     t('productos: la Elite Trainer Box trae 9 sobres (fuente oficial)', (await r.textContent('main')).includes('9 sobres de Escarlata y Púrpura'));
     await r.goto(BASE + 'index.html#pokemon-25'); await r.waitForSelector('h1:text("Pikachu")');
     t('formas con nombre legible (sin claves internas)', !/pikachu-[a-z]/.test(await r.textContent('main')) && (await r.textContent('main')).includes('Pikachu Gigamax'));
+    { const n0 = await r.locator('#cartas .hueco').count(); const tot = +(await r.textContent('#h-cartas + p')).match(/\d+/)[0];
+      t('Pikachu: cartas de a 24 (no las 200 juntas)', n0 === 24 && tot > 200, n0 + '/' + tot);
+      await r.click('[data-accion="cartas-mas"]'); t('Pikachu: «Ver más» suma 24', await r.locator('#cartas .hueco').count() === 48);
+      t('Pikachu: el foco queda en la primera carta nueva', await r.evaluate(() => document.activeElement === document.querySelectorAll('#cartas .hueco a')[24]));
+      const anios = await r.locator('#cartas h3').allTextContents(); t('Pikachu: más nuevas primero', +anios[0] >= +anios[anios.length - 1]); }
+    await r.goto(BASE + 'index.html#inicio'); await r.reload(); await r.waitForSelector('.hola'); await r.waitForTimeout(300);
+    t('inicio: no baja el índice de cartas (carga liviana)', !(await r.evaluate(() => performance.getEntriesByType('resource').some(x => x.name.includes('indice-cartas.json')))));
+    await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'si'); await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('#lista .esp img');
+    t('ahorro de datos: listas con imágenes chicas', (await r.getAttribute('#lista .esp img', 'src')).endsWith('/sprites/pokemon/1.png'));
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.ficha-cab img'); t('ahorro de datos: la ficha mantiene la ilustración grande', (await r.getAttribute('.ficha-cab img', 'src')).includes('official-artwork'));
+    await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'auto');
     await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('details.guia'); t('Jugar TCG explica qué quiere decir TCG', (await r.textContent('details.guia')).includes('juego de cartas coleccionables'));
     await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
     if (await r.locator('.ataques-info').count()) { await r.click('.ataques-info summary'); t('partida libre: explica qué hace cada ataque', (await r.textContent('.ataques-info')).includes('cuesta')); } else t('partida libre: explica qué hace cada ataque', false, 'sin panel de ataques');
@@ -159,6 +170,8 @@ async function revisar(p) {
   await p.fill('#buscar', ''); await p.click('[data-gen="1"]'); await p.click('[data-tipo="8"]'); t('filtro gen I + Fantasma = 3', (await p.textContent('#cuenta')) === '3 Pokémon');
   await p.click('#lista a[href="#pokemon-94"]'); await p.waitForSelector('h1:text("Gengar")');
   t('ficha Gengar: cadena', (await p.locator('.evo a b').allTextContents()).join('>') === 'Gastly>Haunter>Gengar');
+  t('ficha Gengar: cartas más nuevas primero', (await p.getAttribute('[data-cartas-orden="nuevas"]', 'aria-pressed')) === 'true');
+  await p.click('[data-cartas-orden="antiguas"]'); await p.waitForSelector('[data-cartas-orden="antiguas"][aria-pressed="true"]');
   await p.click('a[href="#carta-base3-5"]'); await p.waitForSelector('h1:text("Gengar")'); t('Gengar → Fossil 5/62', (await p.textContent('.etq')).includes('5 de 62'));
   t('migas muestran Gengar', (await p.textContent('.migas')).includes('Gengar'));
   await p.click('[data-copias="1"]'); await p.click('[data-copias="1"]'); t('2 copias = repetida', (await p.textContent('#copias-txt')).includes('repetida'));
@@ -172,7 +185,7 @@ async function revisar(p) {
   await p.click('[data-modo="base"]'); t('modalidad base 165', (await p.textContent('#prog-texto')).includes('de 165'));
   await p.click('[data-ver="faltan"]'); t('filtro me faltan', await p.locator('#album .hueco').count() === 90);
   await p.click('.lista-esp, a.chip[href="#pokemon-4"]').catch(() => {}); await p.goto(BASE + 'index.html#coleccion-sv3pt5'); await p.click('a.chip[href="#pokemon-4"]'); await p.waitForSelector('h1:text("Charmander")');
-  t('151 → Charmander → sus cartas', await p.locator('#cartas .hueco').count() > 30);
+  t('151 → Charmander → sus cartas', await p.locator('#cartas .hueco').count() === 24 && +(await p.textContent('#h-cartas + p')).match(/\d+/)[0] > 30);
   await p.reload(); await p.waitForSelector('body[data-listo]'); await p.goto(BASE + 'index.html#album'); await p.waitForSelector('h1:text("Mi colección")');
   t('álbum persiste tras recargar', (await p.textContent('.cifra b')).trim() === '76');
   await p.goto(BASE + 'index.html#mas'); await p.selectOption('#aj-tema', 'dark'); t('tema oscuro', (await p.getAttribute('html', 'data-theme')) === 'dark');

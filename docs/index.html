@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/icono-192.png">
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="preload" href="fuentes/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BRUNI">
@@ -455,6 +457,8 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .br-barra span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B5DCFF,#D9CCFF,#FFB3C8)}
 .br-n{text-align:right;font:600 20px Fredoka,sans-serif}
 @media (max-width:480px){.barras-rar li{grid-template-columns:minmax(0,1fr) 3em}.br-barra{grid-column:1/-1;order:3}}
+.foto img.pix{image-rendering:pixelated;width:100%;height:100%;transform:scale(1.15)}
+#cartas-esp>.fila{margin-bottom:10px}#cartas-esp h3{margin-top:16px}#cartas-esp>.boton{margin-top:10px}
 </style>
 </head>
 <body>
@@ -479,8 +483,8 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/></symbol>
 </defs></svg>
 <header class="barra"><div class="barra-in">
- <a class="marca" href="#inicio" aria-label="BRUNI Pokémon, inicio"><svg aria-hidden="true"><use href="#lupi"/></svg><span><b>BRUNI</b><small>Aprendé Pokémon jugando</small></span></a>
- <a class="chip-usuario" href="#mas" aria-label="Ajustes de perfil"><span class="av" id="inicial" aria-hidden="true">B</span><b id="apodo">Bruno</b></a>
+ <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#lupi"/></svg><span><b>BRUNI</b><small>Aprendé Pokémon jugando</small></span><span class="oculto">: ir al inicio</span></a>
+ <a class="chip-usuario" href="#mas"><span class="av" id="inicial" aria-hidden="true">B</span><b id="apodo">Bruno</b><span class="oculto">: ajustes de perfil</span></a>
 </div></header>
 <div class="marco">
 <nav class="nav" aria-label="Secciones">
@@ -942,7 +946,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -951,6 +955,12 @@ const COLOR_TIPO = { 1: '#D9D6C8', 2: '#F4B39A', 3: '#C9D8FF', 4: '#DDB8EE', 5: 
 const ICONO_TIPO = { 1: '○', 2: '✊', 3: '〜', 4: '☠', 5: '⛰', 6: '◆', 7: '✿', 8: '☾', 9: '⚙', 10: '♨', 11: '💧', 12: '❦', 13: 'ϟ', 14: '✺', 15: '❄', 16: '◈', 17: '●', 18: '✧' };
 const COLOR_ENERGIA = { Grass: ['#7CC66B', '#E6F7DF'], Fire: ['#F08A5D', '#FFE5D9'], Water: ['#5AA9E6', '#DDF0FF'], Lightning: ['#F2C531', '#FFF6CF'], Psychic: ['#B27CD9', '#F2E6FB'], Fighting: ['#C9834B', '#F8E6D6'], Darkness: ['#5F6B7A', '#E3E7EC'], Metal: ['#9AA8B5', '#EEF2F5'], Fairy: ['#EE8FC0', '#FDE6F2'], Dragon: ['#B59A3E', '#F5EED6'], Colorless: ['#C9C3B5', '#F6F4EE'] };
 const IMG_ESPECIE = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
+// Imagen chica (≈2 KB en lugar de ≈130 KB) para listas cuando está activo el ahorro de datos.
+const IMG_ESPECIE_CHICA = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${n}.png`;
+function ahorroDatos() {
+  const a = estado.aj.ahorro; if (a === 'si') return true; if (a === 'no') return false;
+  const c = navigator.connection; return !!(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+}
 const ENLACES = { iq: 'iq/index.html' };
 // Conteo anónimo de visitas (GoatCounter, gratis y sin cookies). Vacío = apagado. Solo se envía el nombre de la sección
 // (por ejemplo «pokedex»), nunca el apodo, el álbum ni datos del dispositivo; respeta «No rastrear».
@@ -968,8 +978,8 @@ const Almacen = {
   leer() { try { return JSON.parse(localStorage.getItem(this.clave)) || {}; } catch (e) { return {}; } },
   guardar(d) { try { localStorage.setItem(this.clave, JSON.stringify(d)); return true; } catch (e) { return false; } }
 };
-const estado = Object.assign({ col: {}, aj: { apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true }, camino: [] }, Almacen.leer());
-estado.aj = Object.assign({ apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true }, estado.aj);
+const estado = Object.assign({ col: {}, aj: { apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, camino: [] }, Almacen.leer());
+estado.aj = Object.assign({ apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, estado.aj);
 const guardar = () => Almacen.guardar({ col: estado.col, aj: estado.aj });
 const adulto = () => estado.aj.modo === 'adulto';
 
@@ -984,14 +994,16 @@ async function json(url, pasos) {
   return JSON.parse(new TextDecoder().decode(await new Blob(trozos).arrayBuffer()));
 }
 async function cargar() {
-  const bytes = { a: 0, b: 0, c: 0 };
-  const p = () => { const t = $('#progreso-carga'); if (t) t.textContent = Math.round((bytes.a + bytes.b + bytes.c) / 1024) + ' KB recibidos'; };
-  [D.pokedex, D.col, D.indice] = await Promise.all([
-    json('datos/pokedex.json', n => { bytes.a = n; p(); }), json('datos/colecciones.json', n => { bytes.b = n; p(); }), json('datos/indice-cartas.json', n => { bytes.c = n; p(); })]);
+  const bytes = { a: 0, b: 0 };
+  const p = () => { const t = $('#progreso-carga'); if (t) t.textContent = Math.round((bytes.a + bytes.b) / 1024) + ' KB recibidos'; };
+  [D.pokedex, D.col] = await Promise.all([
+    json('datos/pokedex.json', n => { bytes.a = n; p(); }), json('datos/colecciones.json', n => { bytes.b = n; p(); })]);
   D.col.expansiones.forEach(e => D.expPorId[e.id] = e);
   D.pokedex.especies.forEach(e => D.espPorN[e.n] = e);
   D.tiposNombre = D.pokedex.tipos.map(t => t.nombre);
 }
+// Índice Pokémon → cartas (el archivo más pesado): se baja solo cuando una pantalla lo necesita.
+function indiceCartas() { return D.indiceP || (D.indiceP = json('datos/indice-cartas.json').then(x => (D.indice = x)).catch(e => { D.indiceP = null; throw e; })); }
 async function cartasDe(set) {
   if (!D.cartas[set]) D.cartas[set] = (await json('datos/cartas/' + encodeURIComponent(set) + '.json')).cartas;
   return D.cartas[set];
@@ -1001,9 +1013,10 @@ async function cartasDe(set) {
 const icono = (id, extra = '') => `<svg aria-hidden="true" ${extra}><use href="#${id}"/></svg>`;
 const tipoChip = t => `<span class="tipo" style="background:${COLOR_TIPO[t]}"><i aria-hidden="true">${ICONO_TIPO[t]}</i>${esc(D.tiposNombre[t - 1])}</span>`;
 const n3 = n => String(n).padStart(3, '0');
-function fotoEspecie(e, alt = true) {
+function fotoEspecie(e, alt = true, grande = false) {
+  const chica = !grande && ahorroDatos();
   const fondo = `background:radial-gradient(circle at 50% 40%,#fff 0,${COLOR_TIPO[e.tipos[0]]} 75%)`;
-  return `<span class="foto" style="${fondo}"><span class="ph" aria-hidden="true"><span class="ico">${ICONO_TIPO[e.tipos[0]]}</span>${n3(e.n)}</span><img src="${IMG_ESPECIE(e.n)}" alt="${alt ? esc(e.nombre) : ''}" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+  return `<span class="foto" style="${fondo}"><span class="ph" aria-hidden="true"><span class="ico">${ICONO_TIPO[e.tipos[0]]}</span>${n3(e.n)}</span><img ${chica ? 'class="pix" ' : ''}src="${chica ? IMG_ESPECIE_CHICA(e.n) : IMG_ESPECIE(e.n)}" alt="${alt ? esc(e.nombre) : ''}" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
 }
 // Si la imagen no llega: 1) reintento, 2) el mismo archivo en el servidor nuevo del proyecto (Scrydex), 3) queda el marcador.
 window.cartaSinImagen = img => {
@@ -1012,11 +1025,11 @@ window.cartaSinImagen = img => {
   else if (n === 1 && img.dataset.alt && img.src.indexOf(img.dataset.alt) < 0) img.src = img.dataset.alt;
   else img.remove();
 };
-function cartaImg(c, grande = false) {
+function cartaImg(c, grande = false, sinAlt = false) {
   const en = (c.tipos && c.tipos[0]) || (c.sup === 'E' ? null : 'Colorless');
   const col = COLOR_ENERGIA[en] || (c.sup === 'E' ? ['#8FA3C7', '#EAF0FA'] : ['#E7C949', '#FFF7D6']);
   const src = grande ? (c.imgG || c.img) : c.img;
-  return `<div class="carta-img"><div class="carta-ph" style="--marco:${col[0]};--fondo:${col[1]}" aria-hidden="true"><b>${esc(c.nombreEs || c.nombre)}</b><span class="gr"><i style="background:${col[0]}">${esc(c.sup === 'P' ? (M.ENERGIAS[en] || '?')[0] : c.sup === 'E' ? 'E' : '⚡')}</i>${esc(c.num)}</span><small>${esc(M.SUPERTIPO[c.sup] || '')}${c.ps ? ' · ' + esc(c.ps) + ' PS' : ''}</small></div>${src ? `<img src="${esc(src)}" alt="Carta ${esc(c.nombre)} ${esc(c.num)}" loading="lazy" decoding="async" ${c.id ? `data-alt="https://images.scrydex.com/pokemon/${esc(encodeURIComponent(c.id))}/${grande ? 'large' : 'small'}"` : ''} onerror="cartaSinImagen(this)">` : ''}</div>`;
+  return `<div class="carta-img"><div class="carta-ph" style="--marco:${col[0]};--fondo:${col[1]}" aria-hidden="true"><b>${esc(c.nombreEs || c.nombre)}</b><span class="gr"><i style="background:${col[0]}">${esc(c.sup === 'P' ? (M.ENERGIAS[en] || '?')[0] : c.sup === 'E' ? 'E' : '⚡')}</i>${esc(c.num)}</span><small>${esc(M.SUPERTIPO[c.sup] || '')}${c.ps ? ' · ' + esc(c.ps) + ' PS' : ''}</small></div>${src ? `<img src="${esc(src)}" alt="${sinAlt ? '' : `Carta ${esc(c.nombre)} ${esc(c.num)}`}" loading="lazy" decoding="async" ${c.id ? `data-alt="https://images.scrydex.com/pokemon/${esc(encodeURIComponent(c.id))}/${grande ? 'large' : 'small'}"` : ''} onerror="cartaSinImagen(this)">` : ''}</div>`;
 }
 const fecha = f => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const miles = n => Number(n).toLocaleString('es-AR');
@@ -1125,13 +1138,13 @@ V.pokemon = async (arg) => {
   const g = D.pokedex.generaciones[e.gen - 1];
   const def = M.defensaJuego(e.tipos, D.pokedex.efectividad);
   const etapas = M.cadenaEvolutiva(e, D.pokedex.especies);
-  const cartas = M.cartasDeEspecie(e.n, D.indice, D.expPorId);
-  const porAnio = {}; cartas.forEach(c => (porAnio[c.exp.fecha.slice(0, 4)] = porAnio[c.exp.fecha.slice(0, 4)] || []).push(c));
+  const cartas = M.cartasDeEspecie(e.n, await indiceCartas(), D.expPorId);
+  if (cartasVista.n !== e.n) Object.assign(cartasVista, { n: e.n, mostrar: CARTAS_TANDA }); cartasVista.cartas = cartas; cartasVista.nombre = e.nombre;
   const fac = f => f === 4 ? '×4' : f === 2 ? '×2' : f === .5 ? '×½' : f === .25 ? '×¼' : '×' + f;
   const lista = (arr, vacio) => arr.length ? `<div class="fila">${arr.map(x => `<span>${tipoChip(x.tipo)} <b class="peq">${fac(x.factor)}</b></span>`).join('')}</div>` : `<p class="sub peq">${vacio}</p>`;
   const prev = D.espPorN[e.n - 1], sig = D.espPorN[e.n + 1];
   return `${migas()}<article class="ficha">
-  <header class="ficha-cab" style="background:linear-gradient(150deg,${COLOR_TIPO[e.tipos[0]]},${COLOR_TIPO[e.tipos[1] || e.tipos[0]]})">${fotoEspecie(e)}
+  <header class="ficha-cab" style="background:linear-gradient(150deg,${COLOR_TIPO[e.tipos[0]]},${COLOR_TIPO[e.tipos[1] || e.tipos[0]]})">${fotoEspecie(e, true, true)}
    <div class="nom"><span class="n">N.º ${n3(e.n)} de la Pokédex Nacional</span><h1>${esc(e.nombre)}</h1>${e.cat ? `<p><b>${esc(e.cat)}</b></p>` : ''}
     <div class="fila">${e.tipos.map(tipoChip).join('')}${e.leg ? '<span class="etq aviso">Legendario</span>' : ''}${e.sing ? '<span class="etq aviso">Singular</span>' : ''}${e.bebe ? '<span class="etq">Bebé</span>' : ''}</div>
     <dl class="datos-rap"><div><dt>Generación</dt><dd><a href="#pokedex-g${e.gen}">${ROMANO[e.gen]}</a></dd></div><div><dt>Región</dt><dd>${esc(g.region)}</dd></div><div><dt>Altura</dt><dd>${(e.alt / 10).toLocaleString('es-AR')} m</dd></div><div><dt>Peso</dt><dd>${(e.peso / 10).toLocaleString('es-AR')} kg</dd></div></dl>
@@ -1146,16 +1159,30 @@ V.pokemon = async (arg) => {
     <div class="efec"><h3 class="peq">Ataques que son más efectivos contra ${esc(e.nombre)}</h3>${lista(def.debil, 'Ninguno.')}<h3 class="peq">Ataques que le hacen menos daño</h3>${lista(def.resiste, 'Ninguno.')}<h3 class="peq">Ataques que no le afectan</h3>${lista(def.inmune, 'Ninguno.')}</div>
     <h3>Habilidades</h3><ul>${e.hab.map(([n, o]) => `<li>${esc(n)}${o ? ' <span class="etq">oculta</span>' : ''}</li>`).join('')}</ul></section>
   </div>
-  <section class="panel pila" id="cartas" aria-labelledby="h-cartas"><h2 id="h-cartas">Las cartas de ${esc(e.nombre)}</h2><p class="sub">${cartas.length ? `${cartas.length} cartas en ${new Set(cartas.map(c => c.set)).size} expansiones en inglés, de la más antigua a la más nueva.` : 'Todavía no hay cartas registradas de este Pokémon en las expansiones cargadas.'}</p>
-   ${Object.entries(porAnio).map(([a, cs]) => `<h3>${a}</h3><div class="grilla-cartas">${cs.map(c => huecoIndice(c)).join('')}</div>`).join('')}</section>
+  <section class="panel pila" id="cartas" aria-labelledby="h-cartas"><h2 id="h-cartas">Las cartas de ${esc(e.nombre)}</h2><p class="sub">${cartas.length ? `${cartas.length} cartas en ${new Set(cartas.map(c => c.set)).size} expansiones en inglés.` : 'Todavía no hay cartas registradas de este Pokémon en las expansiones cargadas.'}</p>
+   <div id="cartas-esp">${listaCartasEsp()}</div></section>
   <nav class="pasos" aria-label="Otros Pokémon">${prev ? `<a class="boton" href="#pokemon-${prev.n}">← N.º ${n3(prev.n)} ${esc(prev.nombre)}</a>` : '<span></span>'}${sig ? `<a class="boton" href="#pokemon-${sig.n}">N.º ${n3(sig.n)} ${esc(sig.nombre)} →</a>` : ''}</nav>
   </article>`;
 };
+// Cartas de un Pokémon: de a tandas (Pikachu tiene más de 200) y en el orden que elija el chico.
+const CARTAS_TANDA = 24;
+const cartasVista = { n: 0, orden: 'nuevas', mostrar: CARTAS_TANDA, cartas: [], nombre: '' };
+function listaCartasEsp() {
+  const { cartas, orden, mostrar } = cartasVista; if (!cartas.length) return '';
+  let arr = cartas;
+  if (orden === 'nuevas') { const porSet = []; cartas.forEach(c => { const g = porSet[porSet.length - 1]; if (g && g[0].set === c.set) g.push(c); else porSet.push([c]); }); arr = porSet.reverse().flat(); } const vis = arr.slice(0, mostrar);
+  const grupos = []; vis.forEach(c => { const a = c.exp.fecha.slice(0, 4); const g = grupos[grupos.length - 1]; if (g && g[0] === a) g[1].push(c); else grupos.push([a, [c]]); });
+  const resto = arr.length - vis.length;
+  return `${cartas.length > 1 ? `<div class="fila" role="group" aria-label="Orden de las cartas"><button type="button" class="boton chico" data-cartas-orden="nuevas" aria-pressed="${orden === 'nuevas'}">Más nuevas primero</button><button type="button" class="boton chico" data-cartas-orden="antiguas" aria-pressed="${orden === 'antiguas'}">Más antiguas primero</button></div>` : ''}
+   ${grupos.map(([a, cs]) => `<h3>${a}</h3><div class="grilla-cartas">${cs.map(c => huecoIndice(c)).join('')}</div>`).join('')}
+   <p class="sub peq" aria-live="polite">Estás viendo ${vis.length} de ${arr.length} cartas.</p>${resto ? `<button type="button" class="boton pri" data-accion="cartas-mas">Ver ${Math.min(CARTAS_TANDA, resto)} cartas más</button>` : ''}`;
+}
+function pintarCartasEsp(foco) { const c = $('#cartas-esp'); if (!c) return; c.innerHTML = listaCartasEsp(); if (foco) { const x = c.querySelectorAll('.hueco a')[foco]; if (x) x.focus(); } }
 function huecoIndice(c) {
   const reg = estado.col[c.id] || {}; const r = M.rareza(c.rar);
   const ficticia = { nombre: c.nombre, num: c.num, sup: 'P', tipos: [], img: '' };
   const cached = (D.cartas[c.set] || []).find(x => x.id === c.id);
-  return `<div class="hueco ${reg.c > 0 ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" aria-label="${esc(c.nombre)}, ${esc(c.exp.nombre)} ${esc(c.num)}${reg.c > 0 ? ', la tengo' : ''}">${sellos(reg)}${cartaImg(cached || Object.assign(ficticia, { img: imgCarta(c.set, c.num) }))}</a>
+  return `<div class="hueco ${reg.c > 0 ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" ><span class="oculto">${esc(c.nombre)}, ${esc(c.exp.nombre)} ${esc(c.num)}${reg.c > 0 ? ', la tengo' : ''}</span>${sellos(reg)}${cartaImg(cached || Object.assign(ficticia, { img: imgCarta(c.set, c.num) }), false, true)}</a>
    <span class="num"><span>${esc(c.exp.nombre)}</span><span>${esc(c.num)}</span></span><span class="peq sub">${esc(r.es)}</span></div>`;
 }
 // Ruta de imagen de pokemon-tcg-data: images.pokemontcg.io/<set>/<número>.png
@@ -1220,7 +1247,7 @@ async function pintarAlbum() {
   const f = filtroAlbum.ver;
   const vis = enAlcance.filter(c => { const r = estado.col[c.id] || {}; return f === 'todas' || (f === 'tengo' && r.c > 0) || (f === 'faltan' && !(r.c > 0)) || (f === 'repetidas' && r.c > 1) || (f === 'favoritas' && r.f) || (f === 'pendientes' && r.p); });
   caja.innerHTML = vis.length ? vis.map(c => { const r = estado.col[c.id] || {}; const t = r.c > 0;
-    return `<div class="hueco ${t ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" aria-label="${esc(c.nombre)} ${esc(c.num)}${t ? ', la tengo' : ', me falta'}">${sellos(r)}${cartaImg(c)}</a><span class="num"><span>${esc(c.num)}</span>${c.sec ? '<span title="Secreta">★</span>' : ''}</span><button type="button" class="marcar" data-marcar="${esc(c.id)}" aria-pressed="${t}" aria-label="${t ? 'La tengo' : 'Marcar que tengo'} ${esc(c.nombre)} ${esc(c.num)}">${t ? '✓ La tengo' : '+ La tengo'}</button></div>`; }).join('') : '<p class="vacio">No hay cartas con este filtro.</p>';
+    return `<div class="hueco ${t ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" ><span class="oculto">${esc(c.nombre)} ${esc(c.num)}${t ? ', la tengo' : ', me falta'}</span>${sellos(r)}${cartaImg(c, false, true)}</a><span class="num"><span>${esc(c.num)}</span>${c.sec ? '<span title="Secreta">★</span>' : ''}</span><button type="button" class="marcar" data-marcar="${esc(c.id)}" aria-pressed="${t}">${t ? '✓ La tengo' : '+ La tengo'}<span class="oculto">: ${esc(c.nombre)} ${esc(c.num)}</span></button></div>`; }).join('') : '<p class="vacio">No hay cartas con este filtro.</p>';
 }
 
 V.carta = async (arg) => {
@@ -1284,6 +1311,7 @@ V.mas = () => {
    <div><label for="aj-modo">Modo</label><br><select id="aj-modo"><option value="nino" ${estado.aj.modo === 'nino' ? 'selected' : ''}>Infantil (simple)</option><option value="adulto" ${adulto() ? 'selected' : ''}>Avanzado (para adultos)</option></select></div>
    <div><label for="aj-tema">Colores</label><br><select id="aj-tema"><option value="auto">Como el dispositivo</option><option value="light" ${estado.aj.tema === 'light' ? 'selected' : ''}>Claro</option><option value="dark" ${estado.aj.tema === 'dark' ? 'selected' : ''}>Oscuro</option></select></div>
    <div><label for="aj-texto">Tamaño de letra</label><br><select id="aj-texto"><option value="normal">Normal</option><option value="grande" ${estado.aj.texto === 'grande' ? 'selected' : ''}>Grande</option></select></div>
+   <div><label for="aj-ahorro">Ahorro de datos</label><br><select id="aj-ahorro" aria-describedby="aj-ahorro-ayuda"><option value="auto">Automático</option><option value="si" ${estado.aj.ahorro === 'si' ? 'selected' : ''}>Activado</option><option value="no" ${estado.aj.ahorro === 'no' ? 'selected' : ''}>Desactivado</option></select><br><span class="peq sub" id="aj-ahorro-ayuda">Activado: las listas usan imágenes chicas y gastan mucho menos internet. Automático: se activa solo si el celular pide ahorrar datos.</span></div>
    <label class="cambio"><input type="checkbox" id="aj-voz" ${estado.aj.voz ? 'checked' : ''}> Leer en voz alta con el botón Escuchar</label></form></section>
   <section class="panel pila" aria-labelledby="h-off"><h2 id="h-off">Instalar y usar sin conexión</h2>
    ${sw ? `<p>Esta web se puede instalar como app. En iPhone: Compartir → <b>Agregar a inicio</b>. En Android, Windows y Mac: menú del navegador → <b>Instalar app</b>.</p><p class="sub peq">La Pokédex y las colecciones ya quedan guardadas. Las cartas de cada colección se guardan al abrirla.</p><button type="button" class="boton pri" data-accion="offline">Guardar todas las colecciones (14 MB)</button><p class="peq" id="off-txt" aria-live="polite"></p><button type="button" class="boton" data-accion="offline-img">Guardar imágenes de mis colecciones</button><p class="peq" id="off-img" aria-live="polite"></p>` :
@@ -1637,7 +1665,7 @@ V.kanto = async () => {
    <div class="barra-prog" role="img" aria-label="Progreso ${M.porcentajeTexto(pct)}"><span style="width:${pct}%"></span></div><p><b>Tengo ${n} de 151 Pokémon · ${M.porcentajeTexto(pct)}</b></p></section>
    <section class="panel pila"><h2>Álbum de cartas «151»</h2><p>Es otra cosa: la colección de cartas Scarlet &amp; Violet—151 tiene ${e151.base} cartas principales y ${e151.secretas} secretas, ${e151.total} en total. La edición japonesa (Pokémon Card 151) tiene 165 + 45 = 210.</p>
    <div class="fila"><a class="boton pri" href="#coleccion-sv3pt5">Abrir el álbum de cartas 151</a></div><p class="peq sub">Promos, reverse holo y variantes japonesas: pendientes de verificación.</p></section></div>
-  <section class="pila" aria-labelledby="h-kanto"><h2 id="h-kanto">Los 151 de Kanto</h2><div class="grilla-kanto">${kanto.map(e => { const c = tengo.get(e.n); return `<a class="hueco-esp ${c ? '' : 'falta'}" href="#pokemon-${e.n}" aria-label="${esc(e.nombre)}${c ? ', lo tengo' : ', me falta'}">${fotoEspecie(e, false)}<span class="num">${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span>${c ? '<span class="etq ok">✓ Lo tengo</span>' : ''}</a>`; }).join('')}</div></section></div>`;
+  <section class="pila" aria-labelledby="h-kanto"><h2 id="h-kanto">Los 151 de Kanto</h2><div class="grilla-kanto">${kanto.map(e => { const c = tengo.get(e.n); return `<a class="hueco-esp ${c ? '' : 'falta'}" href="#pokemon-${e.n}">${fotoEspecie(e, false)}<span class="num">${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span>${c ? '<span class="etq ok">✓ Lo tengo</span>' : '<span class="oculto">, me falta</span>'}</a>`; }).join('')}</div></section></div>`;
 };
 
 /* ---------- Academia del juego de cartas: 10 niveles ---------- */
@@ -1995,6 +2023,7 @@ function aplicarAjustes() {
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button, [data-accion]'); if (!b) return;
   const d = b.dataset;
+  if (d.cartasOrden) { cartasVista.orden = d.cartasOrden; cartasVista.mostrar = CARTAS_TANDA; pintarCartasEsp(); return; }
   if (d.gen) { filtro.gen = +d.gen; filtro.mostrar = 60; document.querySelectorAll('[data-gen]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
@@ -2020,6 +2049,7 @@ document.addEventListener('click', async ev => {
     case 'ir-cartas': $('#cartas').scrollIntoView({ behavior: 'smooth' }); $('#h-cartas').setAttribute('tabindex', '-1'); $('#h-cartas').focus({ preventScroll: true }); break;
     case 'ir-album': { const h = $('#h-album'); h.scrollIntoView({ behavior: 'smooth' }); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); break; }
     case 'recargar': location.reload(); break;
+    case 'cartas-mas': { const antes = cartasVista.mostrar; cartasVista.mostrar += CARTAS_TANDA; pintarCartasEsp(antes); break; }
     case 'exportar': {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bruni-album.json'; document.body.append(a); a.click(); a.remove();
@@ -2044,6 +2074,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'aj-tema') estado.aj.tema = t.value;
   if (t.id === 'aj-texto') estado.aj.texto = t.value;
   if (t.id === 'aj-voz') estado.aj.voz = t.checked;
+  if (t.id === 'aj-ahorro') estado.aj.ahorro = t.value;
   if (t.id && t.id.startsWith('aj-')) { guardar(); aplicarAjustes(); aviso('Ajuste guardado'); }
   if (t.id === 'importar' && t.files[0]) {
     try { const d = JSON.parse(await t.files[0].text()); if (d.app !== 'bruni-pokemon' || typeof d.col !== 'object') throw 0;

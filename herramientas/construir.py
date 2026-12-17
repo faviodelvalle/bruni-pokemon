@@ -9,7 +9,9 @@ css = open(S('estilos.css'), encoding='utf-8').read()
 js = open(S('modelo.js'), encoding='utf-8').read() + '\n' + open(S('motor.js'), encoding='utf-8').read() + '\n' + open(S('app.js'), encoding='utf-8').read()
 base = open(S('plantilla.html'), encoding='utf-8').read().replace('/*CSS*/', css).replace('/*JS*/', js)
 pwa_head = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="iconos/icono-192.png">\n'
-            '<link rel="apple-touch-icon" href="iconos/icono-180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '<link rel="apple-touch-icon" href="iconos/icono-180.png">\n'
+            '<link rel="preload" href="fuentes/nunito.woff2" as="font" type="font/woff2" crossorigin>\n'
+            '<link rel="preload" href="fuentes/fredoka.woff2" as="font" type="font/woff2" crossorigin>\n<meta name="apple-mobile-web-app-capable" content="yes">\n'
             '<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="BRUNI">')
 for destino, cabeza in (('pwa', pwa_head), ('artifact', '')):
     d = os.path.join(R, 'dist', destino)
