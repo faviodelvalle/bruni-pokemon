@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.12.1';
+const VERSION = '0.12.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -430,12 +430,27 @@ async function escanearFoto(file) {
     mostrarCandidatas(r);
   } catch (e) { console.error(e); Escaner.listo = null; msg('No pude leer la carta. Revisá la conexión la primera vez y volvé a intentar.'); }
 }
+// Lo que el chico quiere saber de la carta escaneada: colección, año y tipo (de la carta y del Pokémon).
+function datosEscaneo(c, e) {
+  const sup = M.SUPERTIPO[c.sup] || 'Carta';
+  const energia = (c.tipos || []).map(t => M.ENERGIAS[t] || t);
+  const esp = (c.dex || []).map(n => D.espPorN[n]).filter(Boolean)[0];
+  const filas = [];
+  if (e) { filas.push(['Colección', `${esc(e.nombre)} <span class="sub peq">(serie ${esc(e.serie)})</span>`]); filas.push(['Año', `<b>${e.fecha.slice(0, 4)}</b> <span class="sub peq">${esc(fecha(e.fecha))}, en inglés</span>`]); }
+  filas.push(['Tipo de carta', esc(sup)]);
+  if (energia.length) filas.push(['Tipo en las cartas', `${c.tipos.map(t => `<i class="punto-energia" style="background:${(COLOR_ENERGIA[t] || ['#ddd'])[0]}" aria-hidden="true"></i>`).join('')}${esc(energia.join(' y '))}`]);
+  if (esp) filas.push(['Tipo del Pokémon', `<span class="fila">${esp.tipos.map(tipoChip).join('')}</span><span class="sub peq">en los videojuegos</span>`]);
+  const texto = [`Es ${c.nombre}${e ? `, de la colección ${e.nombre}, que salió en ${e.fecha.slice(0, 4)}` : ''}.`,
+    c.sup === 'P' ? `Es una carta de Pokémon${energia.length ? ` de tipo ${energia.join(' y ')}` : ''}.` : `Es una carta de ${sup}.`,
+    esp ? `En los videojuegos, ${esp.nombre} es de tipo ${esp.tipos.map(t => D.tiposNombre[t - 1]).join(' y ')}.` : ''].join(' ').trim();
+  return { html: `<dl class="esc-datos">${filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, texto };
+}
 function mostrarCandidatas(r) {
   const caja = $('#esc-estado'); if (!caja) return;
   const titulo = { alta: '¡La encontré!', media: 'Creo que es una de estas', baja: 'No estoy muy seguro. ¿Es alguna de estas?', 'sin-resultado': 'No pude reconocer la carta' }[r.confianza];
   const cands = r.candidatas.slice(0, r.confianza === 'alta' ? 1 : 3);
   caja.innerHTML = `<h2 tabindex="-1" id="esc-titulo">${esc(titulo)}</h2>${cands.length ? `<div class="esc-cands">${cands.map(c => { const e = D.expPorId[c.carta.set]; const full = (D.cartas[c.carta.set] || []).find(x => x.id === c.carta.id) || c.carta;
-    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p></div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}</div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
    <div class="fila"><label class="boton" for="foto-camara">Probar con otra foto</label><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
   $('#esc-titulo').focus();
 }

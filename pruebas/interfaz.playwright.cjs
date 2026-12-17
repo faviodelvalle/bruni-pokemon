@@ -232,6 +232,19 @@ async function revisar(p) {
   const man = await q.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).display);
   t('manifest instalable (standalone)', man === 'standalone');
   await q.goto(BASE + 'iq/index.html').catch(() => {}); await q.waitForTimeout(1500); t('sin conexión: IQ Bruno', await q.locator('.volver-bruni').count() === 1);
+  // Escáner: con el lector reemplazado por uno fijo (Pikachu Base 58), el resultado dice colección, año y tipos.
+  for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
+    const pe = await b.newPage({ viewport: { width: w, height: h } });
+    await pe.route('**/escaner/escaner.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.BruniEscaner={assessQuality:()=>({verdict:'ok',checks:[]}),readCard:async()=>({text:'Pikachu 58/102'}),identificarLocal:(t,cat)=>({confianza:'alta',candidatas:[{carta:cat.find(c=>c.id==='base1-58')}]})};" }));
+    await pe.goto(BASE + 'index.html#escanear'); await pe.waitForSelector('#foto-galeria', { state: 'attached' });
+    await pe.setInputFiles('#foto-galeria', require('path').join(__dirname, '..', 'src', 'iconos', 'icono-192.png'));
+    await pe.waitForSelector('.esc-datos', { timeout: 60000 }); const tx = await pe.textContent('.esc-datos');
+    t(w + ' escáner: dice colección y año', tx.includes('Base') && tx.includes('1999'), tx);
+    t(w + ' escáner: dice tipo de la carta y del Pokémon', tx.includes('Rayo') && tx.includes('Eléctrico'), tx);
+    t(w + ' escáner: «Escuchar» lo lee en voz alta', /colección Base, que salió en 1999.*tipo Rayo.*tipo Eléctrico/.test(await pe.getAttribute('.esc-cand [data-accion="hablar"]', 'data-texto')));
+    const rv = await revisar(pe); t(w + ' escáner: sin desbordes ni textos cortados', !rv.over && !rv.cortados.length && !rv.sup.length, JSON.stringify(rv));
+    await pe.close();
+  }
   await c2.close(); await b.close();
   console.log(`${ok} de ${ok + mal} comprobaciones aprobadas`); fallas.slice(0, 60).forEach(f => console.log('FALLA', f));
   process.exit(mal ? 1 : 0);
