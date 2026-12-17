@@ -27,6 +27,13 @@ t('estado repetida+favorita', M.estadoCarta({ c: 2, f: true }).join() === 'obten
 t('estado faltante', M.estadoCarta().join() === 'faltante');
 t('buscar por número', M.buscarEspecies(px.especies, { texto: '25' })[0].n === 25);
 t('buscar sin tildes', M.buscarEspecies(px.especies, { texto: 'flabebe' }).length >= 1);
+t('buscar con #25 y N.º 25', M.buscarEspecies(px.especies, { texto: '#25' })[0].n === 25 && M.buscarEspecies(px.especies, { texto: 'N.º 25' })[0].n === 25);
+const sug = t2 => M.sugerirEspecies(px.especies, t2).map(e => e.nombre);
+t('sugerencias: picachu → Pikachu', sug('picachu')[0] === 'Pikachu', sug('picachu').join());
+t('sugerencias: charisard → Charizard', sug('charisard')[0] === 'Charizard', sug('charisard').join());
+t('sugerencias: bulbasur → Bulbasaur', sug('bulbasur')[0] === 'Bulbasaur', sug('bulbasur').join());
+t('sugerencias: mewtoo → Mewtwo', sug('mewtoo')[0] === 'Mewtwo', sug('mewtoo').join());
+t('sugerencias: texto sin parecido no inventa', sug('zzzzzzzz').length === 0);
 t('filtro tipo+gen', M.buscarEspecies(px.especies, { tipo: 8, gen: 1 }).map(e => e.n).join() === '92,93,94');
 t('rareza traducida', M.rareza('Special Illustration Rare').es === 'Ilustración especial rara' && M.rareza('Rare Holo V').clase === 'mecanica');
 t('ids de carta seguros para URL', col.expansiones.every(e => D('cartas/' + e.id + '.json').cartas.every(c => /^[A-Za-z0-9.]+-[A-Za-z0-9._]+$/.test(c.id) && c.id.startsWith(e.id + "-") || ['ex10-!', 'ex10-?'].includes(c.id))));

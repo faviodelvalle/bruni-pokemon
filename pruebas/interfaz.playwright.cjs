@@ -127,6 +127,9 @@ async function revisar(p) {
     t('ahorro de datos: listas con imágenes chicas', (await r.getAttribute('#lista .esp img', 'src')).endsWith('/sprites/pokemon/1.png'));
     await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.ficha-cab img'); t('ahorro de datos: la ficha mantiene la ilustración grande', (await r.getAttribute('.ficha-cab img', 'src')).includes('official-artwork'));
     await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'auto');
+    await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('#buscar'); await r.fill('#buscar', 'picachu'); await r.waitForSelector('.sugerencias');
+    t('Pokédex: «picachu» sugiere Pikachu', await r.locator('.sugerencias a[href="#pokemon-25"]').count() === 1);
+    await r.fill('#buscar', ''); await r.click('[data-accion="sorpresa"]'); await r.waitForSelector('.ficha-cab'); t('Pokédex: «Pokémon sorpresa» abre una ficha', /^#pokemon-\d+$/.test(await r.evaluate(() => location.hash)));
     await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('details.guia'); t('Jugar TCG explica qué quiere decir TCG', (await r.textContent('details.guia')).includes('juego de cartas coleccionables'));
     await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
     if (await r.locator('.ataques-info').count()) { await r.click('.ataques-info summary'); t('partida libre: explica qué hace cada ataque', (await r.textContent('.ataques-info')).includes('cuesta')); } else t('partida libre: explica qué hace cada ataque', false, 'sin panel de ataques');

@@ -126,16 +126,32 @@
   function porcentajeTexto(p) { return p.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' %'; }
 
   function buscarEspecies(especies, { texto = '', tipo = 0, gen = 0 } = {}, tiposNombre = []) {
-    const q = normalizar(texto.trim());
+    const q = normalizar(texto.trim()).replace(/^(#|n\.?\s*[º°o]\.?\s*|numero\s*)/, '').trim();
     const num = /^\d+$/.test(q) ? +q : null;
     return especies.filter(e =>
       (!tipo || e.tipos.includes(tipo)) && (!gen || e.gen === gen) &&
       (!q || num === e.n || normalizar(e.nombre).includes(q) || normalizar(e.en || '').includes(q) ||
         e.tipos.some(t => normalizar(tiposNombre[t - 1] || '') === q)));
   }
+  // Para chicos que escriben «picachu» o «charisard»: los nombres más parecidos (distancia de edición chica).
+  function distancia(a, b) {
+    const f = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { let prev = f[0]; f[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return f[b.length];
+  }
+  function sugerirEspecies(especies, texto, max = 3) {
+    const sonido = x => normalizar(x).replace(/[^a-z0-9]/g, '').replace(/k/g, 'c').replace(/qu/g, 'c').replace(/[zs]/g, 's').replace(/y/g, 'i').replace(/v/g, 'b').replace(/h/g, '');
+    const q = sonido(texto); if (q.length < 3) return [];
+    const tope = Math.max(2, Math.floor(q.length / 3));
+    return especies.map(e => { const nombres = [e.nombre, e.en || ''].map(sonido).filter(Boolean);
+        const d = Math.min(...nombres.map(n => Math.min(distancia(q, n), n.length > q.length ? distancia(q, n.slice(0, q.length)) + 1 : 99)));
+        return [d, e]; })
+      .filter(([d]) => d <= tope).sort((x, y) => x[0] - y[0] || x[1].n - y[1].n).slice(0, max).map(x => x[1]);
+  }
   function normalizar(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
   const api = { RAREZAS, ENERGIAS, SUPERTIPO, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
-    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, normalizar };
+    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, sugerirEspecies, normalizar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
 })(this);

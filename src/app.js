@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.12.0';
+const VERSION = '0.12.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -163,13 +163,18 @@ V.pokedex = (arg) => {
    <div><span class="peq sub" id="lbl-gen">Generación</span><div class="chips" role="group" aria-labelledby="lbl-gen">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => `<button type="button" class="chip" data-gen="${g}" aria-pressed="${filtro.gen === g}">${g ? `${ROMANO[g]} · ${esc(D.pokedex.generaciones[g - 1].region)}` : 'Todas'}</button>`).join('')}</div></div>
    <div><span class="peq sub" id="lbl-tipo">Tipo</span><div class="chips" role="group" aria-labelledby="lbl-tipo"><button type="button" class="chip" data-tipo="0" aria-pressed="${!filtro.tipo}">Todos</button>${D.pokedex.tipos.map(t => `<button type="button" class="chip" data-tipo="${t.id}" aria-pressed="${filtro.tipo === t.id}" style="background:${COLOR_TIPO[t.id]};color:#1E2A44">${esc(t.nombre)}</button>`).join('')}</div></div>
   </div>
+  <div class="fila"><button type="button" class="boton" data-accion="sorpresa">${icono('i-dado')}Pokémon sorpresa</button></div>
   <p class="sub" id="cuenta" aria-live="polite"></p><div class="lista-esp" id="lista"></div>
   <button type="button" class="boton mas-btn" id="ver-mas" hidden>Ver más Pokémon</button></div>`;
 };
 function pintarPokedex() {
   const r = M.buscarEspecies(D.pokedex.especies, filtro, D.tiposNombre);
-  $('#cuenta').textContent = r.length === 1 ? '1 Pokémon' : `${miles(r.length)} Pokémon`;
-  $('#lista').innerHTML = r.length ? r.slice(0, filtro.mostrar).map(e => `<a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`).join('') : '<p class="vacio">No encontramos ningún Pokémon con esa búsqueda. Probá con otro nombre.</p>';
+  const tarjeta = e => `<a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`;
+  const sug = !r.length && filtro.texto ? M.sugerirEspecies(D.pokedex.especies, filtro.texto) : [];
+  $('#cuenta').textContent = r.length === 1 ? '1 Pokémon' : r.length ? `${miles(r.length)} Pokémon` : sug.length ? 'Ningún Pokémon con ese nombre exacto' : '0 Pokémon';
+  $('#lista').innerHTML = r.length ? r.slice(0, filtro.mostrar).map(tarjeta).join('')
+    : sug.length ? `<div class="pila sugerencias"><p class="vacio"><b>¿Quisiste decir…?</b> No encontramos «${esc(filtro.texto)}», pero estos se parecen:</p>${sug.map(tarjeta).join('')}</div>`
+    : '<p class="vacio">No encontramos ningún Pokémon con esa búsqueda. Probá con otro nombre o con su número.</p>';
   $('#ver-mas').hidden = r.length <= filtro.mostrar;
 }
 
@@ -1106,6 +1111,7 @@ document.addEventListener('click', async ev => {
     case 'ir-cartas': $('#cartas').scrollIntoView({ behavior: 'smooth' }); $('#h-cartas').setAttribute('tabindex', '-1'); $('#h-cartas').focus({ preventScroll: true }); break;
     case 'ir-album': { const h = $('#h-album'); h.scrollIntoView({ behavior: 'smooth' }); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); break; }
     case 'recargar': location.reload(); break;
+    case 'sorpresa': { const r = M.buscarEspecies(D.pokedex.especies, Object.assign({}, filtro, { texto: '' }), D.tiposNombre); const lista = r.length ? r : D.pokedex.especies; location.hash = 'pokemon-' + lista[Math.floor(Math.random() * lista.length)].n; break; }
     case 'cartas-mas': { const antes = cartasVista.mostrar; cartasVista.mostrar += CARTAS_TANDA; pintarCartasEsp(antes); break; }
     case 'exportar': {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });
