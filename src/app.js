@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.13.0';
+const VERSION = '0.14.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -117,6 +117,12 @@ const volver = () => `<button class="volver" type="button" data-accion="volver">
 /* ---------- Vistas ---------- */
 const V = {};
 // «Seguí donde quedaste»: el próximo paso de cada camino, según lo guardado en este dispositivo.
+// «Seguí explorando»: lo primero que falta del camino (Historia, Aprender a jugar, desafíos); si está todo, el mapa.
+function seguirExplorando() {
+  if (leidos().length < 10) return '#historia';
+  const prog = progresoAcademia(); const nivel = LECCIONES.findIndex((l, i) => !prog[i + 1]); if (nivel >= 0) return `#aprender-${nivel + 1}`;
+  return '#mapa';
+}
 function seguir() {
   const prog = progresoAcademia(); const nivel = LECCIONES.findIndex((l, i) => !prog[i + 1]);
   const des = estado.aj.desafios || []; const proxDes = DESAFIOS.findIndex((d, i) => !des.includes(i));
@@ -142,8 +148,8 @@ V.inicio = () => {
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
-  <section class="hola">${icono('lupi', 'class="lupi"')}<div class="txt"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}! ¿Qué exploramos hoy?</h2><p>Soy Bruni, tu guía. Elegí por dónde empezar.</p></div></section>
-  <nav class="areas" aria-label="Las seis áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
+  <section class="hola heroe-aventura"><svg class="escena" aria-hidden="true"><use href="#esc-isla"/></svg>${fondoHeroe()}<span class="bruni-heroe">${bruniImg('hola', 'fetchpriority="high"')}</span><div class="txt nube"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}! <span>¿Qué exploramos hoy?</span></h2><p>Soy Bruni, tu guía. Elegí por dónde empezar.</p><a class="boton pri grande" href="${seguirExplorando()}">Seguí explorando <span aria-hidden="true">→</span></a></div></section>
+  <nav class="areas mundo" aria-label="Áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
   ${seguir()}
   <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
   <aside class="pila" aria-label="Para descubrir">
@@ -169,7 +175,7 @@ V.pokedex = (arg) => {
 };
 function pintarPokedex() {
   const r = M.buscarEspecies(D.pokedex.especies, filtro, D.tiposNombre);
-  const tarjeta = e => `<a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`;
+  const tarjeta = e => `<a class="esp" style="--tipo:${COLOR_TIPO[e.tipos[0]]}" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`;
   const sug = !r.length && filtro.texto ? M.sugerirEspecies(D.pokedex.especies, filtro.texto) : [];
   const ctx = [filtro.tipo ? `de tipo ${D.tiposNombre[filtro.tipo - 1]}` : '', filtro.gen ? `de ${D.pokedex.generaciones[filtro.gen - 1].region}` : ''].filter(Boolean).join(' ');
   $('#cuenta').textContent = (r.length === 1 ? '1 Pokémon' : r.length ? `${miles(r.length)} Pokémon` : sug.length ? 'Ningún Pokémon con ese nombre exacto' : '0 Pokémon') + (r.length && ctx ? ' ' + ctx : '');
@@ -460,6 +466,25 @@ function mostrarCandidatas(r) {
    <div class="fila"><label class="boton" for="foto-camara">Probar con otra foto</label><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
   $('#esc-titulo').focus();
 }
+/* ---------- Mapa de aventura: estaciones de aprendizaje con el avance de cada una ---------- */
+V.mapa = () => {
+  const prog = progresoAcademia(); const niveles = LECCIONES.filter((l, i) => prog[i + 1]).length;
+  let iq = {}; try { iq = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || {}; } catch (err) { iq = {}; }
+  const etapas = iq.camino && typeof iq.camino === 'object' ? Object.values(iq.camino).filter(x => x && x.aprobada).length : 0;
+  const kanto = new Set(Object.keys(estado.col).filter(id => estado.col[id].c > 0).map(id => id.split('-')[0] === 'sv3pt5' ? id : null).filter(Boolean)).size;
+  const est = [
+    { href: '#historia', ilu: 'ilu-mapa', c: 'cielo', t: 'Historia', s: `Leíste ${leidos().length} de 10 capítulos`, ok: leidos().length >= 10 },
+    { href: '#tipos', ilu: 'ilu-idea', c: 'sol', t: 'Tipos', s: 'Los 18 tipos y sus fuerzas' },
+    { href: ENLACES.iq + '#camino', ilu: 'ilu-libro', c: 'rojo', t: 'Pokémon desde cero', s: `Etapa ${Math.min(etapas + 1, 8)} de 8 en IQ Bruno`, ok: etapas >= 8 },
+    { href: '#historia-generaciones', ilu: 'ilu-brujula', c: 'menta', t: 'Regiones', s: 'Las 9 generaciones y sus regiones' },
+    { href: '#aprender', ilu: 'ilu-cartas', c: 'verde', t: 'Aprender a jugar', s: `Nivel ${Math.min(niveles + 1, 10)} de 10`, ok: niveles >= 10 },
+    { href: '#kanto', ilu: 'ilu-album', c: 'lila', t: 'Álbum 151', s: kanto ? `Tenés ${kanto} cartas de la colección 151` : 'Los 151 de Kanto y sus cartas' },
+    { href: '#jugar-guiada', ilu: 'ilu-vs', c: 'naranja', t: 'Primera partida', s: 'Jugá con la ayuda de Bruni', ok: !!prog[10] }
+  ];
+  return `<div class="pila"><h1>Mapa de aventura</h1>
+  <ol class="mapa-ruta" aria-label="Estaciones del mapa">${est.map((x, i) => `<li><a class="estacion mundo-${x.c} ${x.ok ? 'hecha' : ''}" href="${x.href}"><span class="est-num" aria-hidden="true">${i + 1}</span><svg class="ilu" aria-hidden="true"><use href="#${x.ilu}"/></svg><span class="est-txt"><b>${esc(x.t)}</b><span>${esc(x.s)}</span>${x.ok ? '<span class="etq ok">✓ Completada</span>' : ''}</span></a></li>`).join('')}</ol>
+  <p class="peq sub">Podés ir a cualquier estación cuando quieras: no hace falta seguir el orden.</p></div>`;
+};
 V.pronto = (arg) => { const x = PRONTO[arg]; if (!x) return V.noEncontrado();
   return `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:110px;height:110px"')}<h1>${esc(x.t)}</h1><p style="max-width:34em">${esc(x.p)}</p><div class="fila" style="justify-content:center"><a class="boton pri" href="${x.a}">${esc(x.b)}</a><a class="boton" href="#inicio">Volver al inicio</a></div></div>`; };
 V.noEncontrado = () => `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h1>No encontramos esa página</h1><a class="boton pri" href="#inicio">Ir al inicio</a></div>`;
@@ -478,14 +503,16 @@ function citar(ids) {
 }
 const fechaHito = f => f.length === 10 ? fecha(f) : f.length === 7 ? new Date(Date.UTC(+f.slice(0, 4), +f.slice(5) - 1, 1)).toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : f;
 const AREAS = [
-  { id: 'pokedex', cls: 'l1', ico: 'i-dex', t: 'Pokédex', s: () => `Conocé los ${miles(D.pokedex.especies.length)} Pokémon` },
-  { id: 'historia', cls: 'l3', ico: 'i-reloj', t: 'Historia Pokémon', s: () => 'Cómo nació todo, desde 1996' },
-  { id: 'colecciones', cls: 'l2', ico: 'i-cols', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
-  { id: 'album', cls: 'l4', ico: 'i-album', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · marcá más` : 'Marcá las cartas que tenés'; } },
-  { id: 'academia', cls: 'l6', ico: 'i-gorro', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
-  { id: 'jugar', cls: 'l5', ico: 'i-jugar', t: 'Jugar TCG', s: () => 'Partidas, desafíos y modo familiar' }
+  { id: 'pokedex', cls: 'l1', ico: 'i-dex', ilu: 'ilu-libro', c: 'rojo', t: 'Pokédex', s: () => `Conocé los ${miles(D.pokedex.especies.length)} Pokémon` },
+  { href: ENLACES.iq, cls: 'l6', ico: 'i-copa', ilu: 'ilu-idea', c: 'sol', t: 'IQ Bruno', s: () => 'Trivia, retos y repaso' },
+  { id: 'colecciones', cls: 'l2', ico: 'i-cols', ilu: 'ilu-cartas', c: 'verde', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
+  { id: 'album', cls: 'l4', ico: 'i-album', ilu: 'ilu-album', c: 'lila', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · marcá más` : 'Marcá las cartas que tenés'; } },
+  { id: 'historia', cls: 'l3 ancha', ico: 'i-reloj', ilu: 'ilu-mapa', c: 'cielo', t: 'Historia Pokémon', s: () => 'Cómo nació todo, desde 1996' },
+  { id: 'academia', cls: 'l6', ico: 'i-gorro', ilu: 'ilu-gorro', c: 'azul', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
+  { id: 'jugar', cls: 'l5', ico: 'i-jugar', ilu: 'ilu-vs', c: 'naranja', t: 'Jugar TCG', s: () => 'Partidas, desafíos y modo familiar' },
+  { id: 'mapa', cls: 'l1 ancha', ico: 'i-dex', ilu: 'ilu-brujula', c: 'menta', t: 'Mapa de aventura', s: () => 'Elegí una estación y seguí aprendiendo' }
 ];
-const tileArea = a => `<a class="area ${a.cls}" href="#${a.id}">${icono(a.ico)}<span><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span></a>`;
+const tileArea = a => `<a class="area mundo-${a.c} ${a.cls}" href="${a.href || '#' + a.id}"><svg class="ilu" aria-hidden="true"><use href="#${a.ilu}"/></svg><span class="area-txt"><b>${esc(a.t)}</b><span>${esc(a.s())}</span></span>${a.cls.includes('ancha') ? '<span class="flecha-ir" aria-hidden="true">→</span>' : ''}</a>`;
 const pestanas = (base, lista, actual) => `<nav class="chips pestanas" aria-label="Secciones">${lista.map(([id, t]) => `<a class="chip" href="#${base}${id ? '-' + id : ''}" ${actual === id ? 'aria-current="true"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
 
 /* Historia */
@@ -1076,8 +1103,31 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
+// Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
+const fondoHeroe = f => f === 'cartas'
+  ? '<img class="escena-img" src="ilus/cartas-v.webp" alt="" decoding="async" style="object-position:center 88%">'
+  : '<picture><source media="(min-width:768px)" srcset="ilus/playa-h.webp"><img class="escena-img" src="ilus/playa-v.webp" alt="" decoding="async"></picture>';
+const bruniImg = (expr, extra = '') => `<img class="bruni-img" src="ilus/bruni-${expr}.webp" alt="" width="320" height="320" decoding="async" ${extra}>`;
+// Cada área principal abre con su paisaje ilustrado, Bruni y el título (el h1 se mueve adentro, no se duplica).
+const HEROES = {
+  pokedex: { esc: 'esc-bosque', c: 'rojo', b: 'explora', sub: 'Conocé, buscá y explorá los Pokémon.' },
+  colecciones: { esc: 'esc-isla', f: 'cartas', c: 'verde', b: 'sorpresa', sub: 'Todas las expansiones del juego de cartas.', soloSinArg: true },
+  album: { esc: 'esc-bosque', c: 'lila', b: 'lee', sub: 'Tus cartas, tu álbum y lo que te falta.' },
+  historia: { esc: 'esc-isla', c: 'cielo', b: 'lee', sub: 'Cómo nació Pokémon, contado paso a paso.', soloSinArg: true },
+  academia: { esc: 'esc-bosque', c: 'azul', b: 'piensa', sub: 'Aprendé los tipos, las reglas y jugá con ayuda.' },
+  jugar: { esc: 'esc-isla', f: 'cartas', c: 'naranja', b: 'festeja', sub: 'Partidas con Bruni, desafíos y modo familiar.', soloSinArg: true },
+  mapa: { esc: 'esc-isla', c: 'menta', b: 'explora', sub: 'Elegí una estación: cada una enseña algo nuevo.' },
+  kanto: { esc: 'esc-bosque', c: 'lila', b: 'guino', sub: 'Los 151 Pokémon de Kanto y sus cartas.' },
+  escanear: { esc: 'esc-isla', f: 'cartas', c: 'rojo', b: 'sorpresa', sub: 'Sacale una foto a tu carta y Bruni la busca.' }
+};
+function heroePagina(vista, arg, h1) {
+  const H = HEROES[vista]; if (!H || (H.soloSinArg && arg) || h1.classList.contains('oculto')) return;
+  const sec = document.createElement('section'); sec.className = `heroe-pagina mundo-${H.c}`;
+  sec.innerHTML = `<svg class="escena" aria-hidden="true"><use href="#${H.esc}"/></svg>${fondoHeroe(H.f)}<span class="bruni-heroe">${bruniImg(H.b)}</span><div class="heroe-txt"><p class="heroe-sub">${esc(H.sub)}</p></div>`;
+  h1.replaceWith(sec); sec.querySelector('.heroe-txt').prepend(h1);
+}
 async function ruta() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   const i = h.indexOf('-'); const vista = i < 0 ? h : h.slice(0, i); const arg = i < 0 ? '' : h.slice(i + 1);
@@ -1089,6 +1139,7 @@ async function ruta() {
   const main = $('#main');
   try { main.innerHTML = await f(arg); } catch (err) { console.error(err); main.innerHTML = `<div class="panel pila"><h1>Algo no cargó</h1><p>Revisá la conexión y volvé a intentar.</p><button class="boton pri" type="button" data-accion="recargar">Reintentar</button></div>`; }
   const h1 = main.querySelector('h1');
+  if (h1) heroePagina(vista, arg, h1);
   document.title = (h1 ? h1.textContent + ' · ' : '') + 'BRUNI Pokémon';
   if (vista === 'pokedex') pintarPokedex();
   if (vista === 'coleccion') await pintarAlbum();

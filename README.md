@@ -20,6 +20,9 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 - IQ Bruno Pokémon: 578 preguntas verificadas con fuente (incluye Historia Pokémon y «¿Quién es ese Pokémon?» con siluetas), Camino de aprendizaje desde cero (8 etapas con fichas y preguntas), Ruleta de Bruni (girá y juntá las 6 estrellas de los temas), Duelo en familia (dos jugadores por turnos en un mismo dispositivo), rachas, días seguidos, ayuda de Bruni, medallas, test de conocimiento con gráfico de evolución, diploma imprimible y Repaso de Bruni (las preguntas falladas vuelven hoy y en 1, 3 y 7 días) y modo «Para los más chicos» (6 y 7 años: fáciles, letra grande y lectura en voz alta). Código fuente en `iq/` (`python3 iq/herramientas/construir.py` arma `src/iq/index.html`).
 - Modo infantil y avanzado, tema claro y oscuro, letra grande y lectura en voz alta.
 
+## Diseño «mundo de aventuras» (v0.14.0)
+Inicio con paisaje de playa, Bruni saludando y tarjetas de colores de dos por fila (Pokédex, IQ Bruno, Cartas, Mi colección, Historia, Academia, Jugar TCG y Mapa de aventura); cada área abre con su paisaje y una expresión de Bruni. Ilustraciones en `src/ilus/` (fondos y 8 expresiones de Bruni, WebP sin metadatos) y `src/ilustraciones.svg` (íconos ilustrados propios). «Mapa de aventura» (#mapa): 7 estaciones de aprendizaje con su avance.
+
 ## Conteo de visitas
 Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de una cuenta gratuita de GoatCounter, se cuenta una visita por sección (solo el nombre de la sección, sin cookies ni datos del chico ni del dispositivo, y respetando «No rastrear»).
 
