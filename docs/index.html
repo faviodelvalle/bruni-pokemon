@@ -623,6 +623,14 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
  :root[data-theme=dark] .cmp-campo input{background:var(--sup);color:var(--ink);border-color:var(--borde)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ficha-cab .boton:not(.pri){background:#FFFDF7;color:#1E2A44;border-color:#1E2A44}:root:not([data-theme=light]) .estrella{color:#FFD84D}}
 :root[data-theme=dark] .ficha-cab .boton:not(.pri){background:#FFFDF7;color:#1E2A44;border-color:#1E2A44}:root[data-theme=dark] .estrella{color:#FFD84D}
+.det-orden{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.det-orden>li:not(.flecha){min-width:84px;min-height:84px;border:2px dashed var(--borde);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center}
+.det-orden>li.lleno{border-style:solid;border-color:#7B5CFF}
+.det-orden .foto{width:48px;height:48px}
+.det-orden .flecha{font-weight:800;color:#7B5CFF}
+.det-orden .ph{font-size:0}.det-orden .ph .ico{font-size:22px}
+@media (max-width:479px){.det-orden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.det-orden .flecha{display:none}.det-orden>li:not(.flecha){min-width:0}.det-orden b{font-size:.8rem;overflow-wrap:anywhere}}
+@media (max-width:479px){.det-orden b{font-size:.74rem;overflow-wrap:normal;hyphens:auto}.det-orden>li:not(.flecha){padding:6px 2px}}
 </style>
 </head>
 <body>
@@ -1168,7 +1176,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.14.6';
+const VERSION = '0.14.7';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1648,7 +1656,13 @@ V.mapa = () => {
   ];
   return `<div class="pila"><h1>Mapa de aventura</h1>
   <ol class="mapa-ruta" aria-label="Estaciones del mapa">${est.map((x, i) => `<li><a class="estacion mundo-${x.c} ${x.ok ? 'hecha' : ''}" href="${x.href}"><span class="est-num" aria-hidden="true">${i + 1}</span><svg class="ilu" aria-hidden="true"><use href="#${x.ilu}"/></svg><span class="est-txt"><b>${esc(x.t)}</b><span>${esc(x.s)}</span>${x.ok ? '<span class="etq ok">✓ Completada</span>' : ''}</span></a></li>`).join('')}</ol>
-  <p class="peq sub">Podés ir a cualquier estación cuando quieras: no hace falta seguir el orden.</p></div>`;
+  <p class="peq sub">Podés ir a cualquier estación cuando quieras: no hace falta seguir el orden.</p>
+  <section class="pila" aria-labelledby="h-juegos-mapa"><h2 id="h-juegos-mapa">Juegos para pensar en el camino</h2><div class="mosaico">
+   <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>¿En qué evoluciona cada Pokémon?</span></div></a>
+   <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Región y tipo para descubrirlo</span></div></a>
+   <a class="loseta l6" href="#comparar">${icono('i-tipos')}<div><b>Comparar Pokémon</b><span>¿Quién es más alto? ¿Quién pesa más?</span></div></a>
+   <a class="loseta l3" href="#diplomas">${icono('i-copa')}<div><b>Mis diplomas</b><span>${Object.keys(estado.aj.diplomas || {}).length} de ${DIPLOMAS.length} ganados</span></div></a>
+  </div></section></div>`;
 };
 V.pronto = (arg) => { const x = PRONTO[arg]; if (!x) return V.noEncontrado();
   return `<div class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:110px;height:110px"')}<h1>${esc(x.t)}</h1><p style="max-width:34em">${esc(x.p)}</p><div class="fila" style="justify-content:center"><a class="boton pri" href="${x.a}">${esc(x.b)}</a><a class="boton" href="#inicio">Volver al inicio</a></div></div>`; };
@@ -1813,7 +1827,13 @@ async function accionProb(b) {
 const RONDAS_DET = 8;
 const Det = { ronda: 0, aciertos: 0, zona: 'kanto', preg: null, resp: 0 };
 function poolDet(zona) { return D.pokedex.especies.filter(e => zona === 'todos' || e.gen === 1); }
+function familiasLineales() {
+  const L = D.pokedex.especies; const vistas = new Set(); const out = [];
+  L.forEach(e => { if (vistas.has(e.cadena)) return; vistas.add(e.cadena); const et = M.cadenaEvolutiva(e, L); if (et.length === 3 && et.every(x => x.length === 1)) out.push(et.map(x => x[0])); });
+  return out;
+}
 function armarDet() {
+  if (Det.zona === 'orden') { const F = familiasLineales(); const fam = F[azar(F.length)]; let ops = mezclar(fam); while (ops.every((x, i) => x === fam[i])) ops = mezclar(fam); Det.preg = { tipo: 'orden', fam, ops, elegidos: [] }; Det.resp = 0; return; }
   const pool = poolDet(Det.zona); const enPool = new Set(pool.map(e => e.n)); const conHijos = pool.filter(e => pool.some(x => x.de === e.n)); const conPadre = pool.filter(e => e.de && enPool.has(e.de));
   const tipo = azar(2) ? 'hijo' : 'padre';
   let base, ok;
@@ -1832,12 +1852,27 @@ V.detective = async () => {
   if (!Det.ronda) return `<div class="pila">${volver}<h1>Detective de evoluciones</h1>${guia('detective')}
    <section class="panel pila det-intro"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('piensa')}</span><h2>Bruni encontró pistas</h2></div>
     <p>Muchos Pokémon cambian de forma cuando crecen: eso se llama <b>evolucionar</b>. Mirá el Pokémon y descubrí en qué se convierte o de quién viene.</p>
-    <div class="fila"><button type="button" class="boton pri" data-det="kanto">${icono('i-album')}Kanto (151 Pokémon)</button><button type="button" class="boton" data-det="todos">${icono('i-tipos')}Todos los Pokémon</button></div>
+    <div class="fila"><button type="button" class="boton pri" data-det="kanto">${icono('i-album')}Kanto (151 Pokémon)</button><button type="button" class="boton" data-det="todos">${icono('i-tipos')}Todos los Pokémon</button><button type="button" class="boton" data-det="orden">${icono('i-cols')}Ordenar familias</button></div>
+    <p class="peq sub">En «Ordenar familias» tocás los tres Pokémon en el orden en que evolucionan: primero el más chico.</p>
     ${mejor ? `<p class="peq"><b>Tu mejor resultado:</b> ${mejor} de ${RONDAS_DET}</p>` : ''}</section></div>`;
   if (Det.ronda > RONDAS_DET) {
     const a = Det.aciertos; return `<div class="pila"><h1>¡Caso resuelto!</h1><section class="panel pila det-fin" id="det-panel" tabindex="-1"><span class="det-bruni">${bruniImg(a >= 6 ? 'festeja' : 'guino')}</span>
      <p class="prob-num"><b>${a}</b> de ${RONDAS_DET}</p><p>${a === RONDAS_DET ? '¡Perfecto! Sos un gran detective de evoluciones.' : a >= 6 ? '¡Muy bien! Conocés muchas evoluciones.' : 'Bien hecho. Cada vez que juegues vas a descubrir evoluciones nuevas.'}</p>
-     <div class="fila"><button type="button" class="boton pri" data-det="${Det.zona}">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+     <div class="fila"><button type="button" class="boton pri" data-det="${Det.zona}">Jugar otra vez</button><button type="button" class="boton" data-det="menu">Elegir otro modo</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+  }
+  if (Det.preg.tipo === 'orden') {
+    const { fam, ops, elegidos } = Det.preg; const r = Det.resp; const bien = r === 1;
+    return `<div class="pila">${volver}<h1>Detective de evoluciones</h1>
+  <section class="panel pila" id="det-panel" tabindex="-1" aria-labelledby="det-preg">
+   <div class="fila prob-cab"><span class="etq">Caso ${Det.ronda} de ${RONDAS_DET}</span><span class="etq ok">Aciertos: ${Det.aciertos}</span></div>
+   <h2 id="det-preg" class="prob-preg">Ordená la familia: tocá primero al Pokémon más chico y después a sus evoluciones.</h2>
+   <ol class="det-orden" aria-label="Tu orden">${[0, 1, 2].map(i => { const x = elegidos[i] && D.espPorN[elegidos[i]]; return `<li class="${x ? 'lleno' : ''}">${x ? `${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b>` : `<span class="peq">${['Primero', 'Después', 'Al final'][i]}</span>`}</li>`; }).join('<li class="flecha" aria-hidden="true">→</li>')}</ol>
+   <div class="det-ops" role="group" aria-label="Pokémon para ordenar">${ops.map(x => { const usado = elegidos.includes(x.n); const pos = fam.indexOf(x);
+     return `<button type="button" class="boton det-op ${r ? (elegidos.indexOf(x.n) === pos ? 'bien' : 'mal') : ''}" data-det-o="${x.n}" ${usado || r ? 'disabled' : ''} aria-pressed="${usado}">${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></button>`; }).join('')}</div>
+   ${elegidos.length && !r ? `<div class="fila"><button type="button" class="boton" data-det="borrar">Empezar el orden de nuevo</button></div>` : ''}
+   <div aria-live="polite" class="pila">${r ? `<p class="prob-expl"><b>${bien ? '¡Muy bien!' : 'Casi.'}</b> El orden es: ${fam.map(x => `<b>${esc(x.nombre)}</b>`).join(' → ')}. ${esc(fam[0].nombre)} evoluciona en ${esc(fam[1].nombre)}, y ${esc(fam[1].nombre)} evoluciona en ${esc(fam[2].nombre)}.</p>
+    <div class="fila"><a class="boton" href="#pokemon-${fam[0].n}">Ver la ficha de ${esc(fam[0].nombre)}</a><button type="button" class="boton pri" data-det="siguiente">${Det.ronda === RONDAS_DET ? 'Ver resultado' : 'Siguiente caso'}</button></div>` : ''}</div>
+  </section></div>`;
   }
   const { tipo, base, ok, ops } = Det.preg; const r = Det.resp;
   const pregunta = tipo === 'hijo' ? `¿En qué evoluciona <b>${esc(base.nombre)}</b>?` : `¿De qué Pokémon evoluciona <b>${esc(base.nombre)}</b>?`;
@@ -1853,7 +1888,11 @@ V.detective = async () => {
 };
 async function accionDet(b) {
   const d = b.dataset;
-  if (d.det === 'kanto' || d.det === 'todos') { Det.zona = d.det; Det.ronda = 1; Det.aciertos = 0; armarDet(); }
+  if (d.detO && Det.preg.tipo === 'orden' && !Det.resp) { const P = Det.preg; if (!P.elegidos.includes(+d.detO)) P.elegidos.push(+d.detO);
+    if (P.elegidos.length === 3) { Det.resp = P.elegidos.every((n, i) => n === P.fam[i].n) ? 1 : 2; if (Det.resp === 1) Det.aciertos++; } }
+  else if (d.det === 'borrar') Det.preg.elegidos = [];
+  else if (d.det === 'menu') Det.ronda = 0;
+  else if (d.det === 'kanto' || d.det === 'todos' || d.det === 'orden') { Det.zona = d.det; Det.ronda = 1; Det.aciertos = 0; armarDet(); }
   else if (d.detR && !Det.resp) { Det.resp = +d.detR; if (Det.resp === Det.preg.ok.n) Det.aciertos++; }
   else if (d.det === 'siguiente') {
     Det.ronda++;
@@ -1861,7 +1900,7 @@ async function accionDet(b) {
     else { const p = estado.aj.detective = estado.aj.detective || { mejor: 0, jugadas: 0 }; p.jugadas++; p.mejor = Math.max(p.mejor, Det.aciertos); guardar(); }
   }
   $('#main').innerHTML = await V.detective();
-  const foco = d.detR ? document.querySelector('.prob-expl') : $('#det-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.detR }); }
+  const foco = (d.detR || (d.detO && Det.resp)) ? document.querySelector('.prob-expl') : d.detO ? document.querySelector('[data-det-o]:not([disabled])') || $('#det-panel') : $('#det-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.detR && !d.detO }); }
 }
 
 /* ---------- Comparar dos Pokémon (datos de la Pokédex: tipos, altura, peso, generación y efectividad) ---------- */
@@ -2537,7 +2576,7 @@ document.addEventListener('click', async ev => {
   if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.des || d.desJ !== undefined) { await accionDesafio(b); return; }
   if (d.prob || d.probR) { await accionProb(b); return; }
-  if (d.det || d.detR) { await accionDet(b); return; }
+  if (d.det || d.detR || d.detO) { await accionDet(b); return; }
   if (d.pis || d.pisR) { await accionPis(b); return; }
   if (d.leido) { const L = leidos(); const i = L.indexOf(d.leido); if (i < 0) L.push(d.leido); else L.splice(i, 1); guardar(); const y = scrollY; $('#main').innerHTML = await V.historia(''); scrollTo(0, y); const nb = document.querySelector(`[data-leido="${CSS.escape(d.leido)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.resp) { responder(b); return; }

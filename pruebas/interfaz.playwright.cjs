@@ -110,6 +110,17 @@ async function revisar(p) {
       await r.click('[data-det="siguiente"]');
     }
     await r.waitForSelector('.det-fin'); t('detective: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('detective')) || '{}'); return !!(e.aj && e.aj.detective && e.aj.detective.jugadas === 1); }));
+    await r.click('[data-det="menu"]'); await r.click('[data-det="orden"]');
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-det-o]'); const ops = await r.locator('[data-det-o]').evaluateAll(b => b.map(x => +x.dataset.detO));
+      const primero = ops.find(n => !ops.includes(pdx.especies.find(e => e.n === n).de)); const segundo = ops.find(n => pdx.especies.find(e => e.n === n).de === primero); const orden = [primero, segundo, ops.find(n => n !== primero && n !== segundo)];
+      t('ordenar familias: caso ' + (k + 1) + ' es una familia de tres sin ramas', ops.length === 3 && pdx.especies.filter(e => ops.includes(e.de)).length === 2);
+      const correcto = k % 2 === 0; const seq = correcto ? orden : [orden[1], orden[0], orden[2]];
+      for (const n of seq) await r.click(`[data-det-o="${n}"]`);
+      await r.waitForSelector('.prob-expl'); t('ordenar familias: caso ' + (k + 1) + (correcto ? ' acierta' : ' marca el error'), (await r.locator('.prob-expl').innerText()).startsWith(correcto ? '¡Muy bien!' : 'Casi.'));
+      await r.click('[data-det="siguiente"]');
+    }
+    await r.waitForSelector('.det-fin'); t('ordenar familias: cuenta 4 de 8', (await r.locator('.prob-num').innerText()).startsWith('4'));
     await r.goto(BASE + 'index.html#pistas'); await r.click('[data-pis="empezar"]');
     for (let k = 0; k < 8; k++) {
       await r.waitForSelector('[data-pis-r]'); t('pistas: ronda ' + (k + 1) + ' empieza con una sola pista', await r.locator('.pis-pista').count() === 1);

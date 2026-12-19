@@ -607,3 +607,11 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
  :root[data-theme=dark] .cmp-campo input{background:var(--sup);color:var(--ink);border-color:var(--borde)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ficha-cab .boton:not(.pri){background:#FFFDF7;color:#1E2A44;border-color:#1E2A44}:root:not([data-theme=light]) .estrella{color:#FFD84D}}
 :root[data-theme=dark] .ficha-cab .boton:not(.pri){background:#FFFDF7;color:#1E2A44;border-color:#1E2A44}:root[data-theme=dark] .estrella{color:#FFD84D}
+.det-orden{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.det-orden>li:not(.flecha){min-width:84px;min-height:84px;border:2px dashed var(--borde);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center}
+.det-orden>li.lleno{border-style:solid;border-color:#7B5CFF}
+.det-orden .foto{width:48px;height:48px}
+.det-orden .flecha{font-weight:800;color:#7B5CFF}
+.det-orden .ph{font-size:0}.det-orden .ph .ico{font-size:22px}
+@media (max-width:479px){.det-orden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.det-orden .flecha{display:none}.det-orden>li:not(.flecha){min-width:0}.det-orden b{font-size:.8rem;overflow-wrap:anywhere}}
+@media (max-width:479px){.det-orden b{font-size:.74rem;overflow-wrap:normal;hyphens:auto}.det-orden>li:not(.flecha){padding:6px 2px}}
