@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.9';
+const VERSION = '0.15.10';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -904,6 +904,17 @@ function armarReto() {
 /* ---------- Viaje por las regiones: una página por región, armada con los datos de la Pokédex ---------- */
 // Profesores de cada región (nombres en español verificados en WikiDex «Profesor Pokémon»). En Paldea, el director Clavel deja elegir el primer compañero.
 const PROF_REGION = ['', 'El profesor de la región es el Profesor Oak.', 'El profesor de la región es el Profesor Elm.', 'El profesor de la región es el Profesor Abedul.', 'El profesor de la región es el Profesor Serbal.', 'La profesora de la región es la Profesora Encina.', 'El profesor de la región es el Profesor Ciprés.', 'El profesor de la región es el Profesor Kukui.', 'La profesora de la región es la Profesora Magnolia, que estudia el Dinamax.', 'En la academia de Paldea, el director Clavel te deja elegir tu primer compañero.'];
+// Curiosidades verificadas de la tanda 02 (Bulbapedia, páginas de cada región, y WikiDex para los nombres en español; consulta 19/12/2026).
+const CURIOSIDADES_REGION = [null,
+  ['El laboratorio del Profesor Oak está en Pueblo Paleta.', 'La Liga Pokémon de Kanto está en la Meseta Añil.'],
+  ['Johto está justo al oeste de Kanto: en Oro y Plata se puede viajar a las dos regiones.', 'El Profesor Elm te da tu primer compañero en Pueblo Primavera.', 'Oro HeartGold y Plata SoulSilver son los remakes de Oro y Plata.'],
+  ['Elegís a tu primer compañero en la Ruta 101, cuando ayudás al Profesor Abedul.'],
+  ['El laboratorio del Profesor Serbal está en Pueblo Arena.', 'En el norte de Sinnoh nieva casi siempre, como en Ciudad Puntaneva.'],
+  ['Ciudad Porcelana es una gran ciudad llena de rascacielos.'],
+  ['La Pokédex de Kalos se divide en tres zonas: Centro, Costa y Montaña.'],
+  ['Alola está formada por islas, y la aventura empieza en la isla Melemele.'],
+  ['En Galar existe el Dinamax, que hace crecer muchísimo a un Pokémon por un rato.'],
+  ['En el centro de Paldea hay un cráter gigante.', 'La aventura empieza en una academia, donde estudiás junto a otros Entrenadores.']];
 V.region = async (arg) => {
   const n = +arg; const g = D.pokedex.generaciones[n - 1]; if (!g) return V.noEncontrado();
   await extra('historia'); const h = D.historia.generaciones.find(y => y.gen === n) || {};
@@ -918,12 +929,13 @@ V.region = async (arg) => {
   <section class="panel pila reg-resumen"><span class="det-bruni">${bruniImg('explora')}</span><div class="pila"><p><b>Generación ${ROMANO[n]}${h.anio ? ` · ${h.anio}` : ''}.</b> ${h.juegos ? `Llegó con ${esc(h.juegos)}.` : ''}</p>
    <p>En ${esc(g.region)} aparecieron <b>${g.especies}</b> Pokémon nuevos: del N.º ${n3(g.desde)} al N.º ${n3(g.desde + g.especies - 1)}.${top ? ` El tipo que más se repite entre ellos es ${esc(D.tiposNombre[top[0] - 1])} (${top[1]}).` : ''}</p>
    <p>${PROF_REGION[n]}</p></div></section>
+  ${CURIOSIDADES_REGION[n] ? `<section class="panel pila" aria-labelledby="h-reg-cur"><h2 id="h-reg-cur">Bruni te cuenta</h2><ul class="priv-lista">${CURIOSIDADES_REGION[n].map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
   <section class="panel pila" aria-labelledby="h-reg-ini"><h2 id="h-reg-ini">Los tres compañeros iniciales</h2><div class="lista-esp">${ini.map(tarjeta).join('')}</div></section>
   ${leg.length ? `<section class="panel pila" aria-labelledby="h-reg-leg"><h2 id="h-reg-leg">Pokémon legendarios (${leg.length})</h2><p class="peq sub">Son muy poco comunes y suelen tener un papel importante en la historia del juego.</p><div class="lista-esp">${leg.map(tarjeta).join('')}</div></section>` : ''}
   ${sing.length ? `<section class="panel pila" aria-labelledby="h-reg-sing"><h2 id="h-reg-sing">Pokémon singulares (${sing.length})</h2><p class="peq sub">Casi nunca aparecen en el juego normal: muchas veces se consiguen en eventos especiales.</p><div class="lista-esp">${sing.map(tarjeta).join('')}</div></section>` : ''}
   <div class="fila reg-acciones"><a class="boton pri" href="#pokedex-g${n}">Ver los ${g.especies} Pokémon de ${esc(g.region)}</a><a class="boton" href="#pistas">Jugar a «Dos pistas»</a></div>
   <nav class="fila reg-nav" aria-label="Otras regiones">${ant ? `<a class="boton" href="#region-${n - 1}">${icono('i-back')}${esc(ant.region)}</a>` : ''}${sig ? `<a class="boton" href="#region-${n + 1}">${esc(sig.region)} →</a>` : ''}</nav>
-  <p class="peq sub fuente">Especies, tipos y categorías: PokéAPI. Profesores: WikiDex. Fechas: ${citar(['tpc', 'wiki-juegos'])}</p></div>`;
+  <p class="peq sub fuente">Especies, tipos y categorías: PokéAPI. Profesores y nombres de lugares: WikiDex. Curiosidades: Bulbapedia. Fechas: ${citar(['tpc', 'wiki-juegos'])}</p></div>`;
 };
 
 V.descubrimientos = async () => {

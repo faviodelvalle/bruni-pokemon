@@ -84,6 +84,7 @@ async function revisar(p) {
       t('región Kanto: iniciales, 4 legendarios y Mew', ini.join() === 'Bulbasaur,Charmander,Squirtle' && leg === 4 && sing.join() === 'Mew'); }
     await r.goto(BASE + 'index.html#region-9'); await r.waitForSelector('#h-reg-ini');
     t('región Paldea: iniciales, director Clavel y sin región siguiente', (await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent))).join() === 'Sprigatito,Fuecoco,Quaxly' && (await r.textContent('.reg-resumen')).includes('director Clavel') && await r.locator('.reg-nav a').count() === 1);
+    await r.goto(BASE + 'index.html#region-2'); await r.waitForSelector('#h-reg-cur'); t('región Johto: curiosidades de Bruni', (await r.textContent('#h-reg-cur + ul')).includes('al oeste de Kanto'));
     await r.goto(BASE + 'index.html#region-12'); t('región inexistente: no encontrada', !(await r.locator('#h-reg-ini').count()));
     await r.goto(BASE + 'index.html#coleccion-me1'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: Mega Evolution = Megaevolución', (await r.textContent('.album-cab')).includes('Megaevolución'));
     await r.goto(BASE + 'index.html#coleccion-me55'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: 30th Celebration = Celebración 30.º Aniversario', (await r.textContent('.album-cab')).includes('Celebración 30.º Aniversario'));
