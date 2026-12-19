@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -140,6 +140,17 @@ async function revisar(p) {
       await gp.click('a[href="#diploma-evoluciones"]'); await gp.waitForSelector('.diploma'); const tx = await gp.locator('.diploma').innerText();
       t('diploma: nombre, tema y fecha', tx.includes('Bruno') && tx.includes('Detective de evoluciones') && /\d{4}/.test(tx));
       await gp.goto(BASE + 'index.html#diploma-regiones'); await gp.waitForSelector('main h1'); t('diploma no ganado: invita a practicar', await gp.locator('.diploma').count() === 0 && await gp.locator('main a[href="#pistas"]').count() === 1);
+      await g.close(); }
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const gp = await g.newPage();
+      await gp.goto(BASE + 'index.html#descubrimientos'); await gp.waitForSelector('main h1'); t('descubrimientos: vacío invita a la Pokédex', await gp.locator('main a[href="#pokedex"].boton').count() === 1 && await gp.locator('[data-reto]').count() === 0);
+      for (const n of [1, 4, 7, 25]) { await gp.goto(BASE + 'index.html#pokemon-' + n); await gp.waitForSelector('.ficha h1'); }
+      await gp.goto(BASE + 'index.html#descubrimientos'); await gp.waitForSelector('.lista-desc');
+      t('descubrimientos: guarda los 4 Pokémon, el último primero', await gp.locator('.lista-desc li').count() === 4 && (await gp.locator('.lista-desc li').first().innerText()).includes('Pikachu'));
+      await gp.click('[data-reto="empezar"]'); const pdx2 = await (await gp.request.get(BASE + 'datos/pokedex.json')).json();
+      for (let k = 0; k < 3; k++) { await gp.waitForSelector('[data-reto-r]'); const nom = (await gp.locator('#reto-preg b').innerText()).trim(); const e = pdx2.especies.find(x => x.nombre === nom);
+        const ops = await gp.locator('[data-reto-r]').evaluateAll(b => b.map(x => +x.dataset.retoR)); t('reto: pregunta ' + (k + 1) + ' tiene un solo tipo correcto', ops.length === 3 && ops.filter(t => e.tipos.includes(t)).length === 1);
+        await gp.locator('[data-reto-r]').first().click(); await gp.waitForSelector('.prob-expl'); await gp.click('[data-reto="siguiente"]'); }
+      t('reto: termina y ofrece otro', await gp.locator('[data-reto="empezar"]').count() === 1);
       await g.close(); }
     await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
     t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');

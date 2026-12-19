@@ -23,10 +23,11 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 ## Diseño «mundo de aventuras» (v0.14.0)
 Inicio con paisaje de playa, Bruni saludando y tarjetas de colores de dos por fila (Pokédex, IQ Bruno, Cartas, Mi colección, Historia, Academia, Jugar TCG y Mapa de aventura); cada área abre con su paisaje y una expresión de Bruni. Ilustraciones en `src/ilus/` (fondos y 8 expresiones de Bruni, WebP sin metadatos) y `src/ilustraciones.svg` (íconos ilustrados propios). «Mapa de aventura» (#mapa): 7 estaciones de aprendizaje con su avance.
 
-## Juegos para pensar y diplomas (v0.14.2–v0.14.7)
+## Juegos para pensar y diplomas (v0.14.2–v0.14.9)
 - Detective de evoluciones (#detective): ¿en qué evoluciona? / ¿de quién viene? (Kanto o todos) y «Ordenar familias» (familias de tres sin ramas). Respuestas tomadas del campo `de` de la Pokédex.
 - Dos pistas, un Pokémon (#pistas): región y, si se pide, uno de sus tipos; solo una de las tres opciones cumple las dos pistas.
 - Comparar Pokémon (#comparar-A-B): altura, peso, generación, etapa y ventajas de tipo de los videojuegos, sin declarar un «mejor».
+- Mis descubrimientos (#descubrimientos): Pokémon cuyas fichas abrió el chico y un reto voluntario de 3 preguntas de tipos, sin rachas.
 - Mis diplomas (#diplomas): 7 diplomitas por tema con progreso real e impresión; no miden la inteligencia ni piden compras.
 - Tema oscuro revisado con axe en todas las pantallas.
 
