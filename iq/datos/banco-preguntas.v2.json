@@ -286,6 +286,10 @@
     "B201": "repetida: IQB-0315 (juegos con que empezó la generación)",
     "B226": "repetida: IQB-0316 (juegos con que empezó la generación)"
    }
+  },
+  "tiposAntiguos": {
+   "preguntas": 11,
+   "fuente": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
   }
  },
  "preguntas": [
@@ -1315,7 +1319,7 @@
     "Eléctrico"
    ],
    "correcta": 3,
-   "explicacion": "Magnemite es de tipo Eléctrico y Acero.",
+   "explicacion": "Magnemite es de tipo Eléctrico y Acero. Ojo: hasta la generación I era de tipo Eléctrico; su tipo cambió con Oro y Plata (1999).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -1337,6 +1341,11 @@
     {
      "fecha": "2026-12-02",
      "cambio": "Creación a partir del dato de la fuente"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -1356,7 +1365,7 @@
     "Hada"
    ],
    "correcta": 3,
-   "explicacion": "Clefairy es de tipo Hada.",
+   "explicacion": "Clefairy es de tipo Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -1378,6 +1387,11 @@
     {
      "fecha": "2026-12-02",
      "cambio": "Creación a partir del dato de la fuente"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -3588,7 +3602,7 @@
     "Falso"
    ],
    "correcta": 0,
-   "explicacion": "Clefairy es de tipo Hada.",
+   "explicacion": "Clefairy es de tipo Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -3610,6 +3624,11 @@
     {
      "fecha": "2026-12-02",
      "cambio": "Creación a partir del dato de la fuente"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -16991,7 +17010,7 @@
     "Dragón"
    ],
    "correcta": 0,
-   "explicacion": "Togepi es de tipo Hada.",
+   "explicacion": "Togepi es de tipo Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -17011,6 +17030,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -17030,7 +17054,7 @@
     "Siniestro"
    ],
    "correcta": 0,
-   "explicacion": "Marill es de tipo Agua y Hada.",
+   "explicacion": "Marill es de tipo Agua y Hada. Ojo: hasta la generación V era de tipo Agua; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -17050,6 +17074,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -17264,7 +17293,7 @@
     "Psíquico"
    ],
    "correcta": 3,
-   "explicacion": "Gardevoir es de tipo Psíquico y Hada.",
+   "explicacion": "Gardevoir es de tipo Psíquico y Hada. Ojo: hasta la generación V era de tipo Psíquico; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -17284,6 +17313,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -22388,7 +22422,7 @@
     "Gastly"
    ],
    "correcta": 0,
-   "explicacion": "¡Este es Jigglypuff! Tiene el número 39 en la Pokédex Nacional y es de tipo Normal y Hada.",
+   "explicacion": "¡Este es Jigglypuff! Tiene el número 39 en la Pokédex Nacional y es de tipo Normal y Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": {
     "especie": 39,
     "modo": "elegir",
@@ -22425,6 +22459,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -22892,7 +22931,7 @@
     "Dugtrio"
    ],
    "correcta": 0,
-   "explicacion": "¡Este es Clefairy! Tiene el número 35 en la Pokédex Nacional y es de tipo Hada.",
+   "explicacion": "¡Este es Clefairy! Tiene el número 35 en la Pokédex Nacional y es de tipo Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": {
     "especie": 35,
     "modo": "elegir",
@@ -22929,6 +22968,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -23228,7 +23272,7 @@
     "Groudon"
    ],
    "correcta": 2,
-   "explicacion": "¡Este es Togepi! Tiene el número 175 en la Pokédex Nacional y es de tipo Hada.",
+   "explicacion": "¡Este es Togepi! Tiene el número 175 en la Pokédex Nacional y es de tipo Hada. Ojo: hasta la generación V era de tipo Normal; su tipo cambió con X e Y (2013).",
    "imagen": {
     "especie": 175,
     "modo": "elegir",
@@ -23264,6 +23308,11 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -24855,7 +24904,7 @@
     "Psíquico"
    ],
    "correcta": 2,
-   "explicacion": "Magneton es de tipos Eléctrico y Acero.",
+   "explicacion": "Magneton es de tipos Eléctrico y Acero. Ojo: hasta la generación I era de tipo Eléctrico; su tipo cambió con Oro y Plata (1999).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -24878,6 +24927,11 @@
     {
      "fecha": "2026-12-19",
      "cambio": "Sumada de la tanda de investigación 02 (B033); respuesta comprobada"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },
@@ -27642,7 +27696,7 @@
     "Siniestro"
    ],
    "correcta": 2,
-   "explicacion": "Togekiss es de tipos Hada y Volador.",
+   "explicacion": "Togekiss es de tipos Hada y Volador. Ojo: hasta la generación V era de tipo Normal y Volador; su tipo cambió con X e Y (2013).",
    "imagen": null,
    "fuente": {
     "nombre": "PokéAPI",
@@ -27665,6 +27719,11 @@
     {
      "fecha": "2026-12-19",
      "cambio": "Sumada de la tanda de investigación 02 (B108); respuesta comprobada"
+    },
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Nota de tipos antiguos (PokéAPI pokemon_types_past)",
+     "url": "https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_types_past.csv"
     }
    ]
   },

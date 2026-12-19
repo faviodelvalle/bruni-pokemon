@@ -658,6 +658,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .reg-acciones,.reg-nav{flex-wrap:wrap;gap:10px}
 .reg-nav{justify-content:space-between}
 @media (min-width:768px){.reg-resumen{grid-template-columns:110px minmax(0,1fr)}.reg-resumen .det-bruni .bruni-img{width:110px;height:110px}}
+.priv-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
 </style>
 </head>
 <body>
@@ -1204,7 +1205,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.6';
+const VERSION = '0.15.7';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1601,6 +1602,13 @@ V.mas = () => {
   <section class="panel pila" aria-labelledby="h-copia"><h2 id="h-copia">Copia de seguridad</h2><p class="peq">${sw ? 'Guardá tu álbum en un archivo para pasarlo a otro dispositivo.' : 'En la versión instalable podés descargar tu álbum en un archivo. Acá podés cargar una copia.'}</p>
    <div class="fila">${sw ? '<button type="button" class="boton" data-accion="exportar">Descargar copia</button>' : ''}<label class="boton" for="importar">Cargar copia</label><input type="file" id="importar" accept="application/json" class="oculto"></div><p class="peq" id="copia-txt" aria-live="polite"></p>
    <button type="button" class="boton" data-accion="borrar">Borrar mi álbum</button><div id="confirmar" hidden class="nota"><p>¿Seguro? Se borran todas las cartas marcadas.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-si">Sí, borrar</button><button type="button" class="boton" data-accion="borrar-no">No</button></div></div></section>
+  <section class="panel pila" aria-labelledby="h-priv"><h2 id="h-priv">Privacidad para familias</h2>
+   <ul class="priv-lista"><li>No hace falta crear una cuenta, y BRUNI no pide nombre real, correo ni edad.</li><li>No hay publicidad, chat ni compras.</li>
+   <li>El álbum, los juegos, los diplomas y el nombre del jugador quedan guardados solo en este dispositivo.</li>
+   <li>El escáner pide la cámara solo cuando lo abrís, y lee la carta en el mismo dispositivo: la foto no se sube ni se guarda.</li>
+   <li>Las imágenes de las cartas y de los Pokémon se cargan desde servidores de imágenes públicos, como cualquier página web.</li>
+   <li>${CONTEO ? 'Se cuentan las visitas a cada sección de forma anónima (sin datos personales). Si el navegador tiene activado «No rastrear», no se cuentan.' : 'No se cuentan visitas ni se usa ningún rastreador.'}</li></ul>
+   <button type="button" class="boton" data-accion="borrar-todo">Borrar todo el progreso</button><div id="confirmar-todo" hidden class="nota"><p>¿Seguro? Se borran el álbum, los juegos, los diplomas, las preguntas de IQ Bruno y los ajustes de este dispositivo. No se puede deshacer.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-todo-si">Sí, borrar todo</button><button type="button" class="boton pri" data-accion="borrar-todo-no">No, volver</button></div></div></section>
   <section class="panel pila" aria-labelledby="h-ver"><h2 id="h-ver">Para los grandes: datos comprobados</h2><div class="tabla" tabindex="0" role="region" aria-label="Tabla de generaciones"><table><caption class="oculto">Generaciones: informe frente a PokéAPI</caption><thead><tr><th>Gen.</th><th>Región</th><th>Informe</th><th>PokéAPI</th><th></th></tr></thead><tbody>${g.map((x, i) => `<tr><td>${ROMANO[x.gen]}</td><td>${esc(x.region)}</td><td class="n">${informe[i]}</td><td class="n">${x.especies}</td><td>${informe[i] === x.especies ? '<span class="etq ok">✓</span>' : '<span class="etq no">✗</span>'}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1025</b></td><td class="n"><b>${g.reduce((a, x) => a + x.especies, 0)}</b></td><td></td></tr></tbody></table></div>
    <p class="peq sub">Las 12 colecciones del informe con cantidades coinciden con la fuente; las 9 destacadas también se cruzaron con TCGdex (cartas base y fecha). Detalle en cada colección.</p></section>
   <section class="panel pila" aria-labelledby="h-fu"><h2 id="h-fu">Para los grandes: de dónde salen los datos</h2><ul class="peq">
@@ -2753,6 +2761,9 @@ document.addEventListener('click', async ev => {
     case 'borrar': $('#confirmar').hidden = false; break;
     case 'borrar-no': $('#confirmar').hidden = true; break;
     case 'borrar-si': estado.col = {}; guardar(); $('#confirmar').hidden = true; aviso('Álbum borrado'); break;
+    case 'borrar-todo': $('#confirmar-todo').hidden = false; break;
+    case 'borrar-todo-no': $('#confirmar-todo').hidden = true; break;
+    case 'borrar-todo-si': try { ['bruni.v1', 'iqbruno.estado.v1'].forEach(k => localStorage.removeItem(k)); } catch (e) { } location.hash = '#inicio'; location.reload(); break;
     case 'offline': await guardarTodo(); break;
     case 'offline-img': await guardarImagenes(); break;
   }

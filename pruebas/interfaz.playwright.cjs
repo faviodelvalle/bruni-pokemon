@@ -148,6 +148,14 @@ async function revisar(p) {
       t('diploma: nombre, tema y fecha', tx.includes('Bruno') && tx.includes('Detective de evoluciones') && /\d{4}/.test(tx));
       await gp.goto(BASE + 'index.html#diploma-regiones'); await gp.waitForSelector('main h1'); t('diploma no ganado: invita a practicar', await gp.locator('.diploma').count() === 0 && await gp.locator('main a[href="#pistas"]').count() === 1);
       await g.close(); }
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await g.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage['bruni.v1'] = JSON.stringify({ col: { 'sv3pt5-25': { c: 1 } }, aj: { apodo: 'Bruno' } }); localStorage['iqbruno.estado.v1'] = '{"v":1}'; } });
+      const gp = await g.newPage(); await gp.goto(BASE + 'index.html#mas'); await gp.waitForSelector('#h-priv');
+      t('privacidad: sección para familias sin rastreadores', (await gp.textContent('.priv-lista')).includes('No se cuentan visitas'));
+      await gp.click('[data-accion="borrar-todo"]'); t('privacidad: pide confirmar antes de borrar', await gp.isVisible('#confirmar-todo'));
+      await gp.click('[data-accion="borrar-todo-no"]'); t('privacidad: «No, volver» no borra', !(await gp.isVisible('#confirmar-todo')) && (await gp.evaluate(() => localStorage['iqbruno.estado.v1'])) === '{"v":1}');
+      await gp.click('[data-accion="borrar-todo"]'); await Promise.all([gp.waitForEvent('load'), gp.click('[data-accion="borrar-todo-si"]')]); await gp.waitForSelector('body[data-listo]');
+      t('privacidad: «Borrar todo» quita álbum e IQ', await gp.evaluate(() => !localStorage['iqbruno.estado.v1'] && !(JSON.parse(localStorage['bruni.v1'] || '{"col":{}}').col['sv3pt5-25'])));
+      await g.close(); }
     { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const gp = await g.newPage();
       await gp.goto(BASE + 'index.html#descubrimientos'); await gp.waitForSelector('main h1'); t('descubrimientos: vacío invita a la Pokédex', await gp.locator('main a[href="#pokedex"].boton').count() === 1 && await gp.locator('[data-reto]').count() === 0);
       for (const n of [1, 4, 7, 25]) { await gp.goto(BASE + 'index.html#pokemon-' + n); await gp.waitForSelector('.ficha h1'); }
