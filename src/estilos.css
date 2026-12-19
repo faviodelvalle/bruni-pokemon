@@ -643,3 +643,4 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .reg-nav{justify-content:space-between}
 @media (min-width:768px){.reg-resumen{grid-template-columns:110px minmax(0,1fr)}.reg-resumen .det-bruni .bruni-img{width:110px;height:110px}}
 .priv-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.evo-como{margin-top:12px}.evo-como h3{font-size:1.05rem;margin:0}.evo-como ul{margin:0;padding-left:1.2em;display:grid;gap:6px}

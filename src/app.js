@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.7';
+const VERSION = '0.15.8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -191,6 +191,12 @@ function pintarPokedex() {
 // Resumen corto para chicos, armado solo con datos de la Pokédex (PokéAPI) y del índice de cartas.
 // Especies que solo evolucionan desde una forma regional (Bulbapedia, «Regional form», consultado el 19/12/2026).
 const EVO_DESDE_FORMA = { 862: 'Galar', 863: 'Galar', 864: 'Galar', 865: 'Galar', 866: 'Galar', 867: 'Galar', 903: 'Hisui', 904: 'Hisui', 980: 'Paldea' };
+// Cómo se llega a cada evolución (datos/pokedex.json, campo evo: herramientas/metodos_evolucion.py con PokéAPI).
+function comoEvoluciona(etapas) {
+  const xs = etapas.flat().filter(x => x.de && D.espPorN[x.de] && x.evo !== undefined); if (!xs.length) return '';
+  return `<div class="evo-como pila"><h3>¿Cómo evoluciona?</h3><ul>${xs.map(x => `<li><b>${esc(D.espPorN[x.de].nombre)} → ${esc(x.nombre)}:</b> ${x.evo ? esc(x.evo) : 'tiene una forma especial de evolucionar, que cambia según el juego.'}${EVO_DESDE_FORMA[x.n] ? ` Solo desde su forma de ${esc(EVO_DESDE_FORMA[x.n])}.` : ''}</li>`).join('')}</ul>
+   <p class="peq sub">En los juegos principales, según PokéAPI. En algunos juegos el método puede ser distinto.</p></div>`;
+}
 const desdeForma = x => EVO_DESDE_FORMA[x.n] ? `${x.nombre} (solo desde su forma de ${EVO_DESDE_FORMA[x.n]})` : x.nombre;
 function resumenNino(e, nCartas) {
   const tn = id => (D.pokedex.tipos.find(t => t.id === id) || {}).nombre || '';
@@ -229,7 +235,7 @@ V.pokemon = async (arg) => {
    </div></header>
   ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(r)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
-   <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
+   <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>${comoEvoluciona(etapas)}` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
     ${(() => { const r = etapas.flat().filter(x => EVO_DESDE_FORMA[x.n] && D.espPorN[x.de]); return r.length ? `<p class="peq sub">${r.map(x => `${esc(x.nombre)} solo evoluciona desde la forma de ${EVO_DESDE_FORMA[x.n]} de ${esc(D.espPorN[x.de].nombre)}.`).join(' ')}</p>` : ''; })()}
     ${e.formas.length ? `<h3>Otras formas</h3><ul>${e.formas.map(f => `<li>${esc(f.nombre)} ${f.idioma === 'en' ? ' <span class="peq sub">(nombre en inglés)</span>' : ''} ${f.tipos.map(tipoChip).join(' ')}</li>`).join('')}</ul>` : ''}</section>
    <section class="panel pila" aria-labelledby="h-fuerza"><h2 id="h-fuerza">Fortalezas y debilidades</h2><p class="nota">En los <b>videojuegos</b>. En el <b>juego de cartas</b> la debilidad está impresa en cada carta: mirala en la ficha de la carta.</p>

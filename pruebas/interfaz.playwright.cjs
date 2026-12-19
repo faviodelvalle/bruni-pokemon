@@ -167,6 +167,11 @@ async function revisar(p) {
         await gp.locator('[data-reto-r]').first().click(); await gp.waitForSelector('.prob-expl'); await gp.click('[data-reto="siguiente"]'); }
       t('reto: termina y ofrece otro', await gp.locator('[data-reto="empezar"]').count() === 1);
       await g.close(); }
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.evo-como');
+    { const tx = await r.innerText('.evo-como'); t('cómo evoluciona: Bulbasaur nivel 16 e Ivysaur nivel 32', tx.includes('Bulbasaur → Ivysaur: Sube al nivel 16.') && tx.includes('Ivysaur → Venusaur: Sube al nivel 32.')); }
+    await r.goto(BASE + 'index.html#pokemon-133'); await r.waitForSelector('.evo-como');
+    { const tx = await r.innerText('.evo-como'); t('cómo evoluciona: Eevee con Piedra Agua y amistad de noche', tx.includes('Eevee → Vaporeon: Le das el objeto Piedra Agua.') && tx.includes('Eevee → Umbreon: Sube de nivel cuando es muy amigo de su Entrenador durante la noche.') && tx.includes('Eevee → Leafeon: tiene una forma especial')); }
+    await r.goto(BASE + 'index.html#pokemon-151'); await r.waitForSelector('#h-evo'); t('cómo evoluciona: Mew no evoluciona y no muestra métodos', !(await r.locator('.evo-como').count()));
     await r.goto(BASE + 'index.html#pokemon-863'); await r.waitForSelector('#h-bruni'); t('evolución desde forma regional: Perrserker viene de Meowth de Galar', (await r.locator('#h-bruni + p').innerText()).includes('Evoluciona de Meowth de Galar') && (await r.locator('#h-evo ~ p.peq.sub').innerText()).includes('forma de Galar'));
     await r.goto(BASE + 'index.html#glosario'); await r.waitForSelector('.glo-t'); t('glosario: 60 palabras en 4 grupos', await r.locator('.glo-t').count() === 60 && await r.locator('.glo-grupo').count() === 4);
     await r.fill('#glo-buscar', 'energia'); t('glosario: busca sin tildes', await r.locator('.glo-t:not([hidden])').count() >= 1 && (await r.locator('.glo-t:not([hidden]) dt').first().innerText()).length > 0 && await r.locator('.glo-t:not([hidden])').count() < 60);
