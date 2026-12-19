@@ -127,8 +127,22 @@ async function revisar(p) {
     t('ahorro de datos: listas con imágenes chicas', (await r.getAttribute('#lista .esp img', 'src')).endsWith('/sprites/pokemon/1.png'));
     await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.ficha-cab img'); t('ahorro de datos: la ficha mantiene la ilustración grande', (await r.getAttribute('.ficha-cab img', 'src')).includes('official-artwork'));
     await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'auto');
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 } }); const gp = await g.newPage(); await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia');
+      t('guía: abierta la primera vez', (await gp.getAttribute('details.guia', 'open')) !== null);
+      await gp.goto(BASE + 'index.html#inicio'); await gp.waitForSelector('.hola'); t('inicio: saludo corto «¿Qué exploramos hoy?»', (await gp.textContent('.hola h2')).includes('¿Qué exploramos hoy?'));
+      await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia'); t('guía: cerrada desde la segunda visita', (await gp.getAttribute('details.guia', 'open')) === null);
+      await gp.click('details.guia summary'); await gp.goto(BASE + 'index.html#inicio'); await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia');
+      t('guía: si el chico la abre, queda abierta', (await gp.getAttribute('details.guia', 'open')) !== null);
+      await gp.goto(BASE + 'index.html#inicio'); await gp.waitForSelector('.hola'); t('inicio: sin «★ destacada» repetido', await gp.locator('main .estrella').count() === 0);
+      await gp.goto(BASE + 'index.html#album'); await gp.waitForSelector('#h-marcar'); t('Mi colección vacía: primero la explicación', await gp.evaluate(() => { const m = document.querySelector('#h-marcar'), c = document.querySelector('.cifras'); return !!(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+      await gp.goto(BASE + 'index.html#carta-base1-58'); await gp.waitForSelector('[data-copias="1"]'); await gp.click('[data-copias="1"]');
+      await gp.goto(BASE + 'index.html#album'); await gp.waitForSelector('#h-marcar'); t('Mi colección con cartas: primero el resumen', await gp.evaluate(() => { const m = document.querySelector('#h-marcar'), c = document.querySelector('.cifras'); return !!(c.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+      await g.close(); }
     await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('#buscar'); await r.fill('#buscar', 'picachu'); await r.waitForSelector('.sugerencias');
     t('Pokédex: «picachu» sugiere Pikachu', await r.locator('.sugerencias a[href="#pokemon-25"]').count() === 1);
+    await r.fill('#buscar', ''); await r.click('[data-gen="1"]'); await r.waitForFunction(() => /Kanto/.test(document.querySelector('#cuenta').textContent));
+    t('Pokédex: la cuenta dice «151 Pokémon de Kanto»', (await r.textContent('#cuenta')) === '151 Pokémon de Kanto', await r.textContent('#cuenta'));
+    await r.click('#limpiar-filtros'); t('Pokédex: «Limpiar filtros» vuelve a los 1.025', (await r.textContent('#cuenta')) === '1.025 Pokémon' && await r.locator('#limpiar-filtros').isHidden());
     await r.fill('#buscar', ''); await r.click('[data-accion="sorpresa"]'); await r.waitForSelector('.ficha-cab'); t('Pokédex: «Pokémon sorpresa» abre una ficha', /^#pokemon-\d+$/.test(await r.evaluate(() => location.hash)));
     await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('details.guia'); t('Jugar TCG explica qué quiere decir TCG', (await r.textContent('details.guia')).includes('juego de cartas coleccionables'));
     await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
@@ -170,7 +184,7 @@ async function revisar(p) {
   await p.goto(BASE + 'index.html#pokedex'); await p.waitForSelector('body[data-listo]');
   await p.fill('#buscar', 'gengar'); t('búsqueda por nombre', (await p.textContent('#cuenta')) === '1 Pokémon');
   await p.fill('#buscar', '094'); t('búsqueda por número', await p.locator('#lista .esp').count() === 1);
-  await p.fill('#buscar', ''); await p.click('[data-gen="1"]'); await p.click('[data-tipo="8"]'); t('filtro gen I + Fantasma = 3', (await p.textContent('#cuenta')) === '3 Pokémon');
+  await p.fill('#buscar', ''); await p.click('[data-gen="1"]'); await p.click('[data-tipo="8"]'); t('filtro gen I + Fantasma = 3', (await p.textContent('#cuenta')) === '3 Pokémon de tipo Fantasma de Kanto');
   await p.click('#lista a[href="#pokemon-94"]'); await p.waitForSelector('h1:text("Gengar")');
   t('ficha Gengar: cadena', (await p.locator('.evo a b').allTextContents()).join('>') === 'Gastly>Haunter>Gengar');
   t('ficha Gengar: cartas más nuevas primero', (await p.getAttribute('[data-cartas-orden="nuevas"]', 'aria-pressed')) === 'true');

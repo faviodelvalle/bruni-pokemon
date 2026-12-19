@@ -2,7 +2,7 @@
  "meta": {
   "version": "2.0.0",
   "generado": "2026-12-04",
-  "total": 578,
+  "total": 585,
   "fuentes": [
    {
     "nombre": "PokéAPI (dataset CSV)",
@@ -23,7 +23,38 @@
     "url": "https://github.com/PokemonTCG/pokemon-tcg-data"
    }
   ],
-  "nota": "126 preguntas originales + 452 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente."
+  "nota": "126 preguntas originales + 452 nuevas (4/12/2026) de PokéAPI, datos/historia.json y datos/colecciones.json. Respuestas extraídas del dato de la fuente; distractores comprobados contra el mismo dataset. Revisión humana pendiente.",
+  "informe01": {
+   "fecha": "2026-12-19",
+   "sumadas": [
+    "B011",
+    "B015",
+    "B017",
+    "B020",
+    "B021",
+    "B022",
+    "B023"
+   ],
+   "descartadas": {
+    "B001": "repetida: IQB-0018 (tipo de Squirtle)",
+    "B002": "repetida: IQB-0062 (región de la Generación I)",
+    "B003": "repetida: IQB-0041 (evolución de Magikarp)",
+    "B004": "repetida: IQB-0016 e IQB-0077 (Pikachu es Eléctrico)",
+    "B005": "repetida: IQB-0040 (evolución de Caterpie)",
+    "B006": "repetida: IQB-0447 (Vaporeon, evolución Agua de Eevee)",
+    "B007": "repetida: IQB-0079 (Charizard es Volador)",
+    "B008": "repetida: IQB-0294 (país de los primeros juegos)",
+    "B009": "repetida: IQB-0007 (número de Eevee)",
+    "B010": "repetida: IQB-0451 (Glaceon)",
+    "B012": "sin verificar: la Pokédex de PokéAPI en español no menciona ventosas y la oficial no se pudo consultar",
+    "B013": "sin verificar: la ubicación de Johto respecto de Kanto no está en los datos de BRUNI",
+    "B014": "repetida: IQB-0295 (año de los primeros juegos)",
+    "B016": "repetida: IQB-0039 e IQB-0226 (Pichu evoluciona en Pikachu)",
+    "B018": "repetida: IQB-0005 (número de Mewtwo)",
+    "B019": "repetida: IQB-0051 (8 evoluciones de Eevee)",
+    "B024": "repetida: IQB-0106 (Base Set salió en inglés en 1999)"
+   }
+  }
  },
  "preguntas": [
   {
@@ -23881,6 +23912,286 @@
     {
      "fecha": "2026-12-04",
      "cambio": "Creación a partir del dato de la fuente (tanda 1 de mejora continua)"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0579",
+   "categoria": "Tipos y habilidades",
+   "subcategoria": "Tipo del Pokémon",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Qué tipo tiene Butterfree además de Bicho?",
+   "opciones": [
+    "Volador",
+    "Veneno",
+    "Acero",
+    "Agua"
+   ],
+   "correcta": 0,
+   "explicacion": "Butterfree es de tipo Bicho y Volador: por eso puede volar con sus alas.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon/12/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_types.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/type_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B011",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B011); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0580",
+   "categoria": "Evoluciones",
+   "subcategoria": "Etapa final",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Cuál es la última etapa de la familia de Squirtle?",
+   "opciones": [
+    "Wartortle",
+    "Blastoise",
+    "Gyarados",
+    "Magikarp"
+   ],
+   "correcta": 1,
+   "explicacion": "Squirtle evoluciona en Wartortle, y Wartortle evoluciona en Blastoise, que ya no evoluciona más.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/9/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B015",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B015); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0581",
+   "categoria": "Tipos y habilidades",
+   "subcategoria": "Megaevoluciones",
+   "dificultad": "avanzado",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Qué tipos tiene Mega-Charizard X?",
+   "opciones": [
+    "Fuego y Volador",
+    "Fuego y Dragón",
+    "Fuego y Acero",
+    "Dragón y Agua"
+   ],
+   "correcta": 1,
+   "explicacion": "Charizard es de Fuego y Volador, pero al megaevolucionar en Mega-Charizard X pasa a ser de Fuego y Dragón.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon/10034/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_types.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_forms.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B017",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B017); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0582",
+   "categoria": "Tipos y habilidades",
+   "subcategoria": "Tipo del Pokémon",
+   "dificultad": "avanzado",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Qué tipos tiene Gyarados?",
+   "opciones": [
+    "Agua y Dragón",
+    "Agua y Hielo",
+    "Agua y Acero",
+    "Agua y Volador"
+   ],
+   "correcta": 3,
+   "explicacion": "Aunque parece un dragón, Gyarados es de tipo Agua y Volador.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon/130/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_types.csv",
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/type_names.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B020",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B020); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0583",
+   "categoria": "Colecciones de cartas",
+   "subcategoria": "Cantidad de cartas",
+   "dificultad": "avanzado",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Contando las cartas que pasan del número 165, ¿cuántas cartas numeradas tiene en total la colección en inglés «151»?",
+   "opciones": [
+    "151",
+    "207",
+    "165",
+    "210"
+   ],
+   "correcta": 1,
+   "explicacion": "La colección «151» tiene 165 cartas en su numeración base y llega hasta la 207/165 contando las cartas extra (en inglés).",
+   "imagen": null,
+   "fuente": {
+    "nombre": "Pokémon TCG Data",
+    "url": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/sets/en.json",
+    "dataset": [],
+    "licencia": "Pokémon TCG Data: licencia MIT; solo se usan datos de texto"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "informe": "B021",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B021); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0584",
+   "categoria": "Colecciones de cartas",
+   "subcategoria": "Rarezas",
+   "dificultad": "avanzado",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "En las cartas de Escarlata y Púrpura, ¿qué rareza indica un círculo negro?",
+   "opciones": [
+    "Rara",
+    "Rara doble",
+    "Común",
+    "Infrecuente"
+   ],
+   "correcta": 2,
+   "explicacion": "El círculo negro indica una carta Común; el rombo, una Infrecuente, y las estrellas, cartas raras.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "Bulbapedia: Rarity (TCG)",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)",
+    "dataset": [],
+    "licencia": "Fuente secundaria comunitaria; se cita, no se copia"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [],
+   "version": 1,
+   "informe": "B022",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B022); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0585",
+   "categoria": "Colecciones de cartas",
+   "subcategoria": "Cartas destacadas",
+   "dificultad": "avanzado",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "En la colección en inglés «151», ¿qué carta tiene el número 199/165?",
+   "opciones": [
+    "Charizard ex",
+    "Pikachu",
+    "Blastoise ex",
+    "Mew ex"
+   ],
+   "correcta": 0,
+   "explicacion": "La 199/165 es Charizard ex con ilustración especial. Pikachu es la 173, Blastoise ex la 200 y Mew ex la 205.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "Pokémon TCG Data",
+    "url": "https://github.com/PokemonTCG/pokemon-tcg-data/blob/master/cards/en/sv3pt5.json",
+    "dataset": [],
+    "licencia": "Pokémon TCG Data: licencia MIT; solo se usan datos de texto"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B023",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B023); respuesta comprobada con los datos de BRUNI"
     }
    ]
   }
