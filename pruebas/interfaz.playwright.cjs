@@ -253,6 +253,11 @@ async function revisar(p) {
   await p.goto(BASE + 'index.html#mas'); await p.selectOption('#aj-tema', 'dark'); t('tema oscuro', (await p.getAttribute('html', 'data-theme')) === 'dark');
   await p.addScriptTag({ content: axe }); const axd = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2aa'] })).violations.map(x => x.id)); t('axe en tema oscuro', !axd.length, axd.join());
   await p.screenshot({ path: `${CAPS}/390x844-mas-oscuro.png` });
+  { const oc = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', serviceWorkers: 'block' }); const op = await oc.newPage();
+    for (const v of VISTAS) { await op.goto(BASE + 'index.html#' + v); await op.waitForSelector('body[data-listo]'); await op.waitForTimeout(150); await op.addScriptTag({ content: axe });
+      const ax = await op.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + '(' + x.nodes.length + '):' + x.nodes[0].target)); t('tema oscuro del sistema #' + v + ' axe', !ax.length, ax.join()); }
+    await oc.close(); }
+
   await p.selectOption('#aj-tema', 'auto');
   await p.goto(BASE + 'index.html#inicio'); await p.reload(); await p.waitForSelector('body[data-listo]'); await p.keyboard.press('Tab'); t('enlace saltar al contenido con teclado', (await p.evaluate(() => document.activeElement.className)) === 'saltar');
   await p.keyboard.press('Enter'); t('saltar lleva al contenido sin cambiar de página', (await p.evaluate(() => document.activeElement.id + location.hash)) === 'main#inicio');
