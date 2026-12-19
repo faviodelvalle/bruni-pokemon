@@ -100,6 +100,7 @@ async function revisar(p) {
       for (let k = 0; k < 3; k++) if (nums[k] === rep) await r.click(`.lab-forma >> nth=${k}`);
       await r.click('[data-lab="listo"]'); t('mismo número, otra forma: acierto explicado', (await r.textContent('.prob-expl')).startsWith('¡Muy bien!')); }
     await r.goto(BASE + 'index.html#region-2'); await r.waitForSelector('#h-reg-cur'); t('región Johto: curiosidades de Bruni', (await r.textContent('#h-reg-cur + ul')).includes('al oeste de Kanto'));
+    await r.goto(BASE + 'index.html#region-4'); await r.waitForSelector('#h-reg-cur'); { const tx = await r.textContent('#h-reg-cur + ul'); t('región Sinnoh: curiosidades de Hisui con fuentes oficiales', tx.includes('Hisui') && tx.includes('Plaza Amistad') && await r.locator('#h-reg-cur ~ p a[href*="pokemon.com"]').count() === 3); }
     await r.goto(BASE + 'index.html#region-12'); t('región inexistente: no encontrada', !(await r.locator('#h-reg-ini').count()));
     await r.goto(BASE + 'index.html#coleccion-me1'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: Mega Evolution = Megaevolución', (await r.textContent('.album-cab')).includes('Megaevolución'));
     await r.goto(BASE + 'index.html#coleccion-me5'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM oficial: Tinieblas Umbrías y dato en revisión', (await r.textContent('.album-cab')).includes('Tinieblas Umbrías') && await r.locator('.nota-rev').count() === 1);
@@ -194,8 +195,10 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#pokemon-151'); await r.waitForSelector('#h-evo'); t('cómo evoluciona: Mew no evoluciona y no muestra métodos', !(await r.locator('.evo-como').count()));
     await r.goto(BASE + 'index.html#pokemon-252'); await r.waitForSelector('#h-bruni'); t('curiosidad de la Pokédex en la ficha de Treecko, con fuente', (await r.textContent('.cur-lista')).includes('ganchitos') && await r.locator('#h-bruni ~ .fuente a').count() === 1);
     await r.goto(BASE + 'index.html#pokemon-863'); await r.waitForSelector('#h-bruni'); t('evolución desde forma regional: Perrserker viene de Meowth de Galar', (await r.locator('#h-bruni + p').innerText()).includes('Evoluciona de Meowth de Galar') && (await r.locator('#h-evo ~ p.peq.sub').innerText()).includes('forma de Galar'));
-    await r.goto(BASE + 'index.html#glosario'); await r.waitForSelector('.glo-t'); t('glosario: 60 palabras en 4 grupos', await r.locator('.glo-t').count() === 60 && await r.locator('.glo-grupo').count() === 4);
+    await r.goto(BASE + 'index.html#glosario'); await r.waitForSelector('.glo-t'); t('glosario: 63 palabras en 4 grupos', await r.locator('.glo-t').count() === 63 && await r.locator('.glo-grupo').count() === 4);
     await r.fill('#glo-buscar', 'energia'); t('glosario: busca sin tildes', await r.locator('.glo-t:not([hidden])').count() >= 1 && (await r.locator('.glo-t:not([hidden]) dt').first().innerText()).length > 0 && await r.locator('.glo-t:not([hidden])').count() < 60);
+    await r.fill('#glo-buscar', 'hisui'); t('glosario tanda 03: Hisui con fuente oficial', await r.locator('.glo-t:not([hidden])').count() === 1 && /Sinnoh/.test(await r.locator('.glo-t:not([hidden])').innerText()));
+    await r.fill('#glo-buscar', 'as tactico'); t('glosario tanda 03: AS TÁCTICO', await r.locator('.glo-t:not([hidden])').count() >= 1);
     await r.fill('#glo-buscar', 'zzzz'); t('glosario: avisa si no encuentra', (await r.locator('#glo-cuenta').innerText()).includes('No encontramos'));
     await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
     t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');

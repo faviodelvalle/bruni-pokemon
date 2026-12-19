@@ -38,6 +38,10 @@ img{max-width:100%}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--foco);outline-offset:2px;border-radius:10px}
+/* Foco visible y no tapado (WCAG 2.4.11): al moverse con Tab, el control queda fuera de la cabecera fija y de la barra inferior */
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){html{scroll-padding-top:calc(140px + env(safe-area-inset-top,0px));scroll-padding-bottom:16px}}
+@media (min-width:1200px){html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))}}
 .saltar{position:absolute;left:-999px;top:8px;background:var(--sup);padding:12px 16px;border-radius:12px;z-index:50}
 .saltar:focus{left:12px}
 .oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1216,7 +1220,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.17.0';
+const VERSION = '0.17.1';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1315,7 +1319,7 @@ function aviso(t) {
   clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 2600);
 }
 function hablar(t) {
-  try { if (!estado.aj.voz || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
+  try { if (!estado.aj.voz || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.rate = .92; speechSynthesis.speak(u); } catch (e) {}
 }
 
 /* Camino (navegación transversal visible): últimos lugares visitados */
@@ -1447,7 +1451,7 @@ V.pokemon = async (arg) => {
     ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
     <div class="fila"><button type="button" class="boton pri" data-accion="hablar" data-texto="${esc(e.nombre + '. ' + (e.desc || ''))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton" data-accion="ir-cartas">${icono('i-cols')}Ver sus ${cartas.length} cartas</button><a class="boton" href="#comparar-${e.n}">${icono('i-tipos')}Comparar</a></div>
    </div></header>
-  ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p>${cur.length ? `<ul class="cur-lista">${cur.map(x => `<li>${esc(x.texto)}</li>`).join('')}</ul><p class="peq sub fuente">Dato${cur.length > 1 ? 's' : ''} de la Pokédex del mundo Pokémon: ${cur.map(x => `<a class="enlace-t" href="${esc(x.fuente)}" rel="noopener" target="_blank">${x.nivel === 'oficial' ? 'fuente oficial' : 'fuente comunitaria'}</a>`).join(' · ')}.</p>` : ''}<div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc([r, ...cur.map(x => x.texto)].join(' '))}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
+  ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p>${cur.length ? `<ul class="cur-lista">${cur.map(x => `<li>${esc(x.texto)}</li>`).join('')}</ul><p class="peq sub fuente">Dato${cur.length > 1 ? 's' : ''} de la Pokédex del mundo Pokémon: ${cur.map(x => `<a class="enlace-t" href="${esc(x.fuente)}" rel="noopener" target="_blank">${x.nivel === 'oficial' ? 'fuente oficial' : 'fuente comunitaria'}</a>`).join(' · ')}</p>` : ''}<div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc([r, ...cur.map(x => x.texto)].join(' '))}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
    <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>${comoEvoluciona(etapas)}` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
     ${(() => { const r = etapas.flat().filter(x => EVO_DESDE_FORMA[x.n] && D.espPorN[x.de]); return r.length ? `<p class="peq sub">${r.map(x => `${esc(x.nombre)} solo evoluciona desde la forma de ${EVO_DESDE_FORMA[x.n]} de ${esc(D.espPorN[x.de].nombre)}.`).join(' ')}</p>` : ''; })()}
@@ -1575,7 +1579,7 @@ V.carta = async (arg) => {
     ${c.ataques.map(a => `<div class="ataque"><div class="fila">${coste(a.coste)}<b>${esc(a.n)}</b><b>${esc(a.d)}</b></div>${adulto() && a.t ? `<p class="peq">${esc(a.t)}</p>` : ''}</div>`).join('')}
     ${(c.ataques.length || c.habs.length) && adulto() ? '<p class="peq sub">Textos de la carta en inglés, como en la fuente.</p>' : ''}</section>
    ${c.dex.length ? `<section class="panel pila" aria-labelledby="h-poke"><h2 id="h-poke">El Pokémon de esta carta</h2><div class="pila">${c.dex.map(n => D.espPorN[n]).filter(Boolean).map(x => `<a class="esp" href="#pokemon-${x.n}">${fotoEspecie(x)}<div><span class="num">N.º ${n3(x.n)} · Generación ${ROMANO[x.gen]}</span><span class="nm">${esc(x.nombre)}</span><span class="peq sub">Ver su ficha y todas sus cartas</span></div></a>`).join('')}</div></section>` : ''}
-   <section class="panel"><h2>¿Qué tan fácil es que salga?</h2><p class="sub" style="margin-top:6px">Las probabilidades llegan en la Fase 4, solo con datos verificados y separando datos oficiales de estimaciones.</p></section>
+   <section class="panel"><h2>¿Qué tan fácil es que salga?</h2><p class="sub" style="margin-top:6px">The Pokémon Company no publica cuántas veces sale cada carta en los sobres, así que BRUNI no muestra probabilidades. Lo que sí sabemos es su rareza, que está impresa en la carta.</p></section>
    <nav class="pasos" aria-label="Otras cartas de la colección">${ant ? `<a class="boton" href="#carta-${esc(encodeURIComponent(ant.id))}">← ${esc(ant.num)} ${esc(ant.nombre)}</a>` : '<span></span>'}${sig ? `<a class="boton" href="#carta-${esc(encodeURIComponent(sig.id))}">${esc(sig.num)} ${esc(sig.nombre)} →</a>` : ''}</nav>
   </div></article>`;
 };
@@ -1618,7 +1622,7 @@ V.mas = () => {
    ${sw ? `<p>Esta web se puede instalar como app. En iPhone: Compartir → <b>Agregar a inicio</b>. En Android, Windows y Mac: menú del navegador → <b>Instalar app</b>.</p><p class="sub peq">La Pokédex y las colecciones ya quedan guardadas. Las cartas de cada colección se guardan al abrirla.</p><button type="button" class="boton pri" data-accion="offline">Guardar todas las colecciones (14 MB)</button><p class="peq" id="off-txt" aria-live="polite"></p><button type="button" class="boton" data-accion="offline-img">Guardar imágenes de mis colecciones</button><p class="peq" id="off-img" aria-live="polite"></p>` :
     '<p>Esta vista previa funciona con conexión. La versión instalable (con todo guardado para usar sin internet) está lista y se activa cuando la web se publique en un sitio propio.</p>'}</section>
   <section class="panel pila" aria-labelledby="h-copia"><h2 id="h-copia">Copia de seguridad</h2><p class="peq">${sw ? 'Guardá tu álbum en un archivo para pasarlo a otro dispositivo.' : 'En la versión instalable podés descargar tu álbum en un archivo. Acá podés cargar una copia.'}</p>
-   <div class="fila">${sw ? '<button type="button" class="boton" data-accion="exportar">Descargar copia</button>' : ''}<label class="boton" for="importar">Cargar copia</label><input type="file" id="importar" accept="application/json" class="oculto"></div><p class="peq" id="copia-txt" aria-live="polite"></p>
+   <div class="fila">${sw ? '<button type="button" class="boton" data-accion="exportar">Descargar copia</button>' : ''}<label class="boton" for="importar">Cargar copia</label><input type="file" id="importar" accept="application/json" class="oculto"></div><div id="confirmar-copia" hidden class="nota"><p></p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="copia-si">Sí, cargar la copia</button><button type="button" class="boton" data-accion="copia-no">No, dejar mi álbum</button></div></div><p class="peq" id="copia-txt" aria-live="polite"></p>
    <button type="button" class="boton" data-accion="borrar">Borrar mi álbum</button><div id="confirmar" hidden class="nota"><p>¿Seguro? Se borran todas las cartas marcadas.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-si">Sí, borrar</button><button type="button" class="boton" data-accion="borrar-no">No</button></div></div></section>
   <section class="panel pila" aria-labelledby="h-priv"><h2 id="h-priv">Privacidad para familias</h2>
    <ul class="priv-lista"><li>No hace falta crear una cuenta, y BRUNI no pide nombre real, correo ni edad.</li><li>No hay publicidad, chat ni compras.</li>
@@ -2141,7 +2145,8 @@ V.laboratorio = async (arg) => {
      ${r === null ? `<div class="fila"><button type="button" class="boton pri" data-lab="listo" ${sel.length === 2 ? '' : 'disabled'}>Listo, revisar</button></div>`
      : `<p class="prob-expl" aria-live="polite"><b>${correcto ? '¡Muy bien!' : 'Casi.'}</b> ${esc(F.filter(f => f.n === p.n).map(f => f.nombre).join(' y '))} comparten el N.º ${n3(p.n)}: son la misma especie en otra forma. ${esc(F.find(f => f.n !== p.n).nombre)} es otra especie, con su propio número.</p>`}`;
   }
-  return `${head}<section class="panel pila" id="lab-panel"><p class="peq"><b>Ronda ${Lab.ronda} de ${RONDAS_LAB}</b></p>${cuerpo}
+  const leer = Lab.modo === 'ps' ? p.enun : Lab.modo === 'tren' ? `Ordená del más viejo al más nuevo: ${Lab.orden.map(x => p.hitos[x].titulo).join('; ')}.` : `Tocá las dos fichas que tienen el mismo número en la Pokédex: ${p.fichas.map(f => f.nombre).join('; ')}.`;
+  return `${head}<section class="panel pila" id="lab-panel"><div class="fila" style="justify-content:space-between"><p class="peq"><b>Ronda ${Lab.ronda} de ${RONDAS_LAB}</b></p><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(leer)}">${icono('i-voz')}Escuchar</button></div>${cuerpo}
    ${r !== null && r !== undefined ? `<div class="fila"><button type="button" class="boton pri" data-lab="siguiente">${Lab.ronda === RONDAS_LAB ? 'Ver resultado' : 'Siguiente ronda'}</button></div>` : ''}</section></div>`;
 };
 async function accionLab(b) {
@@ -2221,12 +2226,17 @@ const CURIOSIDADES_REGION = [null,
   ['El laboratorio del Profesor Oak está en Pueblo Paleta.', 'La Liga Pokémon de Kanto está en la Meseta Añil.'],
   ['Johto está justo al oeste de Kanto: en Oro y Plata se puede viajar a las dos regiones.', 'El Profesor Elm te da tu primer compañero en Pueblo Primavera.', 'Oro HeartGold y Plata SoulSilver son los remakes de Oro y Plata.'],
   ['Elegís a tu primer compañero en la Ruta 101, cuando ayudás al Profesor Abedul.'],
-  ['El laboratorio del Profesor Serbal está en Pueblo Arena.', 'En el norte de Sinnoh nieva casi siempre, como en Ciudad Puntaneva.'],
+  ['El laboratorio del Profesor Serbal está en Pueblo Arena.', 'En el norte de Sinnoh nieva casi siempre, como en Ciudad Puntaneva.',
+    'En Diamante Brillante y Perla Reluciente, las Grutas del Subsuelo pasan por debajo de la región. Con el Kit de Explorador se buscan fósiles y tesoros.',
+    'En las Galas Superconcurso se luce el estilo, el baile y los movimientos de tu Pokémon.', 'En la Plaza Amistad de Ciudad Corazón podés pasear con hasta seis Pokémon a la vez.',
+    'Hace mucho tiempo, Sinnoh se llamaba Hisui: así se ve en Leyendas Pokémon: Arceus.', 'En Hisui, Basculegion te lleva por el agua, Braviary de Hisui vuela por el cielo y Wyrdeer corre muy rápido.',
+    'En Villa Jubileo y en los campamentos hay mesas de trabajo para fabricar objetos.'],
   ['Ciudad Porcelana es una gran ciudad llena de rascacielos.'],
   ['La Pokédex de Kalos se divide en tres zonas: Centro, Costa y Montaña.'],
   ['Alola está formada por islas, y la aventura empieza en la isla Melemele.'],
   ['En Galar existe el Dinamax, que hace crecer muchísimo a un Pokémon por un rato.'],
   ['En el centro de Paldea hay un cráter gigante.', 'La aventura empieza en una academia, donde estudiás junto a otros Entrenadores.']];
+const FUENTES_REGION = { 4: [['Diamante Brillante y Perla Reluciente', 'https://diamondpearl.pokemon.com/es-mx/features/'], ['Leyendas Pokémon: Arceus', 'https://legends.arceus.pokemon.com/es-mx/gameplay/'], ['Prensa Pokémon', 'https://press.pokemon.com/es-MX/POKEMON-LEGENDS-ARCEUS-NOW-AVAILABLE']] };
 V.region = async (arg) => {
   const n = +arg; const g = D.pokedex.generaciones[n - 1]; if (!g) return V.noEncontrado();
   await extra('historia'); const h = D.historia.generaciones.find(y => y.gen === n) || {};
@@ -2241,7 +2251,7 @@ V.region = async (arg) => {
   <section class="panel pila reg-resumen"><span class="det-bruni">${bruniImg('explora')}</span><div class="pila"><p><b>Generación ${ROMANO[n]}${h.anio ? ` · ${h.anio}` : ''}.</b> ${h.juegos ? `Llegó con ${esc(h.juegos)}.` : ''}</p>
    <p>En ${esc(g.region)} aparecieron <b>${g.especies}</b> Pokémon nuevos: del N.º ${n3(g.desde)} al N.º ${n3(g.desde + g.especies - 1)}.${top ? ` El tipo que más se repite entre ellos es ${esc(D.tiposNombre[top[0] - 1])} (${top[1]}).` : ''}</p>
    <p>${PROF_REGION[n]}</p></div></section>
-  ${CURIOSIDADES_REGION[n] ? `<section class="panel pila" aria-labelledby="h-reg-cur"><h2 id="h-reg-cur">Bruni te cuenta</h2><ul class="priv-lista">${CURIOSIDADES_REGION[n].map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+  ${CURIOSIDADES_REGION[n] ? `<section class="panel pila" aria-labelledby="h-reg-cur"><h2 id="h-reg-cur">Bruni te cuenta</h2><ul class="priv-lista">${CURIOSIDADES_REGION[n].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${FUENTES_REGION[n] ? `<p class="peq sub">Fuentes oficiales: ${FUENTES_REGION[n].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}.</p>` : ''}</section>` : ''}
   <section class="panel pila" aria-labelledby="h-reg-ini"><h2 id="h-reg-ini">Los tres compañeros iniciales</h2><div class="lista-esp">${ini.map(tarjeta).join('')}</div></section>
   ${leg.length ? `<section class="panel pila" aria-labelledby="h-reg-leg"><h2 id="h-reg-leg">Pokémon legendarios (${leg.length})</h2><p class="peq sub">Son muy poco comunes y suelen tener un papel importante en la historia del juego.</p><div class="lista-esp">${leg.map(tarjeta).join('')}</div></section>` : ''}
   ${sing.length ? `<section class="panel pila" aria-labelledby="h-reg-sing"><h2 id="h-reg-sing">Pokémon singulares (${sing.length})</h2><p class="peq sub">Casi nunca aparecen en el juego normal: muchas veces se consiguen en eventos especiales.</p><div class="lista-esp">${sing.map(tarjeta).join('')}</div></section>` : ''}
@@ -2891,6 +2901,8 @@ document.addEventListener('click', async ev => {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bruni-album.json'; document.body.append(a); a.click(); a.remove();
       $('#copia-txt').textContent = 'Copia preparada: bruni-album.json'; break; }
+    case 'copia-si': if (copiaPendiente) { estado.col = copiaPendiente; guardar(); $('#copia-txt').textContent = `Copia cargada: ${Object.keys(copiaPendiente).length} cartas.`; } copiaPendiente = null; $('#confirmar-copia').hidden = true; break;
+    case 'copia-no': copiaPendiente = null; $('#confirmar-copia').hidden = true; $('#copia-txt').textContent = 'No se cargó la copia. Tu álbum quedó igual.'; break;
     case 'borrar': $('#confirmar').hidden = false; break;
     case 'borrar-no': $('#confirmar').hidden = true; break;
     case 'borrar-si': estado.col = {}; guardar(); $('#confirmar').hidden = true; aviso('Álbum borrado'); break;
@@ -2920,10 +2932,14 @@ document.addEventListener('change', async ev => {
   if (t.id === 'importar' && t.files[0]) {
     try { const d = JSON.parse(await t.files[0].text()); if (d.app !== 'bruni-pokemon' || typeof d.col !== 'object') throw 0;
       const limpio = {}; for (const [k, v] of Object.entries(d.col)) if (/^[\w.-]+-[\w.-]+$/.test(k) && v && typeof v === 'object') limpio[k] = { c: Math.max(0, Math.min(999, +v.c || 0)), f: !!v.f, p: !!v.p, v: Array.isArray(v.v) ? v.v.filter(x => typeof x === 'string').slice(0, 6) : [] };
-      estado.col = limpio; guardar(); $('#copia-txt').textContent = `Copia cargada: ${Object.keys(limpio).length} cartas.`;
-    } catch (e) { $('#copia-txt').textContent = 'Ese archivo no es una copia de BRUNI.'; }
+      copiaPendiente = limpio; const n = Object.values(limpio).filter(v => v.c > 0).length, ahora = Object.values(estado.col).filter(v => v.c > 0).length;
+      const c = $('#confirmar-copia'); c.querySelector('p').textContent = `La copia tiene ${n} ${n === 1 ? 'carta' : 'cartas'} marcadas. Tu álbum de ahora tiene ${ahora}. Si la cargás, reemplaza tu álbum de este dispositivo.`;
+      c.hidden = false; $('#copia-txt').textContent = ''; c.querySelector('button').focus();
+    } catch (e) { copiaPendiente = null; $('#confirmar-copia').hidden = true; $('#copia-txt').textContent = 'Ese archivo no es una copia de BRUNI. No se cambió nada.'; }
+    t.value = '';
   }
 });
+let copiaPendiente = null;
 document.addEventListener('submit', ev => ev.preventDefault());
 
 async function guardarTodo() {

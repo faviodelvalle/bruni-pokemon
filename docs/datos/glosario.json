@@ -1,7 +1,7 @@
 {
  "version": "1.0.0",
  "generado": "2026-12-19",
- "nota": "Definiciones propias revisadas; las fuentes son de referencia.",
+ "nota": "Definiciones propias revisadas; las fuentes son de referencia. Tanda 03 (19/12/2026): Banca, Pokémon activo y PS ampliados; Hisui, Poké Reloj y AS TÁCTICO nuevos. Tanda 03 (19/12/2026): Banca, Pokémon activo y PS ampliados; Hisui, Poké Reloj y AS TÁCTICO nuevos.",
  "grupos": [
   "Pokémon y Pokédex",
   "Batallas y videojuegos",
@@ -294,9 +294,13 @@
    "n": 22,
    "termino": "PS",
    "chicos": "Te dicen cuánta salud tiene el Pokémon.",
-   "grandes": "Puntos de salud; llegar a cero tiene consecuencias según juego.",
+   "grandes": "Puntos de salud. En una carta, los PS impresos dicen cuánto daño aguanta y los contadores de daño, cuánto ya recibió. No indican rareza ni precio.",
    "grupo": "Batallas y videojuegos",
    "fuentes": [
+    {
+     "nombre": "Reglamento oficial del JCC Pokémon XY (en español)",
+     "url": "https://assets.pokemon.com/assets/cms2-es-es/pdf/trading-card-game/rulebook/xy8-rulebook-es.pdf#page=30"
+    },
     {
      "nombre": "Reglas oficiales del JCC Pokémon",
      "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
@@ -665,9 +669,13 @@
    "n": 49,
    "termino": "Banca",
    "chicos": "Es donde esperan tus otros Pokémon.",
-   "grandes": "Zona para Pokémon no activos.",
+   "grandes": "Zona para los Pokémon en juego que no son el Activo: normalmente hasta cinco, salvo que una carta diga otra cosa.",
    "grupo": "Juego de cartas",
    "fuentes": [
+    {
+     "nombre": "Reglamento oficial del JCC Pokémon (en español)",
+     "url": "https://assets.pokemon.com/assets/cms2-es-es/pdf/trading-card-game/rulebook/pal_rulebook_es.pdf#page=7"
+    },
     {
      "nombre": "Reglas oficiales del JCC Pokémon",
      "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
@@ -678,9 +686,13 @@
    "n": 50,
    "termino": "Pokémon activo",
    "chicos": "Es el Pokémon que está jugando al frente.",
-   "grandes": "Ocupa el puesto activo de cada jugador.",
+   "grandes": "Cada jugador tiene un solo Pokémon Activo, en el Puesto Activo; es el que ataca y recibe los ataques.",
    "grupo": "Juego de cartas",
    "fuentes": [
+    {
+     "nombre": "Reglamento oficial del JCC Pokémon (en español)",
+     "url": "https://assets.pokemon.com/assets/cms2-es-es/pdf/trading-card-game/rulebook/pal_rulebook_es.pdf#page=7"
+    },
     {
      "nombre": "Reglas oficiales del JCC Pokémon",
      "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
@@ -814,6 +826,45 @@
     {
      "nombre": "Definición de BRUNI (no es una regla oficial)",
      "url": null
+    }
+   ]
+  },
+  {
+   "n": 61,
+   "termino": "Hisui",
+   "grupo": "Pokémon y Pokédex",
+   "chicos": "Es el nombre antiguo de la región de Sinnoh, en una aventura que pasa hace mucho tiempo.",
+   "grandes": "Región de Leyendas Pokémon: Arceus, ambientada en una época anterior al Sinnoh de Pokémon Diamante y Perla.",
+   "fuentes": [
+    {
+     "nombre": "Prensa oficial de Pokémon (Latinoamérica)",
+     "url": "https://press.pokemon.com/es-MX/POKEMON-LEGENDS-ARCEUS-NOW-AVAILABLE"
+    }
+   ]
+  },
+  {
+   "n": 62,
+   "termino": "Poké Reloj",
+   "grupo": "Batallas y videojuegos",
+   "chicos": "Es un aparato del videojuego con aplicaciones, por ejemplo una para encontrar objetos escondidos.",
+   "grandes": "En Pokémon Diamante Brillante y Perla Reluciente trae aplicaciones como el reloj digital, el zahorí (busca objetos ocultos) y el indicador de amistad.",
+   "fuentes": [
+    {
+     "nombre": "Sitio oficial de Diamante Brillante y Perla Reluciente",
+     "url": "https://diamondpearl.pokemon.com/es-mx/features/"
+    }
+   ]
+  },
+  {
+   "n": 63,
+   "termino": "AS TÁCTICO",
+   "grupo": "Juego de cartas",
+   "chicos": "Es un grupo de cartas muy especiales: en tu mazo podés llevar solo una de todas ellas.",
+   "grandes": "Categoría ACE SPEC en inglés: el mazo puede tener una sola carta AS TÁCTICO en total, no una de cada nombre.",
+   "fuentes": [
+    {
+     "nombre": "Noticias oficiales del JCC Pokémon (Latinoamérica)",
+     "url": "https://www.pokemon.com/el/noticias/farigiraf-ex-cinturon-colosal-y-mucho-mas-de-escarlata-y-purpura-fuerzas-temporales-de-jcc-pokemon"
     }
    ]
   }

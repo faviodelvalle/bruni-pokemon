@@ -22,6 +22,10 @@ img{max-width:100%}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--foco);outline-offset:2px;border-radius:10px}
+/* Foco visible y no tapado (WCAG 2.4.11): al moverse con Tab, el control queda fuera de la cabecera fija y de la barra inferior */
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+@media (min-width:768px){html{scroll-padding-top:calc(140px + env(safe-area-inset-top,0px));scroll-padding-bottom:16px}}
+@media (min-width:1200px){html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))}}
 .saltar{position:absolute;left:-999px;top:8px;background:var(--sup);padding:12px 16px;border-radius:12px;z-index:50}
 .saltar:focus{left:12px}
 .oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
