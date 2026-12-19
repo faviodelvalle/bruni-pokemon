@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.5';
+const VERSION = '0.15.6';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -551,7 +551,7 @@ V.historia = async (arg = '') => {
     <ol class="linea">${hs.map(h => `<li class="hito h-${h.cat}"><span class="punto" aria-hidden="true">${icono(CAT_HITO[h.cat][1])}</span><div class="panel pila"><p class="cuando"><b>${esc(fechaHito(h.fecha))}</b> · ${esc(h.mercado)}</p><h2>${esc(h.titulo)}</h2><p>${esc(h.texto)}</p><div class="fila">${etqEstado(h.estado)}<span class="etq">${esc(CAT_HITO[h.cat][0])}</span></div><p class="peq sub fuente">Fuente: ${citar(h.fuentes)}</p></div></li>`).join('')}</ol>`;
   } else if (tab === 'generaciones') {
     cuerpo = `<p class="sub">Una generación es un grupo de juegos que trae Pokémon nuevos y una región nueva. Las formas regionales (como Vulpix de Alola) no cuentan como especies nuevas.</p>
-    <div class="gens grande">${D.pokedex.generaciones.map(g => { const x = D.espPorN[g.desde]; const h = D.historia.generaciones.find(y => y.gen === g.gen) || {}; return `<a class="gen" href="#pokedex-g${g.gen}">${fotoEspecie(x, false)}<span><b>Generación ${ROMANO[g.gen]} · ${h.anio || 'Pendiente de verificación'}</b><span class="peq">${esc(h.regionExtra || g.region)} · ${g.especies} Pokémon nuevos</span><span class="peq">${esc(h.juegos || '')}${h.fecha ? ' · ' + esc(fecha(h.fecha)) : ''}</span></span></a>`; }).join('')}</div>
+    <div class="gens grande">${D.pokedex.generaciones.map(g => { const x = D.espPorN[g.desde]; const h = D.historia.generaciones.find(y => y.gen === g.gen) || {}; return `<a class="gen" href="#region-${g.gen}">${fotoEspecie(x, false)}<span><b>Generación ${ROMANO[g.gen]} · ${h.anio || 'Pendiente de verificación'}</b><span class="peq">${esc(h.regionExtra || g.region)} · ${g.especies} Pokémon nuevos</span><span class="peq">${esc(h.juegos || '')}${h.fecha ? ' · ' + esc(fecha(h.fecha)) : ''}</span></span></a>`; }).join('')}</div>
     <p class="peq sub">Cantidad de especies: PokéAPI (1.025 en total, hasta Pecharunt). Las generaciones nuevas se agregan solo con confirmación oficial.</p><p class="peq sub fuente">Fechas del primer juego: ${citar(['tpc', 'wiki-juegos'])}</p>`;
   } else {
     const jp = await extra('japon');
@@ -888,6 +888,31 @@ function armarReto() {
   Reto.preg = L.map(e => { const ok = e.tipos[azar(e.tipos.length)]; const otros = mezclar(D.pokedex.tipos.map(t => t.id).filter(t => !e.tipos.includes(t))).slice(0, 2); return { e, ok, ops: mezclar([ok, ...otros]) }; });
   Object.assign(Reto, { i: 0, aciertos: 0, resp: 0 });
 }
+/* ---------- Viaje por las regiones: una página por región, armada con los datos de la Pokédex ---------- */
+// Profesores de cada región (nombres en español verificados en WikiDex «Profesor Pokémon»). En Paldea, el director Clavel deja elegir el primer compañero.
+const PROF_REGION = ['', 'El profesor de la región es el Profesor Oak.', 'El profesor de la región es el Profesor Elm.', 'El profesor de la región es el Profesor Abedul.', 'El profesor de la región es el Profesor Serbal.', 'La profesora de la región es la Profesora Encina.', 'El profesor de la región es el Profesor Ciprés.', 'El profesor de la región es el Profesor Kukui.', 'La profesora de la región es la Profesora Magnolia, que estudia el Dinamax.', 'En la academia de Paldea, el director Clavel te deja elegir tu primer compañero.'];
+V.region = async (arg) => {
+  const n = +arg; const g = D.pokedex.generaciones[n - 1]; if (!g) return V.noEncontrado();
+  await extra('historia'); const h = D.historia.generaciones.find(y => y.gen === n) || {};
+  const esp = D.pokedex.especies.filter(e => e.gen === n);
+  const ini = [0, 3, 6].map(k => D.espPorN[g.desde + k]).filter(Boolean);
+  const leg = esp.filter(e => e.leg), sing = esp.filter(e => e.sing);
+  const tarjeta = e => `<a class="esp" style="--tipo:${COLOR_TIPO[e.tipos[0]]}" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a>`;
+  const cuenta = {}; esp.forEach(e => e.tipos.forEach(t => { cuenta[t] = (cuenta[t] || 0) + 1; }));
+  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0];
+  const ant = D.pokedex.generaciones[n - 2], sig = D.pokedex.generaciones[n];
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#historia-generaciones">${icono('i-back')}Todas las regiones</a></nav><h1>Región de ${esc(g.region)}</h1>
+  <section class="panel pila reg-resumen"><span class="det-bruni">${bruniImg('explora')}</span><div class="pila"><p><b>Generación ${ROMANO[n]}${h.anio ? ` · ${h.anio}` : ''}.</b> ${h.juegos ? `Llegó con ${esc(h.juegos)}.` : ''}</p>
+   <p>En ${esc(g.region)} aparecieron <b>${g.especies}</b> Pokémon nuevos: del N.º ${n3(g.desde)} al N.º ${n3(g.desde + g.especies - 1)}.${top ? ` El tipo que más se repite entre ellos es ${esc(D.tiposNombre[top[0] - 1])} (${top[1]}).` : ''}</p>
+   <p>${PROF_REGION[n]}</p></div></section>
+  <section class="panel pila" aria-labelledby="h-reg-ini"><h2 id="h-reg-ini">Los tres compañeros iniciales</h2><div class="lista-esp">${ini.map(tarjeta).join('')}</div></section>
+  ${leg.length ? `<section class="panel pila" aria-labelledby="h-reg-leg"><h2 id="h-reg-leg">Pokémon legendarios (${leg.length})</h2><p class="peq sub">Son muy poco comunes y suelen tener un papel importante en la historia del juego.</p><div class="lista-esp">${leg.map(tarjeta).join('')}</div></section>` : ''}
+  ${sing.length ? `<section class="panel pila" aria-labelledby="h-reg-sing"><h2 id="h-reg-sing">Pokémon singulares (${sing.length})</h2><p class="peq sub">Casi nunca aparecen en el juego normal: muchas veces se consiguen en eventos especiales.</p><div class="lista-esp">${sing.map(tarjeta).join('')}</div></section>` : ''}
+  <div class="fila reg-acciones"><a class="boton pri" href="#pokedex-g${n}">Ver los ${g.especies} Pokémon de ${esc(g.region)}</a><a class="boton" href="#pistas">Jugar a «Dos pistas»</a></div>
+  <nav class="fila reg-nav" aria-label="Otras regiones">${ant ? `<a class="boton" href="#region-${n - 1}">${icono('i-back')}${esc(ant.region)}</a>` : ''}${sig ? `<a class="boton" href="#region-${n + 1}">${esc(sig.region)} →</a>` : ''}</nav>
+  <p class="peq sub fuente">Especies, tipos y categorías: PokéAPI. Profesores: WikiDex. Fechas: ${citar(['tpc', 'wiki-juegos'])}</p></div>`;
+};
+
 V.descubrimientos = async () => {
   const v = vistos().map(n => D.espPorN[n]).filter(Boolean);
   const volver = `<nav class="fila"><a class="volver" href="#pokedex">${icono('i-back')}Pokédex</a></nav>`;
@@ -1424,7 +1449,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'

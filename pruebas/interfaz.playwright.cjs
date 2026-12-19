@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'retos', 'glosario', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'retos', 'glosario', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'region-1', 'region-9', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -78,6 +78,13 @@ async function revisar(p) {
     const nh = await r.locator('.hito').count(); await r.click('[data-hito="tcg-jp"]'); await r.waitForSelector('.linea');
     t('línea de tiempo: filtro Cartas Japón', await r.locator('.hito').count() < nh && (await r.textContent('.linea')).includes('20 de octubre de 1996'));
     await r.goto(BASE + 'index.html#historia-generaciones'); await r.waitForSelector('.gens .gen'); t('generaciones: 9 con año', (await r.$$eval('.gens .gen b', x => x.map(y => y.textContent))).filter(x => /\d{4}/.test(x)).length === 9);
+    await r.click('.gens .gen >> nth=0'); await r.waitForSelector('#h-reg-ini');
+    t('región: la tarjeta de Kanto abre la región', (await r.textContent('h1')).includes('Kanto'));
+    { const ini = await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent)); const leg = await r.locator('#h-reg-leg ~ .lista-esp .esp').count(); const sing = await r.$$eval('#h-reg-sing ~ .lista-esp .nm', x => x.map(y => y.textContent));
+      t('región Kanto: iniciales, 4 legendarios y Mew', ini.join() === 'Bulbasaur,Charmander,Squirtle' && leg === 4 && sing.join() === 'Mew'); }
+    await r.goto(BASE + 'index.html#region-9'); await r.waitForSelector('#h-reg-ini');
+    t('región Paldea: iniciales, director Clavel y sin región siguiente', (await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent))).join() === 'Sprigatito,Fuecoco,Quaxly' && (await r.textContent('.reg-resumen')).includes('director Clavel') && await r.locator('.reg-nav a').count() === 1);
+    await r.goto(BASE + 'index.html#region-12'); t('región inexistente: no encontrada', !(await r.locator('#h-reg-ini').count()));
     await r.goto(BASE + 'index.html#colecciones-japon'); await r.waitForSelector('.exp.jp'); t('Japón: catálogo con la primera expansión de 1996', await r.locator('.exp.jp').count() > 100 && (await r.textContent('.exp.jp')).includes('1996'));
     await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
     t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));

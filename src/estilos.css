@@ -635,3 +635,10 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .dip>img.ilu{width:64px;height:64px;object-fit:contain}
 .dip-arriba{display:flex;align-items:center;gap:8px}
 .dip-medalla{width:110px;height:110px}
+/* Viaje por las regiones */
+.reg-resumen .det-bruni{width:auto}
+.reg-resumen{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.reg-resumen .det-bruni .bruni-img{width:72px;height:72px}
+.reg-acciones,.reg-nav{flex-wrap:wrap;gap:10px}
+.reg-nav{justify-content:space-between}
+@media (min-width:768px){.reg-resumen{grid-template-columns:110px minmax(0,1fr)}.reg-resumen .det-bruni .bruni-img{width:110px;height:110px}}
