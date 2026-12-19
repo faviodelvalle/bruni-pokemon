@@ -12,6 +12,8 @@ NOMBRES = {  # id: (nombre en Latinoamérica, fuente, url)
     'me2pt5': ('Ascenso Heroico', 'WikiDex', 'https://www.wikidex.net/wiki/Ascenso_Heroico'),
     'me3': ('Equilibrio Perfecto', 'TechRadar (México)', 'https://global.techradar.com/es-mx/gaming/todo-sobre-la-nueva-expansion-megaevolucion-equilibrio-perfecto-de-jcc-pokemon'),
     'me4': ('Caos Creciente', 'WikiDex y LevelUp (México)', 'https://www.wikidex.net/wiki/Megaevoluci%C3%B3n_(TCG):_Caos_Creciente'),
+    'me1': ('Megaevolución', 'WikiDex y Cultura Geek (Argentina, productos ES-LA)', 'https://www.wikidex.net/wiki/Megaevoluci%C3%B3n_(TCG):_Megaevoluci%C3%B3n'),
+    'me55': ('Celebración 30.º Aniversario', 'WikiDex y Cultura Geek (Argentina, enlaza al sitio oficial es-MX)', 'https://www.wikidex.net/wiki/Celebraci%C3%B3n_30.%C2%BA_Aniversario_(TCG)'),
     'me6': ('Dominio Delta', 'WikiDex', 'https://www.wikidex.net/wiki/Megaevoluci%C3%B3n_(TCG):_Dominio_Delta'),
 }
 d = json.load(open(P, encoding='utf-8'))

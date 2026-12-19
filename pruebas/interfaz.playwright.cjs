@@ -85,6 +85,8 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#region-9'); await r.waitForSelector('#h-reg-ini');
     t('región Paldea: iniciales, director Clavel y sin región siguiente', (await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent))).join() === 'Sprigatito,Fuecoco,Quaxly' && (await r.textContent('.reg-resumen')).includes('director Clavel') && await r.locator('.reg-nav a').count() === 1);
     await r.goto(BASE + 'index.html#region-12'); t('región inexistente: no encontrada', !(await r.locator('#h-reg-ini').count()));
+    await r.goto(BASE + 'index.html#coleccion-me1'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: Mega Evolution = Megaevolución', (await r.textContent('.album-cab')).includes('Megaevolución'));
+    await r.goto(BASE + 'index.html#coleccion-me55'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: 30th Celebration = Celebración 30.º Aniversario', (await r.textContent('.album-cab')).includes('Celebración 30.º Aniversario'));
     await r.goto(BASE + 'index.html#colecciones-japon'); await r.waitForSelector('.exp.jp'); t('Japón: catálogo con la primera expansión de 1996', await r.locator('.exp.jp').count() > 100 && (await r.textContent('.exp.jp')).includes('1996'));
     await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
     t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));
