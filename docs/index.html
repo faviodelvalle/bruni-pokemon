@@ -660,6 +660,15 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 @media (min-width:768px){.reg-resumen{grid-template-columns:110px minmax(0,1fr)}.reg-resumen .det-bruni .bruni-img{width:110px;height:110px}}
 .priv-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .evo-como{margin-top:12px}.evo-como h3{font-size:1.05rem;margin:0}.evo-como ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.nota-rev{background:var(--crema,#FFF6D6);border-left:4px solid #FF7A3D;padding:6px 10px;border-radius:8px;color:#1E2A44}
+.cur-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
+/* Laboratorio de Bruni */
+.lab-inicio{display:grid;gap:12px;justify-items:start}
+.lab-ficha{display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:baseline;border:2px solid var(--borde);border-radius:14px;padding:10px 14px;width:max-content;max-width:100%}
+.lab-ps{font-family:Fredoka,Nunito,sans-serif;font-size:1.3rem;font-weight:700}
+.lab-tren{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.lab-tren li{display:grid;gap:8px}
+.lab-forma{flex-direction:column;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -748,14 +757,15 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
   'use strict';
 
   // Rarezas: la etiqueta oficial (en inglés) se conserva; se agrega nombre en español y qué clase de dato es.
+  // Nombres en español según WikiDex «Rareza» (19/12/2026) y los comunicados es-MX citados en la tanda 03.
   // clase: rareza (oficial), mecanica (tipo de carta con reglas propias), acabado, promo
   const RAREZAS = {
-    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Poco común', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
-    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Doble rara', 'rareza', 5],
-    'Ultra Rare': ['Ultra rara', 'rareza', 6], 'Rare Ultra': ['Ultra rara', 'rareza', 6],
-    'Illustration Rare': ['Ilustración rara', 'rareza', 6], 'Special Illustration Rare': ['Ilustración especial rara', 'rareza', 7],
-    'Hyper Rare': ['Hiper rara', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
-    'Mega Hyper Rare': ['Mega hiper rara', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
+    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Infrecuente', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
+    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Rara Doble', 'rareza', 5],
+    'Ultra Rare': ['Rara Ultra', 'rareza', 6], 'Rare Ultra': ['Rara Ultra', 'rareza', 6],
+    'Illustration Rare': ['Rara Ilustración', 'rareza', 6], 'Special Illustration Rare': ['Rara Ilustración Especial', 'rareza', 7],
+    'Hyper Rare': ['Rara Híper', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
+    'Mega Hyper Rare': ['Rara Híper Mega', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
     'Rare Shiny': ['Rara variocolor', 'rareza', 6], 'Rare Shiny GX': ['Rara variocolor GX', 'mecanica', 7], 'Rare Shining': ['Shining (brillante)', 'rareza', 6],
     'Rare Holo Star': ['Estrella dorada (Gold Star)', 'rareza', 7], 'Promo': ['Promocional', 'promo', 0],
     'Rare Holo EX': ['Pokémon-EX / ex', 'mecanica', 5], 'Rare Holo ex': ['Pokémon ex', 'mecanica', 5], 'Rare Holo GX': ['Pokémon-GX', 'mecanica', 5],
@@ -765,8 +775,8 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
     'LEGEND': ['Pokémon LEYENDA', 'mecanica', 6], 'Rare Prism Star': ['Estrella prisma', 'mecanica', 6], 'Rare ACE': ['AS TÁCTICO', 'mecanica', 5],
     'ACE SPEC Rare': ['AS TÁCTICO', 'mecanica', 5], 'Radiant Rare': ['Radiante', 'mecanica', 6], 'Amazing Rare': ['Asombrosa', 'rareza', 6],
     'Trainer Gallery Rare Holo': ['Galería de Entrenadores', 'rareza', 5], 'Classic Collection': ['Colección clásica', 'rareza', 5],
-    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Mega ataque rara', 'rareza', 6],
-    'Black White Rare': ['Rara Black White', 'rareza', 7], 'Futuristic Rare': ['Rara futurista', 'rareza', 6]
+    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Rara Ataque Mega', 'rareza', 6],
+    'Black White Rare': ['Rara Negro Blanco', 'rareza', 7], 'Futuristic Rare': ['Rara Futurista', 'rareza', 6]
   };
   const CLASE_RAREZA = { rareza: 'Rareza oficial', mecanica: 'Tipo de carta con reglas propias', promo: 'Carta promocional' };
 
@@ -1206,7 +1216,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1418,6 +1428,7 @@ function resumenNino(e, nCartas) {
   return t.join(' ');
 }
 V.pokemon = async (arg) => {
+  const cur = await extra('curiosidades').then(x => x.especies[+arg] || [], () => []);
   const e = D.espPorN[+arg]; if (!e) return V.noEncontrado();
   anotar('pokemon-' + e.n, e.nombre); anotarVisto(e.n);
   const g = D.pokedex.generaciones[e.gen - 1];
@@ -1436,7 +1447,7 @@ V.pokemon = async (arg) => {
     ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
     <div class="fila"><button type="button" class="boton pri" data-accion="hablar" data-texto="${esc(e.nombre + '. ' + (e.desc || ''))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton" data-accion="ir-cartas">${icono('i-cols')}Ver sus ${cartas.length} cartas</button><a class="boton" href="#comparar-${e.n}">${icono('i-tipos')}Comparar</a></div>
    </div></header>
-  ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(r)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
+  ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p>${cur.length ? `<ul class="cur-lista">${cur.map(x => `<li>${esc(x.texto)}</li>`).join('')}</ul><p class="peq sub fuente">Dato${cur.length > 1 ? 's' : ''} de la Pokédex del mundo Pokémon: ${cur.map(x => `<a class="enlace-t" href="${esc(x.fuente)}" rel="noopener" target="_blank">${x.nivel === 'oficial' ? 'fuente oficial' : 'fuente comunitaria'}</a>`).join(' · ')}.</p>` : ''}<div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc([r, ...cur.map(x => x.texto)].join(' '))}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
    <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>${comoEvoluciona(etapas)}` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
     ${(() => { const r = etapas.flat().filter(x => EVO_DESDE_FORMA[x.n] && D.espPorN[x.de]); return r.length ? `<p class="peq sub">${r.map(x => `${esc(x.nombre)} solo evoluciona desde la forma de ${EVO_DESDE_FORMA[x.n]} de ${esc(D.espPorN[x.de].nombre)}.`).join(' ')}</p>` : ''; })()}
@@ -1506,7 +1517,7 @@ V.coleccion = async (arg) => {
   const especies = [...new Set(cartas.flatMap(c => c.dex))].sort((a, b) => a - b);
   const verif = e.verificacion.length ? `<ul class="verif">${e.verificacion.map(v => `<li><span class="etq ${v.coincide ? 'ok' : 'no'}">${v.coincide ? '✓ coincide' : '✗ no coincide'}</span> ${esc(v.campo)}: ${esc(v.fuente)}${v.informe != null ? ` (informe: ${esc(v.informe)})` : ''}</li>`).join('')}</ul>` : '<p class="peq sub">Sin segunda fuente todavía: dato de una sola fuente, pendiente de verificación cruzada.</p>';
   return `${migas()}<div class="pila">
-  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p>${e.latam ? `<p class="peq">En español de Latinoamérica: <b>${esc(e.latam.nombre)}</b> <span class="sub">(fuente: <a class="enlace-t" href="${esc(e.latam.url)}" rel="noopener" target="_blank">${esc(e.latam.fuente)}</a>)</span></p>` : ''}</div></div>
+  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p>${e.latam ? `<p class="peq">En español de Latinoamérica: <b>${esc(e.latam.nombre)}</b> <span class="sub">(fuente: <a class="enlace-t" href="${esc(e.latam.url)}" rel="noopener" target="_blank">${esc(e.latam.fuente)}</a>)</span></p>` : ''}${e.revision ? `<p class="peq nota-rev"><b>Dato en revisión.</b> ${esc(e.revision.texto)}</p>` : ''}</div></div>
    <button type="button" class="boton pri ir-cartas" data-accion="ir-album">${icono('i-cols')}Ver las cartas</button>
    <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.total}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
    <details class="panel" ${adulto() ? 'open' : ''}><summary><b>Más datos de la colección</b></summary><div class="cifras" style="margin-top:12px"><div class="cifra"><b>${e.pokemon}</b><span>cartas de Pokémon</span></div><div class="cifra"><b>${e.entrenador}</b><span>de Entrenador</span></div><div class="cifra"><b>${e.energia}</b><span>de Energía</span></div><div class="cifra"><b>${e.holo ?? '—'}</b><span>${e.holo ? 'holográficas' : 'holográficas: sin dato'}</span></div></div>
@@ -1796,6 +1807,7 @@ V.academia = async () => {
    <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>Jugar IQ Bruno</b><span>Preguntas y medallas sobre Pokémon</span></div></a>
    <a class="loseta l2" href="#aprender">${icono('i-cols')}<div><b>Aprender a jugar a las cartas</b><span>10 niveles, de conocer las cartas a tu primera partida</span></div></a>
    <a class="loseta l4" href="#kanto">${icono('i-album')}<div><b>Álbum Pokémon 151</b><span>Completá los 151 Pokémon de Kanto</span></div></a>
+   <a class="loseta l6" href="#laboratorio">${icono('i-tipos')}<div><b>Laboratorio de Bruni</b><span>PS, el tren del tiempo y las formas</span></div></a>
    <a class="loseta l5" href="#probable">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir${(estado.aj.probable || {}).mejor ? ` · tu mejor: ${estado.aj.probable.mejor} de ${RONDAS_PROB}` : ''}</span></div></a>
    <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>Descubrí en qué evoluciona cada Pokémon${(estado.aj.detective || {}).mejor ? ` · tu mejor: ${estado.aj.detective.mejor} de ${RONDAS_DET}` : ''}</span></div></a>
    <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Con la región y el tipo, descubrí qué Pokémon esconde Bruni${(estado.aj.pistas || {}).mejor ? ` · tu mejor: ${estado.aj.pistas.mejor} de ${RONDAS_PIS}` : ''}</span></div></a>
@@ -2058,6 +2070,103 @@ async function accionPis(b) {
   const foco = d.pisR ? document.querySelector('.prob-expl') : d.pis === 'pista' ? document.querySelectorAll('.pis-pista')[1] : $('#pis-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.pisR }); }
 }
 
+/* ---------- Laboratorio de Bruni (tanda 03): retos R03-14, R03-07/R03-03 y R03-04, sin reloj, sin penalización y con salida libre ---------- */
+// R03-14 · El laboratorio de PS: cuentas con los PS impresos en fichas oficiales (cotejados con datos/cartas de BRUNI).
+const FICHAS_PS = [{ n: 'Koraidon ex', id: 'sv4pt5-245', ps: 230 }, { n: 'Caterpie', id: 'sv9-1', ps: 50 }, { n: 'Meowth ex', id: 'me3-121', ps: 170 },
+  { n: 'Mega Lucario ex', id: 'me1-188', ps: 340 }, { n: 'Flygon', id: 'me2-53', ps: 150 }, { n: 'Genesect ex', id: 'zsv10pt5-67', ps: 220 }];
+const RONDAS_LAB = 5;
+const Lab = { modo: '', ronda: 0, aciertos: 0, preg: null, resp: null, cuenta: false, orden: [], listo: false };
+const unoDe = a => a[azar(a.length)];
+function armarPs() {
+  const nivel = Lab.ronda <= 2 ? 1 : Lab.ronda <= 4 ? 2 : 3; let p;
+  if (nivel === 1) { const [a, b] = mezclar(FICHAS_PS.filter((x, i, A) => A.findIndex(y => y.ps === x.ps) === i)).slice(0, 2); p = { nivel, a, b, enun: `¿Cuál tiene más PS: ${a.n} o ${b.n}?`, ops: [a.n, b.n], ok: a.ps > b.ps ? a.n : b.n, cuenta: `${a.n} tiene ${a.ps} PS y ${b.n} tiene ${b.ps} PS. ${Math.max(a.ps, b.ps)} es más que ${Math.min(a.ps, b.ps)}.` }; }
+  else if (nivel === 2) { const a = unoDe(FICHAS_PS.filter(x => x.ps < 300)); const meta = Math.ceil((a.ps + 10) / 100) * 100; const ok = meta - a.ps; p = { nivel, a, enun: `${a.n} tiene ${a.ps} PS. ¿Cuántos le faltan para llegar a ${meta}?`, ops: mezclar([ok, ok + 10, Math.max(10, ok - 10) === ok ? ok + 20 : Math.max(10, ok - 10)]).map(String), ok: String(ok), cuenta: `${meta} − ${a.ps} = ${ok}.` }; }
+  else { const a = unoDe(FICHAS_PS.filter(x => x.ps >= 100)); const d = 10 * (2 + Math.floor(Math.random() * Math.min(10, a.ps / 10 - 3))); const ok = a.ps - d; p = { nivel, a, enun: `${a.n} tiene ${a.ps} PS y recibe ${d} puntos de daño, sin otros efectos. ¿Cuántos PS le quedan?`, ops: mezclar([ok, ok + 10, ok - 10]).map(String), ok: String(ok), cuenta: `${a.ps} − ${d} = ${ok}. Restamos de a 10: son ${d / 10} fichas de diez.` }; }
+  Lab.preg = p; Lab.resp = null; Lab.cuenta = false;
+}
+// R03-07 y R03-03 · El tren del tiempo: ordenar hitos de la Historia (datos/historia.json, solo verificados, años distintos).
+function armarTren() {
+  const H = D.historia.hitos.filter(h => h.estado === 'Verificado oficialmente' && /^\d{4}-\d{2}-\d{2}$/.test(h.fecha) && !h.titulo.startsWith('Anuncio'));
+  let sel = []; for (let k = 0; k < 50 && sel.length < 3; k++) { const h = unoDe(H); if (!sel.some(x => x.fecha.slice(0, 4) === h.fecha.slice(0, 4))) sel.push(h); }
+  Lab.preg = { hitos: sel }; Lab.orden = mezclar(sel.map((_, i) => i)); if (Lab.orden.every((x, i) => sel[x].fecha <= (sel[Lab.orden[i + 1]] || { fecha: '9999' }).fecha)) Lab.orden.reverse();
+  Lab.resp = null; Lab.cuenta = false;
+}
+// R03-04 · El mismo número, otra forma: dos fichas comparten número nacional; la tercera es otra especie.
+const CASOS_FORMA = [[37, 'vulpix-alola', 38, 'ninetales-alola'], [26, 'raichu-alola', 25, null], [58, 'growlithe-hisui', 59, null], [52, 'meowth-galar', 863, null], [194, 'wooper-paldea', 195, null], [100, 'voltorb-hisui', 101, 'electrode-hisui']];
+function fichaForma(n, clave) {
+  const e = D.espPorN[n]; const f = clave && e.formas.find(x => x.clave === clave);
+  return { n, nombre: f ? `${e.nombre} ${f.nombre.replace(/^Forma de /, 'de ')}` : e.nombre, tipos: f ? f.tipos : e.tipos, clave: clave || String(n) };
+}
+function armarFormas() {
+  const [n, clave, otro, claveOtro] = CASOS_FORMA[(Lab.ronda - 1) % CASOS_FORMA.length];
+  Lab.preg = { fichas: mezclar([fichaForma(n, null), fichaForma(n, clave), fichaForma(otro, claveOtro)]), n }; Lab.orden = []; Lab.resp = null; Lab.cuenta = false;
+}
+const LAB_INFO = {
+  ps: ['El laboratorio de PS', 'Compará, sumá y restá con los PS de fichas reales del juego de cartas.', 'i-tipos'],
+  tren: ['El tren del tiempo', 'Ordená tres momentos de la historia de Pokémon, del más viejo al más nuevo.', 'i-reloj'],
+  formas: ['El mismo número, otra forma', 'Encontrá las dos fichas que comparten número en la Pokédex.', 'i-dex'] };
+V.laboratorio = async (arg) => {
+  await extra('historia');
+  if (LAB_INFO[arg] && Lab.modo !== arg) Object.assign(Lab, { modo: arg, ronda: 0, aciertos: 0, preg: null });
+  if (!LAB_INFO[arg]) Lab.modo = '';
+  const cab = `<nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav>`;
+  if (!Lab.modo) return `<div class="pila">${cab}<h1>Laboratorio de Bruni</h1>${guia('laboratorio')}
+   <div class="mosaico">${Object.entries(LAB_INFO).map(([k, [t, s, ic]], i) => `<a class="loseta l${i + 2}" href="#laboratorio-${k}">${icono(ic)}<div><b>${t}</b><span>${s}${(estado.aj.laboratorio || {})[k] ? ` · tu mejor: ${estado.aj.laboratorio[k]} de ${RONDAS_LAB}` : ''}</span></div></a>`).join('')}</div>
+   <p class="peq sub">Sin reloj y sin perder nada: podés salir cuando quieras y volver a jugar.</p></div>`;
+  const [titulo, sub] = LAB_INFO[Lab.modo]; const mejor = (estado.aj.laboratorio || {})[Lab.modo];
+  const head = `<div class="pila">${cab}<h1>${titulo}</h1><p class="sub">${sub}</p>`;
+  if (!Lab.ronda) return `${head}<section class="panel pila lab-inicio" id="lab-panel"><span class="det-bruni">${bruniImg('piensa')}</span><p>Son ${RONDAS_LAB} rondas. Si te equivocás, Bruni te muestra la cuenta o la pista.</p>
+    <button type="button" class="boton pri" data-lab="empezar">Empezar</button>${mejor ? `<p class="peq"><b>Tu mejor resultado:</b> ${mejor} de ${RONDAS_LAB}</p>` : ''}<a class="boton" href="#laboratorio">Elegir otro reto</a></section></div>`;
+  if (Lab.ronda > RONDAS_LAB) return `${head}<section class="panel pila" id="lab-panel"><span class="det-bruni">${bruniImg('festeja')}</span><p class="prob-num"><b>${Lab.aciertos}</b> de ${RONDAS_LAB}</p>
+    <p>${Lab.aciertos === RONDAS_LAB ? '¡Perfecto! Lo resolviste todo.' : Lab.aciertos >= 3 ? '¡Muy bien! Ya casi lo dominás.' : 'Bien hecho. Cada vez que practiques te va a salir mejor.'}</p>
+    <div class="fila"><button type="button" class="boton pri" data-lab="empezar">Jugar otra vez</button><a class="boton" href="#laboratorio">Elegir otro reto</a><a class="boton" href="#retos">Volver a Retos</a></div></section></div>`;
+  const p = Lab.preg; const r = Lab.resp; let cuerpo = '';
+  if (Lab.modo === 'ps') {
+    cuerpo = `<p class="lab-enun"><b>${esc(p.enun)}</b></p>${p.a ? `<div class="lab-ficha" aria-label="Ficha de ejemplo"><b>${esc(p.a.n)}</b><span class="lab-ps">${p.a.ps} PS</span>${p.b ? `<b>${esc(p.b.n)}</b><span class="lab-ps">${p.b.ps} PS</span>` : ''}</div>` : ''}
+     <div class="det-ops" role="group" aria-label="Elegí tu respuesta">${p.ops.map(o => `<button type="button" class="boton det-op ${r ? (o === p.ok ? 'bien' : o === r ? 'mal' : '') : ''}" data-lab-r="${esc(o)}" ${r ? 'disabled' : ''} aria-pressed="${o === r}"><b>${esc(o)}</b></button>`).join('')}</div>
+     ${!r ? `<div class="fila"><button type="button" class="boton" data-lab="cuenta">Ver la cuenta</button></div>` : ''}${Lab.cuenta && !r ? `<p class="prob-expl">${esc(p.cuenta)}</p>` : ''}
+     ${r ? `<p class="prob-expl" aria-live="polite"><b>${r === p.ok ? '¡Muy bien!' : 'Casi.'}</b> ${esc(p.cuenta)}</p>` : ''}
+     <p class="peq sub fuente">PS impresos en las fichas oficiales (${esc((p.a ? [p.a, p.b] : []).filter(Boolean).map(x => x.id).join(', '))}). El daño es imaginario, para practicar la cuenta.</p>`;
+  } else if (Lab.modo === 'tren') {
+    const H = p.hitos; const conAnio = estado.aj.modo === 'avanzado' ? Lab.cuenta : true;
+    const correcto = r !== null && Lab.orden.every((x, i) => i === 0 || H[Lab.orden[i - 1]].fecha <= H[x].fecha);
+    cuerpo = `<p class="lab-enun"><b>Ordená del más viejo (arriba) al más nuevo (abajo).</b></p><ol class="lab-tren">${Lab.orden.map((x, i) => `<li class="panel-int"><div><b>${esc(H[x].titulo)}</b>${conAnio || r !== null ? `<span class="peq sub"> · ${esc(fechaHito(H[x].fecha))}</span>` : ''}</div>
+      ${r === null ? `<div class="fila"><button type="button" class="boton chico" data-lab="antes" data-lab-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Mover antes: ${esc(H[x].titulo)}">↑ Antes</button><button type="button" class="boton chico" data-lab="despues" data-lab-i="${i}" ${i === Lab.orden.length - 1 ? 'disabled' : ''} aria-label="Mover después: ${esc(H[x].titulo)}">↓ Después</button></div>` : ''}</li>`).join('')}</ol>
+      ${r === null ? `<div class="fila">${!conAnio ? `<button type="button" class="boton" data-lab="cuenta">Ver los años (pista)</button>` : ''}<button type="button" class="boton pri" data-lab="listo">Listo, revisar</button></div>`
+      : `<p class="prob-expl" aria-live="polite"><b>${correcto ? '¡Bien! Comparaste los años.' : 'Casi. Mirá el año de cada uno: así queda bien ordenado.'}</b> ${[...H].sort((a, b) => a.fecha < b.fecha ? -1 : 1).map(h => `${esc(h.titulo)} (${h.fecha.slice(0, 4)})`).join(' → ')}.</p>`}`;
+  } else {
+    const F = p.fichas; const sel = Lab.orden;
+    const correcto = r !== null && sel.length === 2 && sel.every(k => F[k].n === p.n);
+    cuerpo = `<p class="lab-enun"><b>Tocá las dos fichas que tienen el mismo número en la Pokédex.</b></p><div class="det-ops" role="group" aria-label="Fichas">${F.map((f, k) => `<button type="button" class="boton det-op lab-forma ${r !== null ? (f.n === p.n ? 'bien' : sel.includes(k) ? 'mal' : '') : ''}" data-lab="elegir" data-lab-i="${k}" aria-pressed="${sel.includes(k)}" ${r !== null ? 'disabled' : ''}><b>${esc(f.nombre)}</b><span class="peq">N.º ${n3(f.n)} · ${f.tipos.map(t => esc(D.tiposNombre[t - 1])).join(' y ')}</span></button>`).join('')}</div>
+     ${r === null ? `<div class="fila"><button type="button" class="boton pri" data-lab="listo" ${sel.length === 2 ? '' : 'disabled'}>Listo, revisar</button></div>`
+     : `<p class="prob-expl" aria-live="polite"><b>${correcto ? '¡Muy bien!' : 'Casi.'}</b> ${esc(F.filter(f => f.n === p.n).map(f => f.nombre).join(' y '))} comparten el N.º ${n3(p.n)}: son la misma especie en otra forma. ${esc(F.find(f => f.n !== p.n).nombre)} es otra especie, con su propio número.</p>`}`;
+  }
+  return `${head}<section class="panel pila" id="lab-panel"><p class="peq"><b>Ronda ${Lab.ronda} de ${RONDAS_LAB}</b></p>${cuerpo}
+   ${r !== null && r !== undefined ? `<div class="fila"><button type="button" class="boton pri" data-lab="siguiente">${Lab.ronda === RONDAS_LAB ? 'Ver resultado' : 'Siguiente ronda'}</button></div>` : ''}</section></div>`;
+};
+async function accionLab(b) {
+  const d = b.dataset; const armar = { ps: armarPs, tren: armarTren, formas: armarFormas }[Lab.modo];
+  if (d.lab === 'empezar') { Object.assign(Lab, { ronda: 1, aciertos: 0 }); armar(); }
+  else if (d.lab === 'cuenta') Lab.cuenta = true;
+  else if (d.labR !== undefined && Lab.resp === null) { Lab.resp = d.labR; if (d.labR === Lab.preg.ok) Lab.aciertos++; }
+  else if ((d.lab === 'antes' || d.lab === 'despues') && Lab.resp === null) { const i = +d.labI, j = d.lab === 'antes' ? i - 1 : i + 1; [Lab.orden[i], Lab.orden[j]] = [Lab.orden[j], Lab.orden[i]]; Lab.foco = j; }
+  else if (d.lab === 'elegir' && Lab.resp === null) { const k = +d.labI; const s = Lab.orden; const at = s.indexOf(k); if (at >= 0) s.splice(at, 1); else { s.push(k); if (s.length > 2) s.shift(); } }
+  else if (d.lab === 'listo' && Lab.resp === null) {
+    let ok;
+    if (Lab.modo === 'tren') { const H = Lab.preg.hitos; ok = Lab.orden.every((x, i) => i === 0 || H[Lab.orden[i - 1]].fecha <= H[x].fecha); }
+    else ok = Lab.orden.length === 2 && Lab.orden.every(k => Lab.preg.fichas[k].n === Lab.preg.n);
+    Lab.resp = ok ? 'ok' : 'no'; if (ok) Lab.aciertos++;
+  }
+  else if (d.lab === 'siguiente') {
+    Lab.ronda++;
+    if (Lab.ronda <= RONDAS_LAB) armar();
+    else { const L = estado.aj.laboratorio = estado.aj.laboratorio || {}; L[Lab.modo] = Math.max(L[Lab.modo] || 0, Lab.aciertos); guardar(); }
+  }
+  $('#main').innerHTML = await V.laboratorio(Lab.modo);
+  const foco = (d.lab === 'antes' || d.lab === 'despues') ? document.querySelectorAll('.lab-tren li')[Lab.foco]?.querySelector('button:not([disabled])') : d.lab === 'elegir' ? document.querySelector(`[data-lab-i="${d.labI}"]`) : (d.labR !== undefined || d.lab === 'listo') ? document.querySelector('.prob-expl') : $('#lab-panel');
+  if (foco) { if (!foco.matches('button')) foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: true }); }
+}
+
 /* ---------- Diplomitas de explorador: se ganan por dominar un tema (no miden inteligencia ni piden compras) ---------- */
 function etapasIQ() { try { const iq = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || {}; return iq.camino && typeof iq.camino === 'object' ? Object.values(iq.camino).filter(x => x && x.aprobada).length : 0; } catch (err) { return 0; } }
 const DIPLOMAS = [
@@ -2209,16 +2318,17 @@ function filtrarGlosario(q) {
 }
 
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
+const FUENTE_RAREZA_OF = { nombre: 'WikiDex · Rareza', url: 'https://www.wikidex.net/wiki/Rareza', consultado: '2026-12-19' };
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
 const SIMBOLOS_RAREZA = [
   ['●', 'negro', 'Común', 'La más fácil de conseguir. En cada sobre vienen varias.'],
-  ['◆', 'negro', 'Poco común', 'Un poco más difícil que la común.'],
+  ['◆', 'negro', 'Infrecuente', 'También se le dice «poco común». Un poco más difícil que la común.'],
   ['★', 'negro', 'Rara', 'Cuesta más encontrarla.'],
-  ['★★', 'negro', 'Doble rara', 'Desde Escarlata y Púrpura: suelen ser las cartas «ex».'],
-  ['★★', 'plata', 'Ultra rara', 'Cartas de arte completo, con el Pokémon ocupando toda la carta.'],
-  ['★', 'oro', 'Ilustración rara', 'Una ilustración especial que cubre toda la carta.'],
-  ['★★', 'oro', 'Ilustración especial rara', 'De las más buscadas: ilustraciones que cuentan una escena.'],
-  ['★★★', 'oro', 'Hiper rara', 'Cartas doradas: las más difíciles de la colección.']];
+  ['★★', 'negro', 'Rara Doble', 'Desde Escarlata y Púrpura: suelen ser las cartas «ex».'],
+  ['★★', 'plata', 'Rara Ultra', 'Cartas de arte completo, con el Pokémon ocupando toda la carta.'],
+  ['★', 'oro', 'Rara Ilustración', 'Una ilustración especial que cubre toda la carta.'],
+  ['★★', 'oro', 'Rara Ilustración Especial', 'De las más buscadas: ilustraciones que cuentan una escena.'],
+  ['★★★', 'oro', 'Rara Híper', 'Cartas doradas: las más difíciles de la colección.']];
 let rarezaSet = 'sv3pt5';
 V.rarezas = async (arg) => {
   if (arg && D.expPorId[arg]) rarezaSet = arg;
@@ -2235,7 +2345,7 @@ V.rarezas = async (arg) => {
    <p>Cada carta tiene un símbolo chiquito <b>abajo, cerca de su número</b>. Ese símbolo dice qué tan difícil es conseguirla.</p>
    <ul class="simbolos sin-vineta">${SIMBOLOS_RAREZA.map(([s, c, n, x]) => `<li><span class="simb ${c}" aria-hidden="true">${s}</span><span><b>${n}</b>${c !== 'negro' ? ` <span class="peq sub">(${c === 'oro' ? 'dorada' : 'plateada'})</span>` : ''}<span class="peq">${x}</span></span></li>`).join('')}</ul>
    <p class="peq sub">Círculo, rombo y estrella se usan desde las primeras colecciones. Las estrellas dobles, plateadas y doradas son de Escarlata y Púrpura en adelante.</p>
-   <p class="peq sub fuente">Fuente: <a class="enlace-t" href="${FUENTE_RAREZA.url}" rel="noopener" target="_blank">${FUENTE_RAREZA.nombre}</a> (consultado el ${fecha(FUENTE_RAREZA.consultado)}).</p></section>
+   <p class="peq sub fuente">Fuentes: <a class="enlace-t" href="${FUENTE_RAREZA_OF.url}" rel="noopener" target="_blank">${FUENTE_RAREZA_OF.nombre}</a> (nombres en español, consultado el ${fecha(FUENTE_RAREZA_OF.consultado)}) y <a class="enlace-t" href="${FUENTE_RAREZA.url}" rel="noopener" target="_blank">${FUENTE_RAREZA.nombre}</a> (consultado el ${fecha(FUENTE_RAREZA.consultado)}).</p></section>
   <section class="panel pila" aria-labelledby="h-rcol"><h2 id="h-rcol">¿Cuántas hay de cada rareza?</h2>
    <label class="campo-sel"><span>Elegí una colección</span><select id="rar-set">${series.map(s => `<optgroup label="${esc(s)}">${D.col.expansiones.filter(x => x.serie === s).map(x => `<option value="${esc(x.id)}" ${x.id === e.id ? 'selected' : ''}>${esc(x.nombre)} (${x.fecha.slice(0, 4)})</option>`).join('')}</optgroup>`).join('')}</select></label>
    <p><b>${esc(e.nombre)}</b> tiene ${miles(cartas.length)} cartas. Cuanto más larga la barra, más cartas de esa rareza hay.</p>
@@ -2319,6 +2429,7 @@ const GUIAS = {
   retos: ['Elegí un juego: todos enseñan algo de Pokémon.', 'Podés jugar las veces que quieras y no perdés nada si fallás.', 'Cuando aprendés un tema completo, ganás un diploma.'],
   descubrimientos: ['Cada Pokémon cuya ficha abrís queda guardado acá.', 'Cuando tengas 3 o más, podés hacer un reto corto para ver si te acordás de sus tipos.', 'El reto es voluntario: no hay rachas ni se pierden puntos.'],
   diplomas: ['Cada diploma es de un tema: la historia, las evoluciones, las regiones, el juego de cartas y más.', 'La barra muestra cuánto te falta. Tocá «Practicar» para ir al juego del tema.', 'Cuando ganás uno, podés verlo e imprimirlo.'],
+  laboratorio: ['Elegí un reto: cuentas con PS, el tren del tiempo o las formas de un mismo Pokémon.', 'No hay reloj: pensá tranquilo y, si querés, pedí la cuenta o la pista.', 'Podés salir cuando quieras y volver a jugar sin perder nada.'],
   pistas: ['Bruni esconde un Pokémon y te dice de qué región es.', 'Si querés, pedile la segunda pista: uno de sus tipos.', 'Elegí entre tres Pokémon: con las dos pistas, solo uno cumple todo.'],
   detective: ['Bruni te muestra un Pokémon.', 'Elegí en qué evoluciona o de quién viene, entre tres opciones.', 'Después de cada caso podés ver la familia completa y abrir su ficha.'],
   probable: ['Bruni saca una ficha de la bolsa sin mirar.', 'Mirá cuántas fichas hay de cada color y elegí: imposible, poco probable, muy probable o seguro.', 'Después podés pedirle a Bruni que saque una ficha de verdad.'],
@@ -2677,7 +2788,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', laboratorio: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 // Fondos por área de la tanda 02 (elegidos por FAVIO el 19/12: solo fondos, Bruni actual). Sin fondo propio: la playa.
@@ -2748,6 +2859,7 @@ document.addEventListener('click', async ev => {
   if (d.prob || d.probR) { await accionProb(b); return; }
   if (d.det || d.detR || d.detO) { await accionDet(b); return; }
   if (d.pis || d.pisR) { await accionPis(b); return; }
+  if (d.lab || d.labR !== undefined) { await accionLab(b); return; }
   if (d.reto || d.retoR) { await accionReto(b); return; }
   if (d.leido) { const L = leidos(); const i = L.indexOf(d.leido); if (i < 0) L.push(d.leido); else L.splice(i, 1); guardar(); const y = scrollY; $('#main').innerHTML = await V.historia(''); scrollTo(0, y); const nb = document.querySelector(`[data-leido="${CSS.escape(d.leido)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.resp) { responder(b); return; }

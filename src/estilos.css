@@ -644,3 +644,12 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 @media (min-width:768px){.reg-resumen{grid-template-columns:110px minmax(0,1fr)}.reg-resumen .det-bruni .bruni-img{width:110px;height:110px}}
 .priv-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
 .evo-como{margin-top:12px}.evo-como h3{font-size:1.05rem;margin:0}.evo-como ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.nota-rev{background:var(--crema,#FFF6D6);border-left:4px solid #FF7A3D;padding:6px 10px;border-radius:8px;color:#1E2A44}
+.cur-lista{margin:0;padding-left:1.2em;display:grid;gap:6px}
+/* Laboratorio de Bruni */
+.lab-inicio{display:grid;gap:12px;justify-items:start}
+.lab-ficha{display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:baseline;border:2px solid var(--borde);border-radius:14px;padding:10px 14px;width:max-content;max-width:100%}
+.lab-ps{font-family:Fredoka,Nunito,sans-serif;font-size:1.3rem;font-weight:700}
+.lab-tren{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.lab-tren li{display:grid;gap:8px}
+.lab-forma{flex-direction:column;align-items:flex-start}

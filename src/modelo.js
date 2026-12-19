@@ -5,14 +5,15 @@
   'use strict';
 
   // Rarezas: la etiqueta oficial (en inglés) se conserva; se agrega nombre en español y qué clase de dato es.
+  // Nombres en español según WikiDex «Rareza» (19/12/2026) y los comunicados es-MX citados en la tanda 03.
   // clase: rareza (oficial), mecanica (tipo de carta con reglas propias), acabado, promo
   const RAREZAS = {
-    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Poco común', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
-    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Doble rara', 'rareza', 5],
-    'Ultra Rare': ['Ultra rara', 'rareza', 6], 'Rare Ultra': ['Ultra rara', 'rareza', 6],
-    'Illustration Rare': ['Ilustración rara', 'rareza', 6], 'Special Illustration Rare': ['Ilustración especial rara', 'rareza', 7],
-    'Hyper Rare': ['Hiper rara', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
-    'Mega Hyper Rare': ['Mega hiper rara', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
+    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Infrecuente', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
+    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Rara Doble', 'rareza', 5],
+    'Ultra Rare': ['Rara Ultra', 'rareza', 6], 'Rare Ultra': ['Rara Ultra', 'rareza', 6],
+    'Illustration Rare': ['Rara Ilustración', 'rareza', 6], 'Special Illustration Rare': ['Rara Ilustración Especial', 'rareza', 7],
+    'Hyper Rare': ['Rara Híper', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
+    'Mega Hyper Rare': ['Rara Híper Mega', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
     'Rare Shiny': ['Rara variocolor', 'rareza', 6], 'Rare Shiny GX': ['Rara variocolor GX', 'mecanica', 7], 'Rare Shining': ['Shining (brillante)', 'rareza', 6],
     'Rare Holo Star': ['Estrella dorada (Gold Star)', 'rareza', 7], 'Promo': ['Promocional', 'promo', 0],
     'Rare Holo EX': ['Pokémon-EX / ex', 'mecanica', 5], 'Rare Holo ex': ['Pokémon ex', 'mecanica', 5], 'Rare Holo GX': ['Pokémon-GX', 'mecanica', 5],
@@ -22,8 +23,8 @@
     'LEGEND': ['Pokémon LEYENDA', 'mecanica', 6], 'Rare Prism Star': ['Estrella prisma', 'mecanica', 6], 'Rare ACE': ['AS TÁCTICO', 'mecanica', 5],
     'ACE SPEC Rare': ['AS TÁCTICO', 'mecanica', 5], 'Radiant Rare': ['Radiante', 'mecanica', 6], 'Amazing Rare': ['Asombrosa', 'rareza', 6],
     'Trainer Gallery Rare Holo': ['Galería de Entrenadores', 'rareza', 5], 'Classic Collection': ['Colección clásica', 'rareza', 5],
-    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Mega ataque rara', 'rareza', 6],
-    'Black White Rare': ['Rara Black White', 'rareza', 7], 'Futuristic Rare': ['Rara futurista', 'rareza', 6]
+    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Rara Ataque Mega', 'rareza', 6],
+    'Black White Rare': ['Rara Negro Blanco', 'rareza', 7], 'Futuristic Rare': ['Rara Futurista', 'rareza', 6]
   };
   const CLASE_RAREZA = { rareza: 'Rareza oficial', mecanica: 'Tipo de carta con reglas propias', promo: 'Carta promocional' };
 

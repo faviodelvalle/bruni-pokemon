@@ -193,6 +193,18 @@ def main():
                        ('2021-11-19', 'Pokémon Diamante Brillante y Perla Reluciente', 'Nuevas versiones de Diamante y Perla: se vuelve a Sinnoh.', 'Mundial')]:
         hitos.append({'fecha': f, 'cat': 'videojuego', 'titulo': t, 'texto': x, 'mercado': m, 'fuentes': ['wiki-juegos'], 'estado': SEC})
     hitos.append({'fecha': '2025-03-28', 'cat': 'tcg-int', 'titulo': 'El juego de cartas, en español de Latinoamérica', 'texto': 'Con «Aventuras Compartidas», las cartas salen por primera vez en español latinoamericano.', 'mercado': 'Latinoamérica', 'fuentes': ['prensa-latam'], 'estado': OF})
+    # Tanda de investigación 03 (19/12/2026, bloque 03): 34 hitos 2018–2026 con fuente propia, mercado y medio (herramientas/tanda03_hitos.csv).
+    import csv
+    MEDIO = {'videojuego': 'videojuego', 'aplicación': 'videojuego', 'anime': 'anime', 'animación': 'anime', 'película': 'anime', 'historia': 'empresa', 'competición': 'empresa'}
+    for r in csv.DictReader(open(os.path.join(R, 'herramientas', 'tanda03_hitos.csv'), encoding='utf-8-sig')):
+        fid = r['id'].lower(); url = r['fuente_url'].split('|')[0].strip()
+        FUENTES.append({'id': fid, 'nombre': ('The Pokémon Company · ' if 'pokemon' in url else '') + r['hito'], 'url': url, 'nivel': 1 if r['nivel_fuente'] == 'oficial' else 3,
+                        'tipo': 'Oficial' if r['nivel_fuente'] == 'oficial' else 'Secundaria', 'consultado': r['fecha_consulta']})
+        anunciado = r['estado'].startswith('anunciado')
+        firme = r['nivel_fuente'] == 'oficial' and not r['estado'].startswith('fecha programada')
+        hitos.append({'fecha': r['fecha_hito'], 'cat': MEDIO.get(r['medio'], 'empresa'), 'titulo': ('Anuncio: ' if anunciado else '') + r['hito'],
+                      'texto': r['para_chicos'] + ' ' + r['para_grandes'], 'mercado': 'Latinoamérica' if ('LATAM' in r['mercado_contexto'] or 'Latinoamérica' in r['mercado_contexto']) else 'Japón' if 'Japón' in r['mercado_contexto'] else 'Mundial',
+                      'fuentes': [fid], 'estado': OF if firme else PEND})
     hitos.sort(key=lambda h: h['fecha'])
     gens = [{'gen': k, 'fecha': a, 'anio': int(a[:4]), 'juegos': j, 'regionExtra': REGIONES_EXTRA.get(k), 'fuentes': f, 'estado': e} for k, (a, j, f, e) in sorted(GENERACIONES.items())]
     out = {'version': 1, 'generado': HOY, 'estados': [OF, SEC, EST, PEND, CONTRA, 'No disponible'], 'fuentes': FUENTES, 'origen': ORIGEN, 'hitos': hitos,
