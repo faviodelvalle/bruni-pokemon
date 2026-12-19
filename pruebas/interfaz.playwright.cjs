@@ -152,6 +152,7 @@ async function revisar(p) {
         await gp.locator('[data-reto-r]').first().click(); await gp.waitForSelector('.prob-expl'); await gp.click('[data-reto="siguiente"]'); }
       t('reto: termina y ofrece otro', await gp.locator('[data-reto="empezar"]').count() === 1);
       await g.close(); }
+    await r.goto(BASE + 'index.html#pokemon-863'); await r.waitForSelector('#h-bruni'); t('evolución desde forma regional: Perrserker viene de Meowth de Galar', (await r.locator('#h-bruni + p').innerText()).includes('Evoluciona de Meowth de Galar') && (await r.locator('#h-evo ~ p.peq.sub').innerText()).includes('forma de Galar'));
     await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
     t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');
     { const tx = await r.locator('.cmp-dice').innerText(); t('comparar: alturas y pesos de la Pokédex', tx.includes('Onix es unas 22 veces más alto que Pikachu') && tx.includes('Onix es unas 35 veces más pesado que Pikachu'));

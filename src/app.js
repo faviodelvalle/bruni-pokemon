@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.2';
+const VERSION = '0.15.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -187,14 +187,18 @@ function pintarPokedex() {
 }
 
 // Resumen corto para chicos, armado solo con datos de la Pokédex (PokéAPI) y del índice de cartas.
+// Especies que solo evolucionan desde una forma regional (Bulbapedia, «Regional form», consultado el 19/12/2026).
+const EVO_DESDE_FORMA = { 862: 'Galar', 863: 'Galar', 864: 'Galar', 865: 'Galar', 866: 'Galar', 867: 'Galar', 903: 'Hisui', 904: 'Hisui', 980: 'Paldea' };
+const desdeForma = x => EVO_DESDE_FORMA[x.n] ? `${x.nombre} (solo desde su forma de ${EVO_DESDE_FORMA[x.n]})` : x.nombre;
 function resumenNino(e, nCartas) {
   const tn = id => (D.pokedex.tipos.find(t => t.id === id) || {}).nombre || '';
   const y = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0];
   const o = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : a[0];
   const t = [`${e.nombre} es un Pokémon de tipo${e.tipos.length > 1 ? 's' : ''} ${y(e.tipos.map(tn))}.`];
-  const antes = e.de && D.espPorN[e.de]; const despues = D.pokedex.especies.filter(x => x.de === e.n).map(x => x.nombre);
-  if (antes && despues.length) t.push(`Evoluciona de ${antes.nombre} y puede evolucionar en ${o(despues)}.`);
-  else if (antes) t.push(`Evoluciona de ${antes.nombre}.`);
+  const antes = e.de && D.espPorN[e.de]; const despues = D.pokedex.especies.filter(x => x.de === e.n).map(desdeForma);
+  const deQuien = antes ? (EVO_DESDE_FORMA[e.n] ? `${antes.nombre} de ${EVO_DESDE_FORMA[e.n]}` : antes.nombre) : '';
+  if (antes && despues.length) t.push(`Evoluciona de ${deQuien} y puede evolucionar en ${o(despues)}.`);
+  else if (antes) t.push(`Evoluciona de ${deQuien}.`);
   else if (despues.length) t.push(`Puede evolucionar en ${o(despues)}.`);
   else t.push('No evoluciona.');
   if (e.leg) t.push('Es un Pokémon legendario.'); else if (e.sing) t.push('Es un Pokémon singular.'); else if (e.bebe) t.push('Es un Pokémon bebé.');
@@ -224,6 +228,7 @@ V.pokemon = async (arg) => {
   ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(r)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
    <section class="panel pila" aria-labelledby="h-evo"><h2 id="h-evo">Evoluciones</h2>${etapas.length > 1 || etapas[0].length > 1 ? `<div class="evo">${etapas.map((et, i) => (i ? '<span class="flecha" aria-hidden="true">→</span>' : '') + et.map(x => `<a href="#pokemon-${x.n}" ${x.n === e.n ? 'aria-current="true"' : ''}>${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></a>`).join('')).join('')}</div>` : '<p class="sub">Este Pokémon no evoluciona.</p>'}
+    ${(() => { const r = etapas.flat().filter(x => EVO_DESDE_FORMA[x.n] && D.espPorN[x.de]); return r.length ? `<p class="peq sub">${r.map(x => `${esc(x.nombre)} solo evoluciona desde la forma de ${EVO_DESDE_FORMA[x.n]} de ${esc(D.espPorN[x.de].nombre)}.`).join(' ')}</p>` : ''; })()}
     ${e.formas.length ? `<h3>Otras formas</h3><ul>${e.formas.map(f => `<li>${esc(f.nombre)} ${f.idioma === 'en' ? ' <span class="peq sub">(nombre en inglés)</span>' : ''} ${f.tipos.map(tipoChip).join(' ')}</li>`).join('')}</ul>` : ''}</section>
    <section class="panel pila" aria-labelledby="h-fuerza"><h2 id="h-fuerza">Fortalezas y debilidades</h2><p class="nota">En los <b>videojuegos</b>. En el <b>juego de cartas</b> la debilidad está impresa en cada carta: mirala en la ficha de la carta.</p>
     <div class="efec"><h3 class="peq">Ataques que son más efectivos contra ${esc(e.nombre)}</h3>${lista(def.debil, 'Ninguno.')}<h3 class="peq">Ataques que le hacen menos daño</h3>${lista(def.resiste, 'Ninguno.')}<h3 class="peq">Ataques que no le afectan</h3>${lista(def.inmune, 'Ninguno.')}</div>
@@ -653,10 +658,10 @@ async function accionProb(b) {
 /* ---------- Detective de evoluciones (datos de la Pokédex: campo «de» y cadena) ---------- */
 const RONDAS_DET = 8;
 const Det = { ronda: 0, aciertos: 0, zona: 'kanto', preg: null, resp: 0 };
-function poolDet(zona) { return D.pokedex.especies.filter(e => zona === 'todos' || e.gen === 1); }
+function poolDet(zona) { return D.pokedex.especies.filter(e => (zona === 'todos' || e.gen === 1) && !EVO_DESDE_FORMA[e.n]); }
 function familiasLineales() {
   const L = D.pokedex.especies; const vistas = new Set(); const out = [];
-  L.forEach(e => { if (vistas.has(e.cadena)) return; vistas.add(e.cadena); const et = M.cadenaEvolutiva(e, L); if (et.length === 3 && et.every(x => x.length === 1)) out.push(et.map(x => x[0])); });
+  L.forEach(e => { if (vistas.has(e.cadena)) return; vistas.add(e.cadena); const et = M.cadenaEvolutiva(e, L); if (et.length === 3 && et.every(x => x.length === 1) && !et.some(x => EVO_DESDE_FORMA[x[0].n])) out.push(et.map(x => x[0])); });
   return out;
 }
 function armarDet() {
