@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -96,6 +96,20 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#probable'); await r.click('[data-prob="empezar"]');
     for (let k = 0; k < 8; k++) { await r.waitForSelector('[data-prob-r]'); await r.locator('[data-prob-r]').first().click(); t('probable: ronda ' + (k + 1) + ' muestra explicación', await r.locator('.prob-expl').count() === 1); await r.click('[data-prob="siguiente"]'); }
     await r.waitForSelector('.prob-fin'); t('probable: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('probable')) || '{}'); return !!(e.aj && e.aj.probable && e.aj.probable.jugadas === 1); }));
+    await r.goto(BASE + 'index.html#academia'); t('Academia: enlace al Detective de evoluciones', await r.locator('main a[href="#detective"]').count() === 1);
+    await r.goto(BASE + 'index.html#detective'); await r.click('[data-det="kanto"]');
+    const pdx = await (await r.request.get(BASE + 'datos/pokedex.json')).json(); const porN = {}; pdx.especies.forEach(e => porN[e.n] = e);
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-det-r]'); const ops = await r.locator('[data-det-r]').evaluateAll(b => b.map(x => +x.dataset.detR));
+      const preg = await r.locator('#det-preg').innerText(); const base = pdx.especies.find(e => preg.endsWith(' ' + e.nombre + '?'));
+      t('detective: caso ' + (k + 1) + ' tiene 3 opciones de Kanto distintas', ops.length === 3 && new Set(ops).size === 3 && ops.every(n => porN[n] && porN[n].gen === 1));
+      const validas = ops.filter(n => base && (preg.startsWith('¿En qué') ? porN[n].de === base.n : base.de === n));
+      t('detective: caso ' + (k + 1) + ' tiene una sola respuesta correcta según la Pokédex', validas.length === 1);
+      await r.locator('[data-det-r]').nth(k % 3).click(); await r.waitForSelector('.det-op.bien');
+      t('detective: caso ' + (k + 1) + ' marca la correcta y explica la familia', +(await r.locator('.det-op.bien').getAttribute('data-det-r')) === validas[0] && (await r.locator('.prob-expl').innerText()).includes('Su familia completa'));
+      await r.click('[data-det="siguiente"]');
+    }
+    await r.waitForSelector('.det-fin'); t('detective: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('detective')) || '{}'); return !!(e.aj && e.aj.detective && e.aj.detective.jugadas === 1); }));
     await r.goto(BASE + 'index.html#rarezas-sv3pt5'); await r.waitForSelector('.barras-rar'); t('rarezas: 151 suma 207 cartas en las barras', (await r.locator('.br-n').allTextContents()).reduce((a, x) => a + +x, 0) === 207);
     t('rarezas: 8 símbolos con fuente', await r.locator('.simbolos li').count() === 8 && await r.locator('a[href*="Rarity_(TCG)"]').count() === 1);
     await r.goto(BASE + 'index.html#coleccion-sv3pt5'); await r.waitForSelector('a[href="#rarezas-sv3pt5"]'); t('colección: enlaza sus rarezas', true);

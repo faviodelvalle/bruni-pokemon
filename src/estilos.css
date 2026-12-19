@@ -535,3 +535,19 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .heroe-pagina .heroe-txt{grid-column:1;grid-row:1}.heroe-pagina .bruni-heroe{grid-column:2;grid-row:1;align-self:end}
 .heroe-aventura .nube{grid-column:1;grid-row:1}.heroe-aventura .bruni-heroe{grid-column:2;grid-row:1}
 @media (max-width:767px){.heroe-aventura{grid-template-columns:minmax(0,1fr);align-content:end;min-height:340px}.heroe-aventura .bruni-heroe{grid-row:1;grid-column:1;justify-self:end;margin:0 4px -14px 0}.heroe-aventura .nube{grid-row:2}.heroe-aventura .bruni-img{width:118px}}
+/* Detective de evoluciones */
+.det-bruni{width:96px;height:96px}
+.det-base{display:flex;flex-direction:column;align-items:center;gap:4px}
+.det-base .foto{width:160px;height:160px}
+.det-base .num{font-weight:700;color:var(--texto2,#475467)}
+.det-ops{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:480px){.det-ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.det-op{display:flex;align-items:center;gap:10px;min-height:64px;text-align:left}
+@media (min-width:480px){.det-op{flex-direction:column;text-align:center}}
+.det-op .foto{width:56px;height:56px;flex:none}
+.det-op:disabled{opacity:1;cursor:default}
+.det-op.bien{background:var(--verdeS);border-color:var(--verde)}
+.det-op.mal{background:var(--rojoS);border-color:var(--rojo)}
+.det-op:disabled:not(.bien):not(.mal){opacity:.6}
+.det-base .ph,.det-op .ph{font-size:0}.det-base .ph .ico,.det-op .ph .ico{font-size:28px}
+@media (min-width:768px){.det-op .foto{width:88px;height:88px}}
