@@ -22,6 +22,7 @@ FUENTES = [
  {'id': 'wiki-juegos', 'nombre': 'Wikipedia · Lista de videojuegos de Pokémon', 'url': 'https://en.wikipedia.org/wiki/List_of_Pok%C3%A9mon_video_games', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia)', 'consultado': '2026-12-04'},
  {'id': 'bulbapedia', 'nombre': 'Bulbapedia · Lista de expansiones y fichas de Aquapolis, Skyridge, Fossil y tipo Hada', 'url': 'https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_Trading_Card_Game_expansions', 'nivel': 3, 'tipo': 'Secundaria (enciclopedia especializada)', 'consultado': '2026-12-04'},
  {'id': 'reglamento', 'nombre': 'Reglamento oficial del Pokémon TCG (edición Espada y Escudo, 2021)', 'url': 'https://assets.pokemon.com/assets/cms2/pdf/trading-card-game/rulebook/swsh6_rulebook_en.pdf', 'nivel': 1, 'tipo': 'Oficial (edición anterior)', 'consultado': '2026-12-04', 'nota': 'El reglamento vigente de pokemon.com bloquea la descarga automática; las reglas actuales se confirmaron con los textos impresos en cartas de Escarlata y Púrpura y Megaevolución.'},
+ {'id': 'prensa-latam', 'nombre': 'The Pokémon Company · Prensa (es-MX): el JCC llega en español latinoamericano', 'url': 'https://press.pokemon.com/es-MX/Globally-Popular-Pokemon-Trading-Card-Game-Available-Soon-in-Latin-Ame', 'nivel': 1, 'tipo': 'Oficial', 'consultado': '2026-12-19'},
  {'id': 'informe', 'nombre': 'Informe BRUNI-INC-002 (cita Bulbapedia y Pokémon Support)', 'url': None, 'nivel': 4, 'tipo': 'Informe de investigación (sin contrastar por sí solo)', 'consultado': '2026-12-04'},
 ]
 
@@ -181,6 +182,29 @@ def main():
         if k > 2: hitos.append({'fecha': f, 'cat': 'videojuego', 'titulo': f'Generación {"I II III IV V VI VII VIII IX".split()[k-1]}: {j}', 'texto': 'Primer juego principal de la generación.', 'mercado': 'Japón' if 'mundial' not in j else 'Mundial', 'fuentes': fu, 'estado': es})
     hitos.append({'fecha': '2022-01-28', 'cat': 'videojuego', 'titulo': 'Leyendas Pokémon: Arceus', 'texto': 'Se viaja a Hisui, la antigua Sinnoh (Generación VIII).', 'mercado': 'Mundial', 'fuentes': ['wiki-juegos'], 'estado': SEC})
     hitos.append({'fecha': '2025-10-16', 'cat': 'videojuego', 'titulo': 'Leyendas Pokémon: Z-A', 'texto': 'Ambientado en Ciudad Luminalia (Kalos).', 'mercado': 'Mundial', 'fuentes': ['wiki-juegos'], 'estado': SEC})
+    # Tanda de investigación 02 (19/12/2026): remakes y versiones (fechas de la lista de Wikipedia) y el JCC en español de Latinoamérica (prensa oficial).
+    for f, t, x, m in [('2004-01-29', 'Pokémon Rojo Fuego y Verde Hoja', 'Nuevas versiones de los primeros juegos: se vuelve a Kanto.', 'Japón'),
+                       ('2008-09-13', 'Pokémon Platino', 'Otra versión de la aventura en Sinnoh.', 'Japón'),
+                       ('2009-09-12', 'Pokémon Oro HeartGold y Plata SoulSilver', 'Nuevas versiones de Oro y Plata: se vuelve a Johto.', 'Japón'),
+                       ('2012-06-23', 'Pokémon Negro 2 y Blanco 2', 'La aventura sigue en Teselia, dos años después.', 'Japón'),
+                       ('2014-11-21', 'Pokémon Rubí Omega y Zafiro Alfa', 'Nuevas versiones de Rubí y Zafiro: se vuelve a Hoenn.', 'Japón'),
+                       ('2017-11-17', 'Pokémon Ultrasol y Ultraluna', 'Una nueva aventura en Alola.', 'Mundial'),
+                       ('2018-11-16', 'Pokémon: Let’s Go, Pikachu! y Let’s Go, Eevee!', 'Kanto llega a Nintendo Switch.', 'Mundial'),
+                       ('2021-11-19', 'Pokémon Diamante Brillante y Perla Reluciente', 'Nuevas versiones de Diamante y Perla: se vuelve a Sinnoh.', 'Mundial')]:
+        hitos.append({'fecha': f, 'cat': 'videojuego', 'titulo': t, 'texto': x, 'mercado': m, 'fuentes': ['wiki-juegos'], 'estado': SEC})
+    hitos.append({'fecha': '2025-03-28', 'cat': 'tcg-int', 'titulo': 'El juego de cartas, en español de Latinoamérica', 'texto': 'Con «Aventuras Compartidas», las cartas salen por primera vez en español latinoamericano.', 'mercado': 'Latinoamérica', 'fuentes': ['prensa-latam'], 'estado': OF})
+    # Tanda de investigación 03 (19/12/2026, bloque 03): 34 hitos 2018–2026 con fuente propia, mercado y medio (herramientas/tanda03_hitos.csv).
+    import csv
+    MEDIO = {'videojuego': 'videojuego', 'aplicación': 'videojuego', 'anime': 'anime', 'animación': 'anime', 'película': 'anime', 'historia': 'empresa', 'competición': 'empresa'}
+    for r in csv.DictReader(open(os.path.join(R, 'herramientas', 'tanda03_hitos.csv'), encoding='utf-8-sig')):
+        fid = r['id'].lower(); url = r['fuente_url'].split('|')[0].strip()
+        FUENTES.append({'id': fid, 'nombre': ('The Pokémon Company · ' if 'pokemon' in url else '') + r['hito'], 'url': url, 'nivel': 1 if r['nivel_fuente'] == 'oficial' else 3,
+                        'tipo': 'Oficial' if r['nivel_fuente'] == 'oficial' else 'Secundaria', 'consultado': r['fecha_consulta']})
+        anunciado = r['estado'].startswith('anunciado')
+        firme = r['nivel_fuente'] == 'oficial' and not r['estado'].startswith('fecha programada')
+        hitos.append({'fecha': r['fecha_hito'], 'cat': MEDIO.get(r['medio'], 'empresa'), 'titulo': ('Anuncio: ' if anunciado else '') + r['hito'],
+                      'texto': r['para_chicos'] + ' ' + r['para_grandes'], 'mercado': 'Latinoamérica' if ('LATAM' in r['mercado_contexto'] or 'Latinoamérica' in r['mercado_contexto']) else 'Japón' if 'Japón' in r['mercado_contexto'] else 'Mundial',
+                      'fuentes': [fid], 'estado': OF if firme else PEND})
     hitos.sort(key=lambda h: h['fecha'])
     gens = [{'gen': k, 'fecha': a, 'anio': int(a[:4]), 'juegos': j, 'regionExtra': REGIONES_EXTRA.get(k), 'fuentes': f, 'estado': e} for k, (a, j, f, e) in sorted(GENERACIONES.items())]
     out = {'version': 1, 'generado': HOY, 'estados': [OF, SEC, EST, PEND, CONTRA, 'No disponible'], 'fuentes': FUENTES, 'origen': ORIGEN, 'hitos': hitos,

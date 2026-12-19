@@ -49,7 +49,8 @@ const CAT = {
 };
 const catIco = c => (CAT[c] || ['estrella'])[0];
 /* Bruni (la lupa mascota) con el icono del tema en una insignia; se mueve solo con las animaciones activadas. */
-const bruni = icono => '<div class="ilus bruni" data-humor="espera"><svg class="bruni-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+const bruni = icono => '<div class="ilus bruni" data-humor="espera"><span class="bruni-fotos" aria-hidden="true">' + ['piensa', 'festeja', 'guino'].map((x, i) => '<img class="bruni-foto f' + i + '" src="../ilus/bruni-' + x + '.webp" alt="" width="160" height="160" decoding="async" onerror="this.closest(\'.bruni\').classList.add(\'sin-foto\')">').join('') + '</span>' +
+  '<svg class="bruni-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
   '<defs><radialGradient id="bl" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9F8FF"/><stop offset="1" stop-color="#9FD8F5"/></radialGradient>' +
   '<linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA36E"/><stop offset="1" stop-color="#E8602A"/></linearGradient></defs>' +
   '<ellipse class="bruni-sombra" cx="56" cy="112" rx="30" ry="5" fill="#1E2A44" opacity=".15"/>' +

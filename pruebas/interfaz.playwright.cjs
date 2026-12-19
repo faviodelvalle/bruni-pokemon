@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['probable', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'retos', 'laboratorio', 'laboratorio-ps', 'glosario', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'region-1', 'region-9', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -66,7 +66,11 @@ async function revisar(p) {
   { const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const r = await c3.newPage();
     await r.goto(BASE + 'index.html#inicio'); await r.waitForSelector('body[data-listo]');
     const areas = await r.$$eval('.areas a.area b', x => x.map(y => y.textContent));
-    t('inicio: seis áreas en orden', areas.join('|') === 'Pokédex|Historia Pokémon|Universo de cartas|Mi colección|Academia|Jugar TCG', areas.join('|'));
+    t('inicio: áreas en orden (las seis de siempre + IQ Bruno y el mapa)', areas.join('|') === 'Pokédex|IQ Bruno|Universo de cartas|Mi colección|Historia Pokémon|Academia|Jugar TCG|Mapa de aventura', areas.join('|'));
+    t('inicio: Bruni ilustrado y paisaje en el héroe', await r.locator('.heroe-aventura .bruni-img').count() === 1 && await r.locator('.heroe-aventura .escena-img').count() === 1);
+    await r.goto(BASE + 'index.html#mapa'); await r.waitForSelector('.mapa-ruta'); t('mapa de aventura: 7 estaciones con enlace', await r.locator('.mapa-ruta a.estacion').count() === 7);
+    await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('.heroe-pagina h1'); t('Pokédex: héroe ilustrado con el título adentro', (await r.textContent('.heroe-pagina h1')) === 'Pokédex' && await r.locator('main h1').count() === 1);
+    await r.goto(BASE + 'index.html#inicio'); await r.waitForSelector('.areas a.area');
     await r.click('a.area[href="#historia"]'); await r.waitForSelector('h1:text("Historia Pokémon")');
     t('historia: 10 capítulos con fuente', await r.locator('.capitulo').count() === 10 && await r.locator('.capitulo .fuente a').count() >= 10);
     t('historia: Rojo y Verde 27/2/1996', (await r.textContent('.cuento')).includes('27 de febrero de 1996'));
@@ -74,6 +78,34 @@ async function revisar(p) {
     const nh = await r.locator('.hito').count(); await r.click('[data-hito="tcg-jp"]'); await r.waitForSelector('.linea');
     t('línea de tiempo: filtro Cartas Japón', await r.locator('.hito').count() < nh && (await r.textContent('.linea')).includes('20 de octubre de 1996'));
     await r.goto(BASE + 'index.html#historia-generaciones'); await r.waitForSelector('.gens .gen'); t('generaciones: 9 con año', (await r.$$eval('.gens .gen b', x => x.map(y => y.textContent))).filter(x => /\d{4}/.test(x)).length === 9);
+    await r.click('.gens .gen >> nth=0'); await r.waitForSelector('#h-reg-ini');
+    t('región: la tarjeta de Kanto abre la región', (await r.textContent('h1')).includes('Kanto'));
+    { const ini = await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent)); const leg = await r.locator('#h-reg-leg ~ .lista-esp .esp').count(); const sing = await r.$$eval('#h-reg-sing ~ .lista-esp .nm', x => x.map(y => y.textContent));
+      t('región Kanto: iniciales, 4 legendarios y Mew', ini.join() === 'Bulbasaur,Charmander,Squirtle' && leg === 4 && sing.join() === 'Mew'); }
+    await r.goto(BASE + 'index.html#region-9'); await r.waitForSelector('#h-reg-ini');
+    t('región Paldea: iniciales, director Clavel y sin región siguiente', (await r.$$eval('#h-reg-ini ~ .lista-esp .nm', x => x.map(y => y.textContent))).join() === 'Sprigatito,Fuecoco,Quaxly' && (await r.textContent('.reg-resumen')).includes('director Clavel') && await r.locator('.reg-nav a').count() === 1);
+    await r.goto(BASE + 'index.html#laboratorio'); await r.waitForSelector('main h1'); t('laboratorio: 3 retos', await r.locator('a[href^="#laboratorio-"]').count() === 3);
+    await r.goto(BASE + 'index.html#laboratorio-ps'); await r.click('[data-lab="empezar"]'); await r.click('[data-lab="cuenta"]');
+    { const cuenta = await r.textContent('.prob-expl'); const m = cuenta.match(/^(.+?) tiene (\d+) PS y (.+?) tiene (\d+) PS/); const ok = +m[2] > +m[4] ? m[1] : m[3];
+      await r.click(`[data-lab-r="${ok}"]`); t('laboratorio de PS: la cuenta lleva a la respuesta correcta', (await r.textContent('.prob-expl')).startsWith('¡Muy bien!')); }
+    for (let k = 0; k < 4; k++) { await r.click('[data-lab="siguiente"]'); await r.click('[data-lab-r] >> nth=0'); }
+    await r.click('[data-lab="siguiente"]'); t('laboratorio de PS: resultado y mejor guardado', (await r.textContent('.prob-num')).includes('de 5') && (await r.evaluate(() => JSON.parse(localStorage['bruni.v1']).aj.laboratorio.ps)) >= 1);
+    await r.goto(BASE + 'index.html#laboratorio-tren'); await r.click('[data-lab="empezar"]');
+    { const fechas = async () => r.$$eval('.lab-tren li .sub', x => x.map(y => y.textContent)); t('tren del tiempo: 3 momentos con fecha', (await fechas()).length === 3);
+      await r.click('[data-lab="despues"] >> nth=0'); t('tren del tiempo: «Después» cambia el orden y el foco queda en un botón', await r.evaluate(() => document.activeElement.matches('[data-lab]')));
+      await r.click('[data-lab="listo"]'); t('tren del tiempo: revisa y muestra el orden correcto', /→/.test(await r.textContent('.prob-expl'))); }
+    await r.goto(BASE + 'index.html#laboratorio-formas'); await r.click('[data-lab="empezar"]');
+    { const fichas = await r.$$eval('.lab-forma', x => x.map(y => y.textContent)); const nums = fichas.map(f => f.match(/N\.º (\d+)/)[1]); const rep = nums.find((x, i) => nums.indexOf(x) !== i);
+      t('mismo número, otra forma: dos fichas comparten número', !!rep);
+      for (let k = 0; k < 3; k++) if (nums[k] === rep) await r.click(`.lab-forma >> nth=${k}`);
+      await r.click('[data-lab="listo"]'); t('mismo número, otra forma: acierto explicado', (await r.textContent('.prob-expl')).startsWith('¡Muy bien!')); }
+    await r.goto(BASE + 'index.html#region-2'); await r.waitForSelector('#h-reg-cur'); t('región Johto: curiosidades de Bruni', (await r.textContent('#h-reg-cur + ul')).includes('al oeste de Kanto'));
+    await r.goto(BASE + 'index.html#region-4'); await r.waitForSelector('#h-reg-cur'); { const tx = await r.textContent('#h-reg-cur + ul'); t('región Sinnoh: curiosidades de Hisui con fuentes oficiales', tx.includes('Hisui') && tx.includes('Plaza Amistad') && await r.locator('#h-reg-cur ~ p a[href*="pokemon.com"]').count() === 3); }
+    await r.goto(BASE + 'index.html#region-12'); t('región inexistente: no encontrada', !(await r.locator('#h-reg-ini').count()));
+    await r.goto(BASE + 'index.html#coleccion-me1'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: Mega Evolution = Megaevolución', (await r.textContent('.album-cab')).includes('Megaevolución'));
+    await r.goto(BASE + 'index.html#coleccion-me5'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM oficial: Tinieblas Umbrías y dato en revisión', (await r.textContent('.album-cab')).includes('Tinieblas Umbrías') && await r.locator('.nota-rev').count() === 1);
+    await r.goto(BASE + 'index.html#coleccion-sv7'); await r.waitForSelector('.album-cab h1'); t('Stellar Crown: número en revisión, sin elegir uno', (await r.textContent('.nota-rev')).includes('/175'));
+    await r.goto(BASE + 'index.html#coleccion-me55'); await r.waitForSelector('.album-cab h1'); t('nombre LATAM: 30th Celebration = Celebración 30.º Aniversario', (await r.textContent('.album-cab')).includes('Celebración 30.º Aniversario'));
     await r.goto(BASE + 'index.html#colecciones-japon'); await r.waitForSelector('.exp.jp'); t('Japón: catálogo con la primera expansión de 1996', await r.locator('.exp.jp').count() > 100 && (await r.textContent('.exp.jp')).includes('1996'));
     await r.goto(BASE + 'index.html#tipos-10'); await r.waitForSelector('h2:text("Tipo Fuego")');
     t('tipos: Fuego es eficaz contra Planta', (await r.textContent('.efec')).includes('Planta'));
@@ -92,6 +124,89 @@ async function revisar(p) {
     await r.goto(BASE + 'index.html#probable'); await r.click('[data-prob="empezar"]');
     for (let k = 0; k < 8; k++) { await r.waitForSelector('[data-prob-r]'); await r.locator('[data-prob-r]').first().click(); t('probable: ronda ' + (k + 1) + ' muestra explicación', await r.locator('.prob-expl').count() === 1); await r.click('[data-prob="siguiente"]'); }
     await r.waitForSelector('.prob-fin'); t('probable: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('probable')) || '{}'); return !!(e.aj && e.aj.probable && e.aj.probable.jugadas === 1); }));
+    await r.goto(BASE + 'index.html#academia'); t('Academia: enlace al Detective de evoluciones', await r.locator('main a[href="#detective"]').count() === 1);
+    await r.goto(BASE + 'index.html#detective'); await r.click('[data-det="kanto"]');
+    const pdx = await (await r.request.get(BASE + 'datos/pokedex.json')).json(); const porN = {}; pdx.especies.forEach(e => porN[e.n] = e);
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-det-r]'); const ops = await r.locator('[data-det-r]').evaluateAll(b => b.map(x => +x.dataset.detR));
+      const preg = await r.locator('#det-preg').innerText(); const base = pdx.especies.find(e => preg.endsWith(' ' + e.nombre + '?'));
+      t('detective: caso ' + (k + 1) + ' tiene 3 opciones de Kanto distintas', ops.length === 3 && new Set(ops).size === 3 && ops.every(n => porN[n] && porN[n].gen === 1));
+      const validas = ops.filter(n => base && (preg.startsWith('¿En qué') ? porN[n].de === base.n : base.de === n));
+      t('detective: caso ' + (k + 1) + ' tiene una sola respuesta correcta según la Pokédex', validas.length === 1);
+      await r.locator('[data-det-r]').nth(k % 3).click(); await r.waitForSelector('.det-op.bien');
+      t('detective: caso ' + (k + 1) + ' marca la correcta y explica la familia', +(await r.locator('.det-op.bien').getAttribute('data-det-r')) === validas[0] && (await r.locator('.prob-expl').innerText()).includes('Su familia completa'));
+      await r.click('[data-det="siguiente"]');
+    }
+    await r.waitForSelector('.det-fin'); t('detective: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('detective')) || '{}'); return !!(e.aj && e.aj.detective && e.aj.detective.jugadas === 1); }));
+    await r.click('[data-det="menu"]'); await r.click('[data-det="orden"]');
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-det-o]'); const ops = await r.locator('[data-det-o]').evaluateAll(b => b.map(x => +x.dataset.detO));
+      const primero = ops.find(n => !ops.includes(pdx.especies.find(e => e.n === n).de)); const segundo = ops.find(n => pdx.especies.find(e => e.n === n).de === primero); const orden = [primero, segundo, ops.find(n => n !== primero && n !== segundo)];
+      t('ordenar familias: caso ' + (k + 1) + ' es una familia de tres sin ramas', ops.length === 3 && pdx.especies.filter(e => ops.includes(e.de)).length === 2);
+      const correcto = k % 2 === 0; const seq = correcto ? orden : [orden[1], orden[0], orden[2]];
+      for (const n of seq) await r.click(`[data-det-o="${n}"]`);
+      await r.waitForSelector('.prob-expl'); t('ordenar familias: caso ' + (k + 1) + (correcto ? ' acierta' : ' marca el error'), (await r.locator('.prob-expl').innerText()).startsWith(correcto ? '¡Muy bien!' : 'Casi.'));
+      await r.click('[data-det="siguiente"]');
+    }
+    await r.waitForSelector('.det-fin'); t('ordenar familias: cuenta 4 de 8', (await r.locator('.prob-num').innerText()).startsWith('4'));
+    await r.goto(BASE + 'index.html#pistas'); await r.click('[data-pis="empezar"]');
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-pis-r]'); t('pistas: ronda ' + (k + 1) + ' empieza con una sola pista', await r.locator('.pis-pista').count() === 1);
+      if (k % 2) { await r.click('[data-pis="pista"]'); t('pistas: la segunda pista aparece al pedirla', await r.locator('.pis-pista').count() === 2); }
+      await r.locator('[data-pis-r]').nth(k % 3).click(); await r.waitForSelector('.det-op.bien');
+      const reg = (await r.locator('.pis-pista').first().innerText()).match(/región de (.+) \(/)[1]; const tipoTx = (await r.locator('.pis-pista').nth(1).innerText()).replace(/.*tipo\s*/s, '').replace(/\.$/, '').trim();
+      const ok = +(await r.locator('.det-op.bien').getAttribute('data-pis-r')); const ops = await r.locator('[data-pis-r]').evaluateAll(b => b.map(x => +x.dataset.pisR));
+      const cumple = ops.filter(n => { const e = pdx.especies.find(x => x.n === n); return pdx.generaciones[e.gen - 1].region === reg && e.tipos.some(tt => tipoTx.endsWith(pdx.tipos.find(y => y.id === tt).nombre)); });
+      t('pistas: ronda ' + (k + 1) + ' solo la correcta cumple las dos pistas', cumple.length === 1 && cumple[0] === ok);
+      await r.click('[data-pis="siguiente"]');
+    }
+    await r.waitForSelector('.pis-fin'); t('pistas: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('"pistas"')) || '{}'); return !!(e.aj && e.aj.pistas && e.aj.pistas.jugadas === 1); }));
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await g.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage['bruni.v1'] = JSON.stringify({ col: {}, aj: { apodo: 'Bruno', detective: { mejor: 7, jugadas: 1 }, pistas: { mejor: 3, jugadas: 1 } } }); } });
+      const gp = await g.newPage(); await gp.goto(BASE + 'index.html#diplomas'); await gp.waitForSelector('.dip-lista');
+      t('diplomas: 7 temas y uno ganado', await gp.locator('.dip').count() === 7 && await gp.locator('.dip.ganado').count() === 1);
+      t('diplomas: barra con progreso real (3 de 6)', await gp.locator('.dip [aria-valuenow="3"][aria-valuemax="6"]').count() === 1);
+      await gp.click('a[href="#diploma-evoluciones"]'); await gp.waitForSelector('.diploma'); const tx = await gp.locator('.diploma').innerText();
+      t('diploma: nombre, tema y fecha', tx.includes('Bruno') && tx.includes('Detective de evoluciones') && /\d{4}/.test(tx));
+      await gp.goto(BASE + 'index.html#diploma-regiones'); await gp.waitForSelector('main h1'); t('diploma no ganado: invita a practicar', await gp.locator('.diploma').count() === 0 && await gp.locator('main a[href="#pistas"]').count() === 1);
+      await g.close(); }
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await g.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage['bruni.v1'] = JSON.stringify({ col: { 'sv3pt5-25': { c: 1 } }, aj: { apodo: 'Bruno' } }); localStorage['iqbruno.estado.v1'] = '{"v":1}'; } });
+      const gp = await g.newPage(); await gp.goto(BASE + 'index.html#mas'); await gp.waitForSelector('#h-priv');
+      t('privacidad: sección para familias sin rastreadores', (await gp.textContent('.priv-lista')).includes('No se cuentan visitas'));
+      await gp.click('[data-accion="borrar-todo"]'); t('privacidad: pide confirmar antes de borrar', await gp.isVisible('#confirmar-todo'));
+      await gp.click('[data-accion="borrar-todo-no"]'); t('privacidad: «No, volver» no borra', !(await gp.isVisible('#confirmar-todo')) && (await gp.evaluate(() => localStorage['iqbruno.estado.v1'])) === '{"v":1}');
+      await gp.click('[data-accion="borrar-todo"]'); await Promise.all([gp.waitForEvent('load'), gp.click('[data-accion="borrar-todo-si"]')]); await gp.waitForSelector('body[data-listo]');
+      t('privacidad: «Borrar todo» quita álbum e IQ', await gp.evaluate(() => !localStorage['iqbruno.estado.v1'] && !(JSON.parse(localStorage['bruni.v1'] || '{"col":{}}').col['sv3pt5-25'])));
+      await g.close(); }
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const gp = await g.newPage();
+      await gp.goto(BASE + 'index.html#descubrimientos'); await gp.waitForSelector('main h1'); t('descubrimientos: vacío invita a la Pokédex', await gp.locator('main a[href="#pokedex"].boton').count() === 1 && await gp.locator('[data-reto]').count() === 0);
+      for (const n of [1, 4, 7, 25]) { await gp.goto(BASE + 'index.html#pokemon-' + n); await gp.waitForSelector('.ficha h1'); }
+      await gp.goto(BASE + 'index.html#descubrimientos'); await gp.waitForSelector('.lista-desc');
+      t('descubrimientos: guarda los 4 Pokémon, el último primero', await gp.locator('.lista-desc li').count() === 4 && (await gp.locator('.lista-desc li').first().innerText()).includes('Pikachu'));
+      await gp.click('[data-reto="empezar"]'); const pdx2 = await (await gp.request.get(BASE + 'datos/pokedex.json')).json();
+      for (let k = 0; k < 3; k++) { await gp.waitForSelector('[data-reto-r]'); const nom = (await gp.locator('#reto-preg b').innerText()).trim(); const e = pdx2.especies.find(x => x.nombre === nom);
+        const ops = await gp.locator('[data-reto-r]').evaluateAll(b => b.map(x => +x.dataset.retoR)); t('reto: pregunta ' + (k + 1) + ' tiene un solo tipo correcto', ops.length === 3 && ops.filter(t => e.tipos.includes(t)).length === 1);
+        await gp.locator('[data-reto-r]').first().click(); await gp.waitForSelector('.prob-expl'); await gp.click('[data-reto="siguiente"]'); }
+      t('reto: termina y ofrece otro', await gp.locator('[data-reto="empezar"]').count() === 1);
+      await g.close(); }
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.evo-como');
+    { const tx = await r.innerText('.evo-como'); t('cómo evoluciona: Bulbasaur nivel 16 e Ivysaur nivel 32', tx.includes('Bulbasaur → Ivysaur: Sube al nivel 16.') && tx.includes('Ivysaur → Venusaur: Sube al nivel 32.')); }
+    await r.goto(BASE + 'index.html#pokemon-133'); await r.waitForSelector('.evo-como');
+    { const tx = await r.innerText('.evo-como'); t('cómo evoluciona: Eevee con Piedra Agua y amistad de noche', tx.includes('Eevee → Vaporeon: Le das el objeto Piedra Agua.') && tx.includes('Eevee → Umbreon: Sube de nivel cuando es muy amigo de su Entrenador durante la noche.') && tx.includes('Eevee → Leafeon: tiene una forma especial')); }
+    await r.goto(BASE + 'index.html#pokemon-151'); await r.waitForSelector('#h-evo'); t('cómo evoluciona: Mew no evoluciona y no muestra métodos', !(await r.locator('.evo-como').count()));
+    await r.goto(BASE + 'index.html#pokemon-252'); await r.waitForSelector('#h-bruni'); t('curiosidad de la Pokédex en la ficha de Treecko, con fuente', (await r.textContent('.cur-lista')).includes('ganchitos') && await r.locator('#h-bruni ~ .fuente a').count() === 1);
+    await r.goto(BASE + 'index.html#pokemon-863'); await r.waitForSelector('#h-bruni'); t('evolución desde forma regional: Perrserker viene de Meowth de Galar', (await r.locator('#h-bruni + p').innerText()).includes('Evoluciona de Meowth de Galar') && (await r.locator('#h-evo ~ p.peq.sub').innerText()).includes('forma de Galar'));
+    await r.goto(BASE + 'index.html#glosario'); await r.waitForSelector('.glo-t'); t('glosario: 63 palabras en 4 grupos', await r.locator('.glo-t').count() === 63 && await r.locator('.glo-grupo').count() === 4);
+    await r.fill('#glo-buscar', 'energia'); t('glosario: busca sin tildes', await r.locator('.glo-t:not([hidden])').count() >= 1 && (await r.locator('.glo-t:not([hidden]) dt').first().innerText()).length > 0 && await r.locator('.glo-t:not([hidden])').count() < 60);
+    await r.fill('#glo-buscar', 'hisui'); t('glosario tanda 03: Hisui con fuente oficial', await r.locator('.glo-t:not([hidden])').count() === 1 && /Sinnoh/.test(await r.locator('.glo-t:not([hidden])').innerText()));
+    await r.fill('#glo-buscar', 'as tactico'); t('glosario tanda 03: AS TÁCTICO', await r.locator('.glo-t:not([hidden])').count() >= 1);
+    await r.fill('#glo-buscar', 'zzzz'); t('glosario: avisa si no encuentra', (await r.locator('#glo-cuenta').innerText()).includes('No encontramos'));
+    await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
+    t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');
+    { const tx = await r.locator('.cmp-dice').innerText(); t('comparar: alturas y pesos de la Pokédex', tx.includes('Onix es unas 22 veces más alto que Pikachu') && tx.includes('Onix es unas 35 veces más pesado que Pikachu'));
+      t('comparar: ventajas de tipo correctas', tx.includes('Eléctrico no le hacen nada a Onix') && tx.includes('Tierra le hacen el doble de daño a Pikachu')); }
+    t('comparar: tabla con tipos completos', (await r.locator('.cmp-tabla').innerText()).includes('Roca') && (await r.locator('.cmp-tabla').innerText()).includes('Tierra'));
+    await r.fill('#cmp-b', 'zzzz'); await r.click('[data-accion="comparar"]'); t('comparar: avisa si no encuentra el nombre', (await r.locator('#cmp-aviso').innerText()).includes('No encontramos «zzzz»'));
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('a[href="#comparar-1"]'); await r.click('a[href="#comparar-1"]'); await r.waitForSelector('#cmp-a'); t('comparar: desde la ficha llega con el Pokémon elegido', await r.inputValue('#cmp-a') === 'Bulbasaur');
     await r.goto(BASE + 'index.html#rarezas-sv3pt5'); await r.waitForSelector('.barras-rar'); t('rarezas: 151 suma 207 cartas en las barras', (await r.locator('.br-n').allTextContents()).reduce((a, x) => a + +x, 0) === 207);
     t('rarezas: 8 símbolos con fuente', await r.locator('.simbolos li').count() === 8 && await r.locator('a[href*="Rarity_(TCG)"]').count() === 1);
     await r.goto(BASE + 'index.html#coleccion-sv3pt5'); await r.waitForSelector('a[href="#rarezas-sv3pt5"]'); t('colección: enlaza sus rarezas', true);
@@ -116,6 +231,34 @@ async function revisar(p) {
     t('productos: la Elite Trainer Box trae 9 sobres (fuente oficial)', (await r.textContent('main')).includes('9 sobres de Escarlata y Púrpura'));
     await r.goto(BASE + 'index.html#pokemon-25'); await r.waitForSelector('h1:text("Pikachu")');
     t('formas con nombre legible (sin claves internas)', !/pikachu-[a-z]/.test(await r.textContent('main')) && (await r.textContent('main')).includes('Pikachu Gigamax'));
+    { const n0 = await r.locator('#cartas .hueco').count(); const tot = +(await r.textContent('#h-cartas + p')).match(/\d+/)[0];
+      t('Pikachu: cartas de a 24 (no las 200 juntas)', n0 === 24 && tot > 200, n0 + '/' + tot);
+      await r.click('[data-accion="cartas-mas"]'); t('Pikachu: «Ver más» suma 24', await r.locator('#cartas .hueco').count() === 48);
+      t('Pikachu: el foco queda en la primera carta nueva', await r.evaluate(() => document.activeElement === document.querySelectorAll('#cartas .hueco a')[24]));
+      const anios = await r.locator('#cartas h3').allTextContents(); t('Pikachu: más nuevas primero', +anios[0] >= +anios[anios.length - 1]); }
+    await r.goto(BASE + 'index.html#inicio'); await r.reload(); await r.waitForSelector('.hola'); await r.waitForTimeout(300);
+    t('inicio: no baja el índice de cartas (carga liviana)', !(await r.evaluate(() => performance.getEntriesByType('resource').some(x => x.name.includes('indice-cartas.json')))));
+    await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'si'); await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('#lista .esp img');
+    t('ahorro de datos: listas con imágenes chicas', (await r.getAttribute('#lista .esp img', 'src')).endsWith('/sprites/pokemon/1.png'));
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('.ficha-cab img'); t('ahorro de datos: la ficha mantiene la ilustración grande', (await r.getAttribute('.ficha-cab img', 'src')).includes('official-artwork'));
+    await r.goto(BASE + 'index.html#mas'); await r.selectOption('#aj-ahorro', 'auto');
+    { const g = await b.newContext({ viewport: { width: 390, height: 844 } }); const gp = await g.newPage(); await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia');
+      t('guía: abierta la primera vez', (await gp.getAttribute('details.guia', 'open')) !== null);
+      await gp.goto(BASE + 'index.html#inicio'); await gp.waitForSelector('.hola'); t('inicio: saludo corto «¿Qué exploramos hoy?»', (await gp.textContent('.hola h2')).includes('¿Qué exploramos hoy?'));
+      await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia'); t('guía: cerrada desde la segunda visita', (await gp.getAttribute('details.guia', 'open')) === null);
+      await gp.click('details.guia summary'); await gp.goto(BASE + 'index.html#inicio'); await gp.goto(BASE + 'index.html#historia'); await gp.waitForSelector('details.guia');
+      t('guía: si el chico la abre, queda abierta', (await gp.getAttribute('details.guia', 'open')) !== null);
+      await gp.goto(BASE + 'index.html#inicio'); await gp.waitForSelector('.hola'); t('inicio: sin «★ destacada» repetido', await gp.locator('main .estrella').count() === 0);
+      await gp.goto(BASE + 'index.html#album'); await gp.waitForSelector('#h-marcar'); t('Mi colección vacía: primero la explicación', await gp.evaluate(() => { const m = document.querySelector('#h-marcar'), c = document.querySelector('.cifras'); return !!(m.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+      await gp.goto(BASE + 'index.html#carta-base1-58'); await gp.waitForSelector('[data-copias="1"]'); await gp.click('[data-copias="1"]');
+      await gp.goto(BASE + 'index.html#album'); await gp.waitForSelector('#h-marcar'); t('Mi colección con cartas: primero el resumen', await gp.evaluate(() => { const m = document.querySelector('#h-marcar'), c = document.querySelector('.cifras'); return !!(c.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING); }));
+      await g.close(); }
+    await r.goto(BASE + 'index.html#pokedex'); await r.waitForSelector('#buscar'); await r.fill('#buscar', 'picachu'); await r.waitForSelector('.sugerencias');
+    t('Pokédex: «picachu» sugiere Pikachu', await r.locator('.sugerencias a[href="#pokemon-25"]').count() === 1);
+    await r.fill('#buscar', ''); await r.click('[data-gen="1"]'); await r.waitForFunction(() => /Kanto/.test(document.querySelector('#cuenta').textContent));
+    t('Pokédex: la cuenta dice «151 Pokémon de Kanto»', (await r.textContent('#cuenta')) === '151 Pokémon de Kanto', await r.textContent('#cuenta'));
+    await r.click('#limpiar-filtros'); t('Pokédex: «Limpiar filtros» vuelve a los 1.025', (await r.textContent('#cuenta')) === '1.025 Pokémon' && await r.locator('#limpiar-filtros').isHidden());
+    await r.fill('#buscar', ''); await r.click('[data-accion="sorpresa"]'); await r.waitForSelector('.ficha-cab'); t('Pokédex: «Pokémon sorpresa» abre una ficha', /^#pokemon-\d+$/.test(await r.evaluate(() => location.hash)));
     await r.goto(BASE + 'index.html#jugar'); await r.waitForSelector('details.guia'); t('Jugar TCG explica qué quiere decir TCG', (await r.textContent('details.guia')).includes('juego de cartas coleccionables'));
     await r.goto(BASE + 'index.html#jugar-libre'); await r.waitForSelector('[data-mazo]'); await r.click('[data-mazo="agua"]'); await r.locator('[data-prep]').first().click(); await r.click('[data-libre="empezar"]'); await r.waitForSelector('.mesa');
     if (await r.locator('.ataques-info').count()) { await r.click('.ataques-info summary'); t('partida libre: explica qué hace cada ataque', (await r.textContent('.ataques-info')).includes('cuesta')); } else t('partida libre: explica qué hace cada ataque', false, 'sin panel de ataques');
@@ -156,9 +299,11 @@ async function revisar(p) {
   await p.goto(BASE + 'index.html#pokedex'); await p.waitForSelector('body[data-listo]');
   await p.fill('#buscar', 'gengar'); t('búsqueda por nombre', (await p.textContent('#cuenta')) === '1 Pokémon');
   await p.fill('#buscar', '094'); t('búsqueda por número', await p.locator('#lista .esp').count() === 1);
-  await p.fill('#buscar', ''); await p.click('[data-gen="1"]'); await p.click('[data-tipo="8"]'); t('filtro gen I + Fantasma = 3', (await p.textContent('#cuenta')) === '3 Pokémon');
+  await p.fill('#buscar', ''); await p.click('[data-gen="1"]'); await p.click('[data-tipo="8"]'); t('filtro gen I + Fantasma = 3', (await p.textContent('#cuenta')) === '3 Pokémon de tipo Fantasma de Kanto');
   await p.click('#lista a[href="#pokemon-94"]'); await p.waitForSelector('h1:text("Gengar")');
   t('ficha Gengar: cadena', (await p.locator('.evo a b').allTextContents()).join('>') === 'Gastly>Haunter>Gengar');
+  t('ficha Gengar: cartas más nuevas primero', (await p.getAttribute('[data-cartas-orden="nuevas"]', 'aria-pressed')) === 'true');
+  await p.click('[data-cartas-orden="antiguas"]'); await p.waitForSelector('[data-cartas-orden="antiguas"][aria-pressed="true"]');
   await p.click('a[href="#carta-base3-5"]'); await p.waitForSelector('h1:text("Gengar")'); t('Gengar → Fossil 5/62', (await p.textContent('.etq')).includes('5 de 62'));
   t('migas muestran Gengar', (await p.textContent('.migas')).includes('Gengar'));
   await p.click('[data-copias="1"]'); await p.click('[data-copias="1"]'); t('2 copias = repetida', (await p.textContent('#copias-txt')).includes('repetida'));
@@ -172,12 +317,17 @@ async function revisar(p) {
   await p.click('[data-modo="base"]'); t('modalidad base 165', (await p.textContent('#prog-texto')).includes('de 165'));
   await p.click('[data-ver="faltan"]'); t('filtro me faltan', await p.locator('#album .hueco').count() === 90);
   await p.click('.lista-esp, a.chip[href="#pokemon-4"]').catch(() => {}); await p.goto(BASE + 'index.html#coleccion-sv3pt5'); await p.click('a.chip[href="#pokemon-4"]'); await p.waitForSelector('h1:text("Charmander")');
-  t('151 → Charmander → sus cartas', await p.locator('#cartas .hueco').count() > 30);
+  t('151 → Charmander → sus cartas', await p.locator('#cartas .hueco').count() === 24 && +(await p.textContent('#h-cartas + p')).match(/\d+/)[0] > 30);
   await p.reload(); await p.waitForSelector('body[data-listo]'); await p.goto(BASE + 'index.html#album'); await p.waitForSelector('h1:text("Mi colección")');
   t('álbum persiste tras recargar', (await p.textContent('.cifra b')).trim() === '76');
   await p.goto(BASE + 'index.html#mas'); await p.selectOption('#aj-tema', 'dark'); t('tema oscuro', (await p.getAttribute('html', 'data-theme')) === 'dark');
   await p.addScriptTag({ content: axe }); const axd = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2aa'] })).violations.map(x => x.id)); t('axe en tema oscuro', !axd.length, axd.join());
   await p.screenshot({ path: `${CAPS}/390x844-mas-oscuro.png` });
+  { const oc = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', serviceWorkers: 'block' }); const op = await oc.newPage();
+    for (const v of VISTAS) { await op.goto(BASE + 'index.html#' + v); await op.waitForSelector('body[data-listo]'); await op.waitForTimeout(150); await op.addScriptTag({ content: axe });
+      const ax = await op.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map(x => x.id + '(' + x.nodes.length + '):' + x.nodes[0].target)); t('tema oscuro del sistema #' + v + ' axe', !ax.length, ax.join()); }
+    await oc.close(); }
+
   await p.selectOption('#aj-tema', 'auto');
   await p.goto(BASE + 'index.html#inicio'); await p.reload(); await p.waitForSelector('body[data-listo]'); await p.keyboard.press('Tab'); t('enlace saltar al contenido con teclado', (await p.evaluate(() => document.activeElement.className)) === 'saltar');
   await p.keyboard.press('Enter'); t('saltar lleva al contenido sin cambiar de página', (await p.evaluate(() => document.activeElement.id + location.hash)) === 'main#inicio');
@@ -216,6 +366,22 @@ async function revisar(p) {
   const man = await q.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).display);
   t('manifest instalable (standalone)', man === 'standalone');
   await q.goto(BASE + 'iq/index.html').catch(() => {}); await q.waitForTimeout(1500); t('sin conexión: IQ Bruno', await q.locator('.volver-bruni').count() === 1);
+  { const pc = await b.newPage({ viewport: { width: 390, height: 844 } }); await pc.goto(BASE + 'index.html#carta-base1-58'); await pc.waitForSelector('#h-bruni');
+    const tb = await pc.textContent('#h-bruni + p'); t('carta: Bruni cuenta colección, año, tipos y rareza', /colección Base, que salió en 1999.*tipo Rayo.*tipo Eléctrico.*Común/.test(tb), tb);
+    t('carta: subtipo en español (Básico)', (await pc.textContent('header.pila')).includes('Básico')); await pc.close(); }
+  // Escáner: con el lector reemplazado por uno fijo (Pikachu Base 58), el resultado dice colección, año y tipos.
+  for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) {
+    const pe = await b.newPage({ viewport: { width: w, height: h } });
+    await pe.route('**/escaner/escaner.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.BruniEscaner={assessQuality:()=>({verdict:'ok',checks:[]}),readCard:async()=>({text:'Pikachu 58/102'}),identificarLocal:(t,cat)=>({confianza:'alta',candidatas:[{carta:cat.find(c=>c.id==='base1-58')}]})};" }));
+    await pe.goto(BASE + 'index.html#escanear'); await pe.waitForSelector('#foto-galeria', { state: 'attached' });
+    await pe.setInputFiles('#foto-galeria', require('path').join(__dirname, '..', 'src', 'iconos', 'icono-192.png'));
+    await pe.waitForSelector('.esc-datos', { timeout: 60000 }); const tx = await pe.textContent('.esc-datos');
+    t(w + ' escáner: dice colección y año', tx.includes('Base') && tx.includes('1999'), tx);
+    t(w + ' escáner: dice tipo de la carta y del Pokémon', tx.includes('Rayo') && tx.includes('Eléctrico'), tx);
+    t(w + ' escáner: «Escuchar» lo lee en voz alta', /colección Base, que salió en 1999.*tipo Rayo.*tipo Eléctrico/.test(await pe.getAttribute('.esc-cand [data-accion="hablar"]', 'data-texto')));
+    const rv = await revisar(pe); t(w + ' escáner: sin desbordes ni textos cortados', !rv.over && !rv.cortados.length && !rv.sup.length, JSON.stringify(rv));
+    await pe.close();
+  }
   await c2.close(); await b.close();
   console.log(`${ok} de ${ok + mal} comprobaciones aprobadas`); fallas.slice(0, 60).forEach(f => console.log('FALLA', f));
   process.exit(mal ? 1 : 0);
