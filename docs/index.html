@@ -1206,7 +1206,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.10';
+const VERSION = '0.16.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1353,7 +1353,7 @@ V.inicio = () => {
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
   const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
-  <section class="hola heroe-aventura"><svg class="escena" aria-hidden="true"><use href="#esc-isla"/></svg>${fondoHeroe()}<span class="bruni-heroe">${bruniImg('hola', 'fetchpriority="high"')}</span><div class="txt nube"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}! <span>¿Qué exploramos hoy?</span></h2><p>Soy Bruni, tu guía. Elegí por dónde empezar.</p><a class="boton pri grande" href="${seguirExplorando()}">Seguí explorando <span aria-hidden="true">→</span></a></div></section>
+  <section class="hola heroe-aventura"><svg class="escena" aria-hidden="true"><use href="#esc-isla"/></svg>${fondoHeroe('inicio')}<span class="bruni-heroe">${bruniImg('hola', 'fetchpriority="high"')}</span><div class="txt nube"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}! <span>¿Qué exploramos hoy?</span></h2><p>Soy Bruni, tu guía. Elegí por dónde empezar.</p><a class="boton pri grande" href="${seguirExplorando()}">Seguí explorando <span aria-hidden="true">→</span></a></div></section>
   <nav class="areas mundo" aria-label="Áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
   ${seguir()}
   <section class="panel pila" aria-labelledby="h-rap"><h2 id="h-rap">Atajos</h2><div class="fila"><a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="${ENLACES.iq}">${icono('i-copa')}Jugar IQ Bruno</a><a class="boton" href="#tipos">Academia de tipos</a></div></section></div>
@@ -2680,21 +2680,23 @@ async function accionDesafio(b) {
 const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
-const fondoHeroe = f => f === 'cartas'
-  ? '<img class="escena-img" src="ilus/cartas-v.webp" alt="" decoding="async" style="object-position:center 88%">'
+// Fondos por área de la tanda 02 (elegidos por FAVIO el 19/12: solo fondos, Bruni actual). Sin fondo propio: la playa.
+const FONDOS = ['inicio', 'pokedex', 'cartas', 'album', 'historia', 'mapa', 'retos'];
+const fondoHeroe = f => FONDOS.includes(f)
+  ? `<picture><source media="(min-width:768px)" srcset="ilus/fondos/${f}-h.webp"><img class="escena-img" src="ilus/fondos/${f}-v.webp" alt="" decoding="async"></picture>`
   : '<picture><source media="(min-width:768px)" srcset="ilus/playa-h.webp"><img class="escena-img" src="ilus/playa-v.webp" alt="" decoding="async"></picture>';
 const bruniImg = (expr, extra = '') => `<img class="bruni-img" src="ilus/bruni-${expr}.webp" alt="" width="320" height="320" decoding="async" ${extra}>`;
 // Cada área principal abre con su paisaje ilustrado, Bruni y el título (el h1 se mueve adentro, no se duplica).
 const HEROES = {
-  pokedex: { esc: 'esc-bosque', c: 'rojo', b: 'explora', sub: 'Conocé, buscá y explorá los Pokémon.' },
+  pokedex: { esc: 'esc-bosque', f: 'pokedex', c: 'rojo', b: 'explora', sub: 'Conocé, buscá y explorá los Pokémon.' },
   colecciones: { esc: 'esc-isla', f: 'cartas', c: 'verde', b: 'sorpresa', sub: 'Todas las expansiones del juego de cartas.', soloSinArg: true },
-  album: { esc: 'esc-bosque', c: 'lila', b: 'lee', sub: 'Tus cartas, tu álbum y lo que te falta.' },
-  historia: { esc: 'esc-isla', c: 'cielo', b: 'lee', sub: 'Cómo nació Pokémon, contado paso a paso.', soloSinArg: true },
+  album: { esc: 'esc-bosque', f: 'album', c: 'lila', b: 'lee', sub: 'Tus cartas, tu álbum y lo que te falta.' },
+  historia: { esc: 'esc-isla', f: 'historia', c: 'cielo', b: 'lee', sub: 'Cómo nació Pokémon, contado paso a paso.', soloSinArg: true },
   academia: { esc: 'esc-bosque', c: 'azul', b: 'piensa', sub: 'Aprendé los tipos, las reglas y jugá con ayuda.' },
   jugar: { esc: 'esc-isla', f: 'cartas', c: 'naranja', b: 'festeja', sub: 'Partidas con Bruni, desafíos y modo familiar.', soloSinArg: true },
-  retos: { esc: 'esc-bosque', c: 'naranja', b: 'festeja', sub: 'Juegos para pensar, aprender y ganar diplomas.' },
-  mapa: { esc: 'esc-isla', c: 'menta', b: 'explora', sub: 'Elegí una estación: cada una enseña algo nuevo.' },
-  kanto: { esc: 'esc-bosque', c: 'lila', b: 'guino', sub: 'Los 151 Pokémon de Kanto y sus cartas.' },
+  retos: { esc: 'esc-bosque', f: 'retos', c: 'naranja', b: 'festeja', sub: 'Juegos para pensar, aprender y ganar diplomas.' },
+  mapa: { esc: 'esc-isla', f: 'mapa', c: 'menta', b: 'explora', sub: 'Elegí una estación: cada una enseña algo nuevo.' },
+  kanto: { esc: 'esc-bosque', f: 'album', c: 'lila', b: 'guino', sub: 'Los 151 Pokémon de Kanto y sus cartas.' },
   escanear: { esc: 'esc-isla', f: 'cartas', c: 'rojo', b: 'sorpresa', sub: 'Sacale una foto a tu carta y Bruni la busca.' }
 };
 function heroePagina(vista, arg, h1) {

@@ -1,9 +1,9 @@
 /* BRUNI Pokémon · service worker: funciona sin conexión.
    Núcleo precargado; colecciones e imágenes se guardan al usarlas (o con "Guardar todo"). */
-const VERSION = 'bruni-0.15.10';
+const VERSION = 'bruni-0.16.0';
 const NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'fuentes/fredoka.woff2', 'fuentes/nunito.woff2', 'iconos/icono-192.png', 'iconos/icono-512.png',
   'iq/index.html', 'datos/pokedex.json', 'datos/colecciones.json', 'datos/indice-cartas.json', 'datos/historia.json', 'datos/japon.json', 'datos/glosario.json',
-  ...['playa-h', 'playa-v', 'cartas-v', 'bruni-hola', 'bruni-piensa', 'bruni-sorpresa', 'bruni-festeja', 'bruni-guino', 'bruni-explora', 'bruni-lee', 'bruni-triste'].map(n => `ilus/${n}.webp`)];
+  ...['playa-h', 'playa-v', 'fondos/inicio-h', 'fondos/inicio-v', 'fondos/pokedex-v', 'bruni-hola', 'bruni-piensa', 'bruni-sorpresa', 'bruni-festeja', 'bruni-guino', 'bruni-explora', 'bruni-lee', 'bruni-triste'].map(n => `ilus/${n}.webp`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(NUCLEO)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bruni-') && !k.startsWith('bruni-datos') && k !== 'bruni-imagenes-v2' && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
