@@ -512,7 +512,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 @media (min-width:768px){.heroe-pagina{min-height:190px;padding:24px 28px}.heroe-pagina .bruni-heroe .lupi{width:120px;height:120px}}
 @media (max-width:359px){.heroe-pagina .bruni-heroe .lupi{width:64px;height:64px}}
 /* Navegación con íconos de colores (contraste ≥3:1 sobre blanco) */
-.nav a[href="#inicio"] svg{color:#C25E00}.nav a[href="#pokedex"] svg{color:#D33A3A}.nav a[href="#historia"] svg{color:#1C6FC4}.nav a[href="#colecciones"] svg{color:#2B8A3E}.nav a[href="#album"] svg{color:#6F4FE8}.nav a[href="#academia"] svg{color:#3B5BDB}.nav a[href="#jugar"] svg{color:#D9480F}
+.nav a[href="#inicio"] svg{color:#C25E00}.nav a[href="#pokedex"] svg{color:#D33A3A}.nav a[href="#historia"] svg{color:#1C6FC4}.nav a[href="#colecciones"] svg{color:#2B8A3E}.nav a[href="#album"] svg{color:#6F4FE8}.nav a[href="#retos"] svg{color:#B8860B}.nav a[href="#academia"] svg{color:#3B5BDB}.nav a[href="#jugar"] svg{color:#D9480F}
 .nav a[aria-current=page] svg{color:#1E2A44}
 :root[data-theme=dark] .nav a:not([aria-current]) svg{color:var(--suave)}
 /* Pokédex: tarjetas de dos columnas con el color del tipo */
@@ -637,6 +637,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .reto-ops{grid-template-columns:1fr}
 @media (min-width:480px){.reto-ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .reto-ops .prob-op{min-height:56px}
+.chip-ajustes{width:18px;height:18px;margin-left:6px;flex:none}
 </style>
 </head>
 <body>
@@ -701,7 +702,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 </defs></svg>
 <header class="barra"><div class="barra-in">
  <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#lupi"/></svg><span><b>BRUNI</b><small>Aprendé Pokémon jugando</small></span><span class="oculto">: ir al inicio</span></a>
- <a class="chip-usuario" href="#mas"><span class="av" id="inicial" aria-hidden="true">B</span><b id="apodo">Bruno</b><span class="oculto">: ajustes de perfil</span></a>
+ <a class="chip-usuario" href="#mas"><span class="av" id="inicial" aria-hidden="true">B</span><b id="apodo">Bruno</b><span class="oculto">: ajustes de perfil</span><svg class="chip-ajustes" aria-hidden="true"><use href="#i-mas"/></svg></a>
 </div></header>
 <div class="marco">
 <nav class="nav" aria-label="Secciones">
@@ -709,10 +710,11 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
  <a href="#pokedex"><svg aria-hidden="true"><use href="#i-dex"/></svg>Pokédex</a>
  <a class="ancho" href="#historia"><svg aria-hidden="true"><use href="#i-reloj"/></svg>Historia</a>
  <a href="#colecciones"><svg aria-hidden="true"><use href="#i-cols"/></svg>Cartas</a>
- <a href="#album"><svg aria-hidden="true"><use href="#i-album"/></svg>Mi colección</a>
+ <a href="#album"><svg aria-hidden="true"><use href="#i-album"/></svg>Álbum</a>
+ <a href="#retos"><svg aria-hidden="true"><use href="#i-copa"/></svg>Retos</a>
  <a class="ancho" href="#academia"><svg aria-hidden="true"><use href="#i-gorro"/></svg>Academia</a>
  <a class="ancho" href="#jugar"><svg aria-hidden="true"><use href="#i-jugar"/></svg>Jugar TCG</a>
- <a href="#mas"><svg aria-hidden="true"><use href="#i-mas"/></svg>Más</a>
+ <a class="ancho" href="#mas"><svg aria-hidden="true"><use href="#i-mas"/></svg>Más</a>
 </nav>
 <main id="main" tabindex="-1"><div class="cargando"><svg aria-hidden="true"><use href="#lupi"/></svg><p><b>Cargando la Pokédex…</b></p><p class="sub" id="progreso-carga">0 KB recibidos</p></div></main>
 </div>
@@ -1182,7 +1184,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.1';
+const VERSION = '0.15.2';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1469,7 +1471,7 @@ V.coleccion = async (arg) => {
   const especies = [...new Set(cartas.flatMap(c => c.dex))].sort((a, b) => a - b);
   const verif = e.verificacion.length ? `<ul class="verif">${e.verificacion.map(v => `<li><span class="etq ${v.coincide ? 'ok' : 'no'}">${v.coincide ? '✓ coincide' : '✗ no coincide'}</span> ${esc(v.campo)}: ${esc(v.fuente)}${v.informe != null ? ` (informe: ${esc(v.informe)})` : ''}</li>`).join('')}</ul>` : '<p class="peq sub">Sin segunda fuente todavía: dato de una sola fuente, pendiente de verificación cruzada.</p>';
   return `${migas()}<div class="pila">
-  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p></div></div>
+  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p>${e.latam ? `<p class="peq">En español de Latinoamérica: <b>${esc(e.latam.nombre)}</b> <span class="sub">(fuente: <a class="enlace-t" href="${esc(e.latam.url)}" rel="noopener" target="_blank">${esc(e.latam.fuente)}</a>)</span></p>` : ''}</div></div>
    <button type="button" class="boton pri ir-cartas" data-accion="ir-album">${icono('i-cols')}Ver las cartas</button>
    <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.total}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
    <details class="panel" ${adulto() ? 'open' : ''}><summary><b>Más datos de la colección</b></summary><div class="cifras" style="margin-top:12px"><div class="cifra"><b>${e.pokemon}</b><span>cartas de Pokémon</span></div><div class="cifra"><b>${e.entrenador}</b><span>de Entrenador</span></div><div class="cifra"><b>${e.energia}</b><span>de Energía</span></div><div class="cifra"><b>${e.holo ?? '—'}</b><span>${e.holo ? 'holográficas' : 'holográficas: sin dato'}</span></div></div>
@@ -1792,7 +1794,7 @@ function explicarProb() {
 }
 V.probable = async () => {
   const mejor = (estado.aj.probable || {}).mejor || 0;
-  if (!Prob.ronda) return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>¿Probable o imposible?</h1>${guia('probable')}
+  if (!Prob.ronda) return `<div class="pila"><nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav><h1>¿Probable o imposible?</h1>${guia('probable')}
    <section class="panel pila prob-intro"><div class="fila cap-cab">${icono('lupi', 'class="lupi-chico"')}<h2>Bruni tiene una bolsa de fichas</h2></div>
     <p>Bruni mete la mano en la bolsa <b>sin mirar</b> y saca una ficha. Vos tenés que adivinar si el color que te dice puede salir.</p>
     <div class="prob-escala">${RESP_PROB.map(([k, t], i) => `<div class="prob-paso p${i}"><b>${t}</b><span>${['No puede salir nunca', 'Puede salir, pero cuesta', 'Sale casi siempre', 'Sale siempre'][i]}</span></div>`).join('')}</div>
@@ -1801,10 +1803,10 @@ V.probable = async () => {
   if (Prob.ronda > RONDAS_PROB) {
     const a = Prob.aciertos; return `<div class="pila"><h1>¡Terminaste!</h1><section class="panel pila prob-fin" id="prob-panel" tabindex="-1">${icono('lupi', 'class="lupi-chico"')}
      <p class="prob-num"><b>${a}</b> de ${RONDAS_PROB}</p><p>${a === RONDAS_PROB ? '¡Perfecto! Sos un experto en probabilidades.' : a >= 6 ? '¡Muy bien! Ya sabés distinguir lo probable de lo imposible.' : 'Bien hecho. Jugá otra vez y vas a ver que cada vez te sale mejor.'}</p>
-     <div class="fila"><button type="button" class="boton pri" data-prob="empezar">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+     <div class="fila"><button type="button" class="boton pri" data-prob="empezar">Jugar otra vez</button><a class="boton" href="#retos">Volver a Retos</a></div></section></div>`;
   }
   const f = Prob.buscada; const r = Prob.resp;
-  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>¿Probable o imposible?</h1>
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav><h1>¿Probable o imposible?</h1>
   <section class="panel pila" id="prob-panel" tabindex="-1" aria-labelledby="prob-preg">
    <div class="fila prob-cab"><span class="etq">Ronda ${Prob.ronda} de ${RONDAS_PROB}</span><span class="etq ok">Aciertos: ${Prob.aciertos}</span></div>
    <div class="bolsa" role="img" aria-label="La bolsa tiene ${Prob.bolsa.length} fichas: ${contarBolsa(Prob.bolsa)}">${Prob.bolsa.map(x => fichaHTML(x, Prob.sacada === x ? '' : '')).join('')}</div>
@@ -1854,7 +1856,7 @@ function armarDet() {
 function cadenaTexto(e) { return M.cadenaEvolutiva(e, D.pokedex.especies).map(et => et.map(x => x.nombre).join(' o ')).join(' → '); }
 V.detective = async () => {
   const mejor = (estado.aj.detective || {}).mejor || 0;
-  const volver = `<nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav>`;
+  const volver = `<nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav>`;
   if (!Det.ronda) return `<div class="pila">${volver}<h1>Detective de evoluciones</h1>${guia('detective')}
    <section class="panel pila det-intro"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('piensa')}</span><h2>Bruni encontró pistas</h2></div>
     <p>Muchos Pokémon cambian de forma cuando crecen: eso se llama <b>evolucionar</b>. Mirá el Pokémon y descubrí en qué se convierte o de quién viene.</p>
@@ -1864,7 +1866,7 @@ V.detective = async () => {
   if (Det.ronda > RONDAS_DET) {
     const a = Det.aciertos; return `<div class="pila"><h1>¡Caso resuelto!</h1><section class="panel pila det-fin" id="det-panel" tabindex="-1"><span class="det-bruni">${bruniImg(a >= 6 ? 'festeja' : 'guino')}</span>
      <p class="prob-num"><b>${a}</b> de ${RONDAS_DET}</p><p>${a === RONDAS_DET ? '¡Perfecto! Sos un gran detective de evoluciones.' : a >= 6 ? '¡Muy bien! Conocés muchas evoluciones.' : 'Bien hecho. Cada vez que juegues vas a descubrir evoluciones nuevas.'}</p>
-     <div class="fila"><button type="button" class="boton pri" data-det="${Det.zona}">Jugar otra vez</button><button type="button" class="boton" data-det="menu">Elegir otro modo</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+     <div class="fila"><button type="button" class="boton pri" data-det="${Det.zona}">Jugar otra vez</button><button type="button" class="boton" data-det="menu">Elegir otro modo</button><a class="boton" href="#retos">Volver a Retos</a></div></section></div>`;
   }
   if (Det.preg.tipo === 'orden') {
     const { fam, ops, elegidos } = Det.preg; const r = Det.resp; const bien = r === 1;
@@ -1975,7 +1977,7 @@ function armarPis() {
 }
 V.pistas = async () => {
   const mejor = (estado.aj.pistas || {}).mejor || 0;
-  const volver = `<nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav>`;
+  const volver = `<nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav>`;
   if (!Pis.ronda) return `<div class="pila">${volver}<h1>Dos pistas, un Pokémon</h1>${guia('pistas')}
    <section class="panel pila"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('explora')}</span><h2>Bruni esconde un Pokémon</h2></div>
     <p>Bruni te da una pista: <b>de qué región es</b>. Si necesitás ayuda, pedile la segunda pista: <b>de qué tipo es</b>. Con las dos pistas, solo uno de los tres Pokémon cumple todo.</p>
@@ -1983,7 +1985,7 @@ V.pistas = async () => {
   if (Pis.ronda > RONDAS_PIS) {
     const a = Pis.aciertos; return `<div class="pila"><h1>¡Lo encontraste!</h1><section class="panel pila pis-fin" id="pis-panel" tabindex="-1"><span class="det-bruni">${bruniImg(a >= 6 ? 'festeja' : 'guino')}</span>
      <p class="prob-num"><b>${a}</b> de ${RONDAS_PIS}</p><p>${Pis.conUna ? `Adivinaste ${Pis.conUna} con una sola pista. ` : ''}${a === RONDAS_PIS ? '¡Perfecto! Sos un gran explorador de regiones y tipos.' : a >= 6 ? '¡Muy bien! Ya conocés muchas regiones y tipos.' : 'Bien hecho. Cada vez que juegues vas a conocer más Pokémon.'}</p>
-     <div class="fila"><button type="button" class="boton pri" data-pis="empezar">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+     <div class="fila"><button type="button" class="boton pri" data-pis="empezar">Jugar otra vez</button><a class="boton" href="#retos">Volver a Retos</a></div></section></div>`;
   }
   const { ok, tipo, ops } = Pis.preg; const r = Pis.resp; const g = D.pokedex.generaciones[ok.gen - 1];
   const tn = D.tiposNombre[tipo - 1];
@@ -2031,7 +2033,7 @@ function diplomasGanados() {
 }
 V.diplomas = async () => {
   await extra('historia'); const g = diplomasGanados(); const n = DIPLOMAS.filter(d => g[d.id]).length;
-  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>Mis diplomas</h1>${guia('diplomas')}
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav><h1>Mis diplomas</h1>${guia('diplomas')}
   <p class="sub"><b>${n} de ${DIPLOMAS.length}</b> diplomas ganados. Cada diploma se gana aprendiendo un tema, a tu ritmo y sin compras.</p>
   <ul class="dip-lista sin-vineta">${DIPLOMAS.map(d => { const v = Math.min(d.v(), d.de()), de = d.de(), ok = !!g[d.id];
     return `<li class="dip mundo-${d.c} ${ok ? 'ganado' : ''}"><svg class="ilu" aria-hidden="true"><use href="#${d.ilu}"/></svg><div class="pila"><h2>${esc(d.t)}${ok ? ' <span class="etq ok">¡Ganado!</span>' : ''}</h2><p class="peq">${esc(d.s)}</p>
@@ -2086,6 +2088,25 @@ async function accionReto(b) {
   $('#main').innerHTML = await V.descubrimientos();
   const foco = d.retoR ? document.querySelector('.prob-expl') : $('#reto-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.retoR }); }
 }
+
+/* ---------- Retos: todos los juegos para pensar en un solo lugar (barra inferior) ---------- */
+V.retos = async () => {
+  const dip = Object.keys(estado.aj.diplomas || {}).length; const mejor = k => (estado.aj[k] || {}).mejor;
+  const des = (estado.aj.desafios || []).length;
+  return `<div class="pila"><h1>Retos</h1>${guia('retos')}
+  <div class="mosaico">
+   <a class="loseta l3" href="${ENLACES.iq}">${icono('i-copa')}<div><b>IQ Bruno</b><span>Preguntas sobre Pokémon, con medallas y repaso</span></div></a>
+   <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>¿En qué evoluciona? y ordenar familias${mejor('detective') ? ` · tu mejor: ${mejor('detective')} de ${RONDAS_DET}` : ''}</span></div></a>
+   <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Con la región y el tipo${mejor('pistas') ? ` · tu mejor: ${mejor('pistas')} de ${RONDAS_PIS}` : ''}</span></div></a>
+   <a class="loseta l5" href="#probable">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Fichas de colores${mejor('probable') ? ` · tu mejor: ${mejor('probable')} de ${RONDAS_PROB}` : ''}</span></div></a>
+   <a class="loseta l6" href="#comparar">${icono('i-tipos')}<div><b>Comparar Pokémon</b><span>¿Quién es más alto? ¿Quién pesa más?</span></div></a>
+   <a class="loseta l1" href="#descubrimientos">${icono('i-dex')}<div><b>Mis descubrimientos</b><span>Reto corto con los Pokémon que viste</span></div></a>
+   <a class="loseta l2" href="#jugar-desafio">${icono('i-jugar')}<div><b>Desafíos del juego de cartas</b><span>${des} de ${DESAFIOS.length} resueltos</span></div></a>
+   <a class="loseta l3" href="#diplomas">${icono('i-copa')}<div><b>Mis diplomas</b><span>${dip} de ${DIPLOMAS.length} ganados</span></div></a>
+   <a class="loseta l4" href="#mapa">${icono('i-reloj')}<div><b>Mapa de aventura</b><span>Las estaciones para aprender paso a paso</span></div></a>
+  </div>
+  <p class="peq sub">Sin apuros, sin rachas y sin compras: jugá cuando quieras.</p></div>`;
+};
 
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
@@ -2194,6 +2215,7 @@ const GUIAS = {
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
   comparar: ['Escribí el nombre o el número de dos Pokémon.', 'Tocá «Comparar» y Bruni te muestra cuál es más alto, cuál pesa más y qué tipos tienen ventaja.', 'También podés pedirle dos Pokémon sorpresa.'],
+  retos: ['Elegí un juego: todos enseñan algo de Pokémon.', 'Podés jugar las veces que quieras y no perdés nada si fallás.', 'Cuando aprendés un tema completo, ganás un diploma.'],
   descubrimientos: ['Cada Pokémon cuya ficha abrís queda guardado acá.', 'Cuando tengas 3 o más, podés hacer un reto corto para ver si te acordás de sus tipos.', 'El reto es voluntario: no hay rachas ni se pierden puntos.'],
   diplomas: ['Cada diploma es de un tema: la historia, las evoluciones, las regiones, el juego de cartas y más.', 'La barra muestra cuánto te falta. Tocá «Practicar» para ir al juego del tema.', 'Cuando ganás uno, podés verlo e imprimirlo.'],
   pistas: ['Bruni esconde un Pokémon y te dice de qué región es.', 'Si querés, pedile la segunda pista: uno de sus tipos.', 'Elegí entre tres Pokémon: con las dos pistas, solo uno cumple todo.'],
@@ -2554,7 +2576,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', pistas: 'academia', diplomas: 'academia', diploma: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', comparar: 'pokedex', descubrimientos: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'
@@ -2569,6 +2591,7 @@ const HEROES = {
   historia: { esc: 'esc-isla', c: 'cielo', b: 'lee', sub: 'Cómo nació Pokémon, contado paso a paso.', soloSinArg: true },
   academia: { esc: 'esc-bosque', c: 'azul', b: 'piensa', sub: 'Aprendé los tipos, las reglas y jugá con ayuda.' },
   jugar: { esc: 'esc-isla', f: 'cartas', c: 'naranja', b: 'festeja', sub: 'Partidas con Bruni, desafíos y modo familiar.', soloSinArg: true },
+  retos: { esc: 'esc-bosque', c: 'naranja', b: 'festeja', sub: 'Juegos para pensar, aprender y ganar diplomas.' },
   mapa: { esc: 'esc-isla', c: 'menta', b: 'explora', sub: 'Elegí una estación: cada una enseña algo nuevo.' },
   kanto: { esc: 'esc-bosque', c: 'lila', b: 'guino', sub: 'Los 151 Pokémon de Kanto y sus cartas.' },
   escanear: { esc: 'esc-isla', f: 'cartas', c: 'rojo', b: 'sorpresa', sub: 'Sacale una foto a tu carta y Bruni la busca.' }

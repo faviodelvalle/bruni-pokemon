@@ -496,7 +496,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 @media (min-width:768px){.heroe-pagina{min-height:190px;padding:24px 28px}.heroe-pagina .bruni-heroe .lupi{width:120px;height:120px}}
 @media (max-width:359px){.heroe-pagina .bruni-heroe .lupi{width:64px;height:64px}}
 /* Navegación con íconos de colores (contraste ≥3:1 sobre blanco) */
-.nav a[href="#inicio"] svg{color:#C25E00}.nav a[href="#pokedex"] svg{color:#D33A3A}.nav a[href="#historia"] svg{color:#1C6FC4}.nav a[href="#colecciones"] svg{color:#2B8A3E}.nav a[href="#album"] svg{color:#6F4FE8}.nav a[href="#academia"] svg{color:#3B5BDB}.nav a[href="#jugar"] svg{color:#D9480F}
+.nav a[href="#inicio"] svg{color:#C25E00}.nav a[href="#pokedex"] svg{color:#D33A3A}.nav a[href="#historia"] svg{color:#1C6FC4}.nav a[href="#colecciones"] svg{color:#2B8A3E}.nav a[href="#album"] svg{color:#6F4FE8}.nav a[href="#retos"] svg{color:#B8860B}.nav a[href="#academia"] svg{color:#3B5BDB}.nav a[href="#jugar"] svg{color:#D9480F}
 .nav a[aria-current=page] svg{color:#1E2A44}
 :root[data-theme=dark] .nav a:not([aria-current]) svg{color:var(--suave)}
 /* Pokédex: tarjetas de dos columnas con el color del tipo */
@@ -621,3 +621,4 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .reto-ops{grid-template-columns:1fr}
 @media (min-width:480px){.reto-ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .reto-ops .prob-op{min-height:56px}
+.chip-ajustes{width:18px;height:18px;margin-left:6px;flex:none}

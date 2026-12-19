@@ -43,7 +43,7 @@ Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de 
 - `docs/`: el sitio publicado (GitHub Pages, rama `main`, carpeta `/docs`).
 - `src/`: código de la app (`app.js` interfaz, `modelo.js` lógica, `sw.js` funcionamiento sin conexión).
 - `datos/`: Pokédex, colecciones y cartas; `historia.json` (fuentes, origen, hitos, generaciones, verificación) y `japon.json` (expansiones japonesas con procedencia).
-- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX), `nombrar_formas.py` (nombres legibles de formas alternativas) y `construir.py` (arma el sitio).
+- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX), `nombrar_formas.py` (nombres legibles de formas alternativas), `nombres_latam.py` (nombres de las expansiones en español de Latinoamérica, solo los comprobados) y `construir.py` (arma el sitio).
 - `pruebas/`: pruebas del modelo y de la interfaz (Playwright + axe).
 
 ## Fuentes
