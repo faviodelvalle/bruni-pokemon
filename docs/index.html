@@ -590,6 +590,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .cmp-dice{background:#F4F0FF;border-radius:20px;padding:16px}.cmp-dice ul{margin:0;padding-left:1.2em}
 @media (max-width:479px){.cmp-tabla thead th:first-child{width:36%}.cmp-fotos{flex-wrap:nowrap;gap:6px}.cmp-foto .foto{width:96px;height:96px}}
 .cmp-tabla th[scope=row]{overflow-wrap:normal}
+.pis-lista{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:1.05rem}.pis-lista .tipo{vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1135,7 +1136,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.14.3';
+const VERSION = '0.14.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1701,6 +1702,7 @@ V.academia = async () => {
    <a class="loseta l4" href="#kanto">${icono('i-album')}<div><b>Álbum Pokémon 151</b><span>Completá los 151 Pokémon de Kanto</span></div></a>
    <a class="loseta l5" href="#probable">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir${(estado.aj.probable || {}).mejor ? ` · tu mejor: ${estado.aj.probable.mejor} de ${RONDAS_PROB}` : ''}</span></div></a>
    <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>Descubrí en qué evoluciona cada Pokémon${(estado.aj.detective || {}).mejor ? ` · tu mejor: ${estado.aj.detective.mejor} de ${RONDAS_DET}` : ''}</span></div></a>
+   <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Con la región y el tipo, descubrí qué Pokémon esconde Bruni${(estado.aj.pistas || {}).mejor ? ` · tu mejor: ${estado.aj.pistas.mejor} de ${RONDAS_PIS}` : ''}</span></div></a>
    <a class="loseta l1" href="#rarezas">${icono('i-cols')}<div><b>Rarezas de las cartas</b><span>Qué quiere decir cada símbolo y cuáles son las más difíciles</span></div></a>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
@@ -1880,6 +1882,59 @@ V.comparar = async (arg) => {
   </section></div>`;
 };
 
+/* ---------- Dos pistas, un Pokémon (pista de región y pista de tipo, de la Pokédex) ---------- */
+const RONDAS_PIS = 8;
+const Pis = { ronda: 0, aciertos: 0, conUna: 0, preg: null, resp: 0, pistas: 1 };
+function armarPis() {
+  const L = D.pokedex.especies;
+  for (let intento = 0; intento < 50; intento++) {
+    const ok = L[azar(L.length)]; const tipo = ok.tipos[azar(ok.tipos.length)];
+    const mismaRegion = L.filter(x => x.gen === ok.gen && !x.tipos.includes(tipo));
+    const mismoTipo = L.filter(x => x.gen !== ok.gen && x.tipos.includes(tipo));
+    if (!mismaRegion.length || !mismoTipo.length) continue;
+    Pis.preg = { ok, tipo, ops: mezclar([ok, mismaRegion[azar(mismaRegion.length)], mismoTipo[azar(mismoTipo.length)]]) }; Pis.resp = 0; Pis.pistas = 1; return;
+  }
+}
+V.pistas = async () => {
+  const mejor = (estado.aj.pistas || {}).mejor || 0;
+  const volver = `<nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav>`;
+  if (!Pis.ronda) return `<div class="pila">${volver}<h1>Dos pistas, un Pokémon</h1>${guia('pistas')}
+   <section class="panel pila"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('explora')}</span><h2>Bruni esconde un Pokémon</h2></div>
+    <p>Bruni te da una pista: <b>de qué región es</b>. Si necesitás ayuda, pedile la segunda pista: <b>de qué tipo es</b>. Con las dos pistas, solo uno de los tres Pokémon cumple todo.</p>
+    <button type="button" class="boton pri" data-pis="empezar">${icono('i-dado')}Empezar (${RONDAS_PIS} rondas)</button>${mejor ? `<p class="peq"><b>Tu mejor resultado:</b> ${mejor} de ${RONDAS_PIS}</p>` : ''}</section></div>`;
+  if (Pis.ronda > RONDAS_PIS) {
+    const a = Pis.aciertos; return `<div class="pila"><h1>¡Lo encontraste!</h1><section class="panel pila pis-fin" id="pis-panel" tabindex="-1"><span class="det-bruni">${bruniImg(a >= 6 ? 'festeja' : 'guino')}</span>
+     <p class="prob-num"><b>${a}</b> de ${RONDAS_PIS}</p><p>${Pis.conUna ? `Adivinaste ${Pis.conUna} con una sola pista. ` : ''}${a === RONDAS_PIS ? '¡Perfecto! Sos un gran explorador de regiones y tipos.' : a >= 6 ? '¡Muy bien! Ya conocés muchas regiones y tipos.' : 'Bien hecho. Cada vez que juegues vas a conocer más Pokémon.'}</p>
+     <div class="fila"><button type="button" class="boton pri" data-pis="empezar">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
+  }
+  const { ok, tipo, ops } = Pis.preg; const r = Pis.resp; const g = D.pokedex.generaciones[ok.gen - 1];
+  const tn = D.tiposNombre[tipo - 1];
+  return `<div class="pila">${volver}<h1>Dos pistas, un Pokémon</h1>
+  <section class="panel pila" id="pis-panel" tabindex="-1" aria-labelledby="pis-preg">
+   <div class="fila prob-cab"><span class="etq">Ronda ${Pis.ronda} de ${RONDAS_PIS}</span><span class="etq ok">Aciertos: ${Pis.aciertos}</span></div>
+   <h2 id="pis-preg" class="prob-preg">¿Qué Pokémon esconde Bruni?</h2>
+   <ol class="pis-lista"><li class="pis-pista"><b>Pista 1:</b> es de la región de <b>${esc(g.region)}</b> (generación ${ROMANO[ok.gen]}).</li>
+    ${Pis.pistas > 1 || r ? `<li class="pis-pista"><b>Pista 2:</b> tiene el tipo ${tipoChip(tipo)}.</li>` : ''}</ol>
+   ${Pis.pistas < 2 && !r ? `<div class="fila"><button type="button" class="boton" data-pis="pista">${icono('i-voz')}Pedir la segunda pista</button></div>` : ''}
+   <div class="det-ops" role="group" aria-label="Elegí tu respuesta">${ops.map(x => `<button type="button" class="boton det-op ${r ? (x.n === ok.n ? 'bien' : x.n === r ? 'mal' : '') : ''}" data-pis-r="${x.n}" ${r ? 'disabled' : ''} aria-pressed="${x.n === r}">${fotoEspecie(x, false)}<b>${esc(x.nombre)}</b></button>`).join('')}</div>
+   <div aria-live="polite" class="pila">${r ? `<p class="prob-expl"><b>${r === ok.n ? '¡Muy bien!' : 'Casi.'}</b> Era <b>${esc(ok.nombre)}</b>: es de ${esc(g.region)} y tiene el tipo ${esc(tn)}. ${ops.filter(x => x.n !== ok.n).map(x => x.gen === ok.gen ? `${esc(x.nombre)} también es de ${esc(g.region)}, pero no tiene el tipo ${esc(tn)}.` : `${esc(x.nombre)} tiene el tipo ${esc(tn)}, pero es de ${esc(D.pokedex.generaciones[x.gen - 1].region)}.`).join(' ')}</p>
+    <div class="fila"><a class="boton" href="#pokemon-${ok.n}">Ver la ficha de ${esc(ok.nombre)}</a><button type="button" class="boton pri" data-pis="siguiente">${Pis.ronda === RONDAS_PIS ? 'Ver resultado' : 'Siguiente ronda'}</button></div>` : ''}</div>
+  </section></div>`;
+};
+async function accionPis(b) {
+  const d = b.dataset;
+  if (d.pis === 'empezar') { Object.assign(Pis, { ronda: 1, aciertos: 0, conUna: 0 }); armarPis(); }
+  else if (d.pis === 'pista') Pis.pistas = 2;
+  else if (d.pisR && !Pis.resp) { Pis.resp = +d.pisR; if (Pis.resp === Pis.preg.ok.n) { Pis.aciertos++; if (Pis.pistas === 1) Pis.conUna++; } }
+  else if (d.pis === 'siguiente') {
+    Pis.ronda++;
+    if (Pis.ronda <= RONDAS_PIS) armarPis();
+    else { const p = estado.aj.pistas = estado.aj.pistas || { mejor: 0, jugadas: 0 }; p.jugadas++; p.mejor = Math.max(p.mejor, Pis.aciertos); guardar(); }
+  }
+  $('#main').innerHTML = await V.pistas();
+  const foco = d.pisR ? document.querySelector('.prob-expl') : d.pis === 'pista' ? document.querySelectorAll('.pis-pista')[1] : $('#pis-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.pisR }); }
+}
+
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
 const SIMBOLOS_RAREZA = [
@@ -1914,7 +1969,7 @@ V.rarezas = async (arg) => {
    <ul class="barras-rar sin-vineta">${lista.map(g => { const t = g.cartas.filter(tengo).length; return `<li><span class="br-nom"><b>${esc(g.r.es)}</b><span class="peq sub">Tenés ${t} de ${g.cartas.length}</span></span><span class="br-barra" role="img" aria-label="${g.cartas.length} cartas"><span style="width:${Math.max(4, g.cartas.length / max * 100)}%"></span></span><b class="br-n">${g.cartas.length}</b></li>`; }).join('')}</ul>
    <p class="peq sub">Contado carta por carta de Pokémon TCG Data. «Promocional» no es una rareza: son cartas que se consiguen en eventos o productos especiales.</p></section>
   ${dificiles.length ? `<section class="pila" aria-labelledby="h-dif"><h2 id="h-dif">Las más difíciles de ${esc(e.nombre)}</h2><p class="sub">Son las de rareza «${esc(top.find(g => g.r.nivel === nivelTop).r.es)}». Tocá una para verla grande.</p>
-   <div class="grilla-cartas">${dificiles.slice(0, 12).map(c => `<div class="hueco ${tengo(c) ? '' : 'falta'}"><a href="#carta-${encodeURIComponent(c.id)}">${cartaImg(c)}</a><span class="num">N.º ${esc(c.num)} · ${esc(c.nombre)}${tengo(c) ? ' · ✓ la tengo' : ''}</span></div>`).join('')}</div>
+   <div class="grilla-cartas">${dificiles.slice(0, 12).map(c => `<div class="hueco ${tengo(c) ? '' : 'falta'}"><a href="#carta-${encodeURIComponent(c.id)}">${cartaImg(c, false, true)}<span class="oculto">${esc(c.nombre)}, N.º ${esc(c.num)}</span></a><span class="num">N.º ${esc(c.num)} · ${esc(c.nombre)}${tengo(c) ? ' · ✓ la tengo' : ''}</span></div>`).join('')}</div>
    ${dificiles.length > 12 ? `<a class="boton" href="#coleccion-${esc(e.id)}">Ver las ${dificiles.length} en la colección</a>` : ''}</section>` : ''}
   <section class="panel pila"><h2>¿Cuántas salen en cada sobre?</h2><p>Las cartas más raras aparecen en pocos sobres, pero nadie sabe de antemano cuáles. Las cifras de «cuántas salen» que circulan en internet las calculan coleccionistas abriendo muchos sobres: no son datos oficiales, así que BRUNI no las muestra.</p>
    <a class="boton" href="#productos">Ver qué trae cada producto</a></section></div>`;
@@ -1987,6 +2042,7 @@ const GUIAS = {
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
   comparar: ['Escribí el nombre o el número de dos Pokémon.', 'Tocá «Comparar» y Bruni te muestra cuál es más alto, cuál pesa más y qué tipos tienen ventaja.', 'También podés pedirle dos Pokémon sorpresa.'],
+  pistas: ['Bruni esconde un Pokémon y te dice de qué región es.', 'Si querés, pedile la segunda pista: uno de sus tipos.', 'Elegí entre tres Pokémon: con las dos pistas, solo uno cumple todo.'],
   detective: ['Bruni te muestra un Pokémon.', 'Elegí en qué evoluciona o de quién viene, entre tres opciones.', 'Después de cada caso podés ver la familia completa y abrir su ficha.'],
   probable: ['Bruni saca una ficha de la bolsa sin mirar.', 'Mirá cuántas fichas hay de cada color y elegí: imposible, poco probable, muy probable o seguro.', 'Después podés pedirle a Bruni que saque una ficha de verdad.'],
   rarezas: ['Buscá el símbolo chiquito abajo de cada carta.', 'Elegí una colección para ver cuántas cartas hay de cada rareza.', 'Las barras cortas son las cartas más difíciles de conseguir.'],
@@ -2344,7 +2400,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', comparar: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', pistas: 'academia', comparar: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'
@@ -2411,6 +2467,7 @@ document.addEventListener('click', async ev => {
   if (d.des || d.desJ !== undefined) { await accionDesafio(b); return; }
   if (d.prob || d.probR) { await accionProb(b); return; }
   if (d.det || d.detR) { await accionDet(b); return; }
+  if (d.pis || d.pisR) { await accionPis(b); return; }
   if (d.leido) { const L = leidos(); const i = L.indexOf(d.leido); if (i < 0) L.push(d.leido); else L.splice(i, 1); guardar(); const y = scrollY; $('#main').innerHTML = await V.historia(''); scrollTo(0, y); const nb = document.querySelector(`[data-leido="${CSS.escape(d.leido)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.resp) { responder(b); return; }
   if (d.jugada) { jugar(d.jugada); return; }

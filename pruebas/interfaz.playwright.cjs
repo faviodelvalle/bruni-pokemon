@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'detective', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -110,6 +110,18 @@ async function revisar(p) {
       await r.click('[data-det="siguiente"]');
     }
     await r.waitForSelector('.det-fin'); t('detective: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('detective')) || '{}'); return !!(e.aj && e.aj.detective && e.aj.detective.jugadas === 1); }));
+    await r.goto(BASE + 'index.html#pistas'); await r.click('[data-pis="empezar"]');
+    for (let k = 0; k < 8; k++) {
+      await r.waitForSelector('[data-pis-r]'); t('pistas: ronda ' + (k + 1) + ' empieza con una sola pista', await r.locator('.pis-pista').count() === 1);
+      if (k % 2) { await r.click('[data-pis="pista"]'); t('pistas: la segunda pista aparece al pedirla', await r.locator('.pis-pista').count() === 2); }
+      await r.locator('[data-pis-r]').nth(k % 3).click(); await r.waitForSelector('.det-op.bien');
+      const reg = (await r.locator('.pis-pista').first().innerText()).match(/región de (.+) \(/)[1]; const tipoTx = (await r.locator('.pis-pista').nth(1).innerText()).replace(/.*tipo\s*/s, '').replace(/\.$/, '').trim();
+      const ok = +(await r.locator('.det-op.bien').getAttribute('data-pis-r')); const ops = await r.locator('[data-pis-r]').evaluateAll(b => b.map(x => +x.dataset.pisR));
+      const cumple = ops.filter(n => { const e = pdx.especies.find(x => x.n === n); return pdx.generaciones[e.gen - 1].region === reg && e.tipos.some(tt => tipoTx.endsWith(pdx.tipos.find(y => y.id === tt).nombre)); });
+      t('pistas: ronda ' + (k + 1) + ' solo la correcta cumple las dos pistas', cumple.length === 1 && cumple[0] === ok);
+      await r.click('[data-pis="siguiente"]');
+    }
+    await r.waitForSelector('.pis-fin'); t('pistas: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('"pistas"')) || '{}'); return !!(e.aj && e.aj.pistas && e.aj.pistas.jugadas === 1); }));
     await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
     t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');
     { const tx = await r.locator('.cmp-dice').innerText(); t('comparar: alturas y pesos de la Pokédex', tx.includes('Onix es unas 22 veces más alto que Pikachu') && tx.includes('Onix es unas 35 veces más pesado que Pikachu'));
