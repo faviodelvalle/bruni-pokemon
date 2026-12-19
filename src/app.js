@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.3';
+const VERSION = '0.15.4';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -582,6 +582,7 @@ V.academia = async () => {
    <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>Descubrí en qué evoluciona cada Pokémon${(estado.aj.detective || {}).mejor ? ` · tu mejor: ${estado.aj.detective.mejor} de ${RONDAS_DET}` : ''}</span></div></a>
    <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Con la región y el tipo, descubrí qué Pokémon esconde Bruni${(estado.aj.pistas || {}).mejor ? ` · tu mejor: ${estado.aj.pistas.mejor} de ${RONDAS_PIS}` : ''}</span></div></a>
    <a class="loseta l3" href="#diplomas">${icono('i-copa')}<div><b>Mis diplomas</b><span>Diplomas de explorador por cada tema que aprendés</span></div></a>
+   <a class="loseta l6" href="#glosario">${icono('i-lupa')}<div><b>Glosario de Bruni</b><span>60 palabras de Pokémon explicadas fácil</span></div></a>
    <a class="loseta l1" href="#rarezas">${icono('i-cols')}<div><b>Rarezas de las cartas</b><span>Qué quiere decir cada símbolo y cuáles son las más difíciles</span></div></a>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
@@ -932,6 +933,26 @@ V.retos = async () => {
   <p class="peq sub">Sin apuros, sin rachas y sin compras: jugá cuando quieras.</p></div>`;
 };
 
+/* ---------- Glosario: 60 palabras de Pokémon, con texto para chicos y para grandes ---------- */
+const normTxt = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+V.glosario = async () => {
+  const G = await extra('glosario'); const grande = estado.aj.modo === 'avanzado';
+  const fuente = f => f.url ? `<a class="enlace-t" href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.nombre)}</a>` : esc(f.nombre);
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>Glosario de Bruni</h1>${guia('glosario')}
+  <label class="pila cmp-campo"><span><b>Buscá una palabra</b></span><input id="glo-buscar" type="search" autocomplete="off" placeholder="Por ejemplo: evolución, energía, Premio"></label>
+  <p id="glo-cuenta" class="peq sub" aria-live="polite">${G.terminos.length} palabras</p>
+  ${G.grupos.map(g => `<section class="panel pila glo-grupo" aria-labelledby="glo-${normTxt(g).replace(/\W+/g, '-')}"><h2 id="glo-${normTxt(g).replace(/\W+/g, '-')}">${esc(g)}</h2><dl class="glo-lista">
+   ${G.terminos.filter(t => t.grupo === g).map(t => `<div class="glo-t" data-buscar="${esc(normTxt(t.termino + ' ' + t.chicos + ' ' + t.grandes))}"><dt>${esc(t.termino)}</dt><dd><p>${esc(t.chicos)}</p>
+    <details ${grande ? 'open' : ''}><summary>Para los grandes</summary><p>${esc(t.grandes)}</p><p class="peq sub">Referencia: ${t.fuentes.map(fuente).join(' · ')}</p></details></dd></div>`).join('')}</dl></section>`).join('')}
+  <p class="peq sub">${esc(G.nota)}</p></div>`;
+};
+function filtrarGlosario(q) {
+  const n = normTxt(q.trim()); let k = 0;
+  document.querySelectorAll('.glo-t').forEach(el => { const ok = !n || el.dataset.buscar.includes(n); el.hidden = !ok; if (ok) k++; });
+  document.querySelectorAll('.glo-grupo').forEach(s => { s.hidden = !s.querySelector('.glo-t:not([hidden])'); });
+  $('#glo-cuenta').textContent = k ? `${k} palabra${k === 1 ? '' : 's'}` : 'No encontramos esa palabra. Probá con otra.';
+}
+
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
 const SIMBOLOS_RAREZA = [
@@ -1039,6 +1060,7 @@ const GUIAS = {
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
   comparar: ['Escribí el nombre o el número de dos Pokémon.', 'Tocá «Comparar» y Bruni te muestra cuál es más alto, cuál pesa más y qué tipos tienen ventaja.', 'También podés pedirle dos Pokémon sorpresa.'],
+  glosario: ['Acá están las palabras que más se usan en Pokémon, explicadas fácil.', 'Escribí una palabra para encontrarla rápido.', 'Tocá «Para los grandes» si querés la explicación más completa.'],
   retos: ['Elegí un juego: todos enseñan algo de Pokémon.', 'Podés jugar las veces que quieras y no perdés nada si fallás.', 'Cuando aprendés un tema completo, ganás un diploma.'],
   descubrimientos: ['Cada Pokémon cuya ficha abrís queda guardado acá.', 'Cuando tengas 3 o más, podés hacer un reto corto para ver si te acordás de sus tipos.', 'El reto es voluntario: no hay rachas ni se pierden puntos.'],
   diplomas: ['Cada diploma es de un tema: la historia, las evoluciones, las regiones, el juego de cartas y más.', 'La barra muestra cuánto te falta. Tocá «Practicar» para ir al juego del tema.', 'Cuando ganás uno, podés verlo e imprimirlo.'],
@@ -1400,7 +1422,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', comparar: 'pokedex', descubrimientos: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'
@@ -1510,6 +1532,7 @@ document.addEventListener('click', async ev => {
 document.querySelector('.saltar').addEventListener('click', ev => { ev.preventDefault(); $('#main').focus(); });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'buscar') { filtro.texto = ev.target.value; filtro.mostrar = 60; pintarPokedex(); }
+  if (ev.target.id === 'glo-buscar') filtrarGlosario(ev.target.value);
 });
 document.addEventListener('change', async ev => {
   const t = ev.target;

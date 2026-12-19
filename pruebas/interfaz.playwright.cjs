@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'retos', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'pistas', 'diplomas', 'diploma-historia', 'descubrimientos', 'retos', 'glosario', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -153,6 +153,9 @@ async function revisar(p) {
       t('reto: termina y ofrece otro', await gp.locator('[data-reto="empezar"]').count() === 1);
       await g.close(); }
     await r.goto(BASE + 'index.html#pokemon-863'); await r.waitForSelector('#h-bruni'); t('evolución desde forma regional: Perrserker viene de Meowth de Galar', (await r.locator('#h-bruni + p').innerText()).includes('Evoluciona de Meowth de Galar') && (await r.locator('#h-evo ~ p.peq.sub').innerText()).includes('forma de Galar'));
+    await r.goto(BASE + 'index.html#glosario'); await r.waitForSelector('.glo-t'); t('glosario: 60 palabras en 4 grupos', await r.locator('.glo-t').count() === 60 && await r.locator('.glo-grupo').count() === 4);
+    await r.fill('#glo-buscar', 'energia'); t('glosario: busca sin tildes', await r.locator('.glo-t:not([hidden])').count() >= 1 && (await r.locator('.glo-t:not([hidden]) dt').first().innerText()).length > 0 && await r.locator('.glo-t:not([hidden])').count() < 60);
+    await r.fill('#glo-buscar', 'zzzz'); t('glosario: avisa si no encuentra', (await r.locator('#glo-cuenta').innerText()).includes('No encontramos'));
     await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
     t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');
     { const tx = await r.locator('.cmp-dice').innerText(); t('comparar: alturas y pesos de la Pokédex', tx.includes('Onix es unas 22 veces más alto que Pikachu') && tx.includes('Onix es unas 35 veces más pesado que Pikachu'));

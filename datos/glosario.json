@@ -1,0 +1,821 @@
+{
+ "version": "1.0.0",
+ "generado": "2026-12-19",
+ "nota": "Definiciones propias revisadas; las fuentes son de referencia.",
+ "grupos": [
+  "Pokémon y Pokédex",
+  "Batallas y videojuegos",
+  "Juego de cartas",
+  "En BRUNI"
+ ],
+ "terminos": [
+  {
+   "n": 1,
+   "termino": "Pokémon",
+   "chicos": "Es una criatura de este mundo imaginario.",
+   "grandes": "Especie ficticia identificada en una Pokédex; puede presentar varias formas.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "termino": "Pokédex",
+   "chicos": "Es una enciclopedia de Pokémon.",
+   "grandes": "Registro de especies, tipos y otros atributos.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "termino": "Número nacional",
+   "chicos": "Es el número que identifica a cada especie.",
+   "grandes": "Índice nacional independiente de la Pokédex regional.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "termino": "Tipo",
+   "chicos": "Te cuenta qué clase de Pokémon es.",
+   "grandes": "Categoría elemental que interviene en la eficacia de movimientos.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: tipos",
+     "url": "https://pokemondb.net/type"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "termino": "Tipo doble",
+   "chicos": "Es tener dos tipos juntos.",
+   "grandes": "Combinación de dos tipos que modifica resistencias y debilidades.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: tipos",
+     "url": "https://pokemondb.net/type"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "termino": "Debilidad",
+   "chicos": "Es algo que puede hacerle más daño.",
+   "grandes": "Relación de eficacia aumentada; JCC y videojuegos usan reglas distintas.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: tipos",
+     "url": "https://pokemondb.net/type"
+    },
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "termino": "Resistencia",
+   "chicos": "Es algo que le hace menos daño.",
+   "grandes": "Reducción de daño según sistema y reglas.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: tipos",
+     "url": "https://pokemondb.net/type"
+    },
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "termino": "Inmunidad",
+   "chicos": "Algunos movimientos no hacen daño a ciertos tipos.",
+   "grandes": "Multiplicador cero en el sistema de tipos del videojuego, salvo excepciones.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: tipos",
+     "url": "https://pokemondb.net/type"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "termino": "Evolución",
+   "chicos": "Es cuando un Pokémon cambia a otra especie.",
+   "grandes": "Transformación generalmente permanente a otra especie de la línea.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: evoluciones",
+     "url": "https://pokemondb.net/evolution/all"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "termino": "Nivel",
+   "chicos": "Muestra cuánto avanzó un Pokémon.",
+   "grandes": "Parámetro numérico de progreso en juegos principales.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "termino": "Piedra evolutiva",
+   "chicos": "Es un objeto que ayuda a evolucionar a algunos Pokémon.",
+   "grandes": "Objeto usado por determinadas especies para evolucionar.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: evoluciones",
+     "url": "https://pokemondb.net/evolution/all"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "termino": "Intercambio",
+   "chicos": "Es cambiar un Pokémon con otra persona.",
+   "grandes": "Transferencia; puede activar evoluciones según juego y condiciones.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: evoluciones",
+     "url": "https://pokemondb.net/evolution/all"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "termino": "Amistad",
+   "chicos": "Es el vínculo con tu Pokémon.",
+   "grandes": "Valor de relación que puede condicionar una evolución.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "PokémonDB: evoluciones",
+     "url": "https://pokemondb.net/evolution/all"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "termino": "Inicial",
+   "chicos": "Es un Pokémon que elegís al comenzar tu aventura.",
+   "grandes": "Uno de los compañeros iniciales ofrecidos en ciertos juegos.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "termino": "Región",
+   "chicos": "Es una zona del mundo Pokémon.",
+   "grandes": "Territorio ficticio con rutas, ciudades y Pokédex propias.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "termino": "Generación",
+   "chicos": "Es una etapa de los videojuegos Pokémon.",
+   "grandes": "Agrupación de títulos y nuevas especies/mecánicas de una época.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "termino": "Forma regional",
+   "chicos": "Es una versión adaptada a una región.",
+   "grandes": "Variante de una especie; puede cambiar tipo, aspecto y evolución.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "termino": "Forma alternativa",
+   "chicos": "Es otra apariencia del mismo Pokémon.",
+   "grandes": "Variante que no necesariamente es una especie nueva.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "termino": "Variocolor",
+   "chicos": "Es un Pokémon con un color especial.",
+   "grandes": "Variante cromática, no necesariamente más fuerte.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "termino": "Legendario",
+   "chicos": "Es un Pokémon especial de las historias.",
+   "grandes": "Categoría de especies con papel destacado en la ficción; no equivale a raro de TCG.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "termino": "Singular",
+   "chicos": "Es otro grupo de Pokémon especiales.",
+   "grandes": "Categoría diferenciada de legendarios en clasificaciones oficiales.",
+   "grupo": "Pokémon y Pokédex",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "termino": "PS",
+   "chicos": "Te dicen cuánta salud tiene el Pokémon.",
+   "grandes": "Puntos de salud; llegar a cero tiene consecuencias según juego.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    },
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "termino": "Ataque",
+   "chicos": "Es una acción que puede hacer un Pokémon.",
+   "grandes": "Movimiento ofensivo o efecto según reglas.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    },
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "termino": "Habilidad",
+   "chicos": "Es un poder especial.",
+   "grandes": "Efecto pasivo o activable según sistema.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    },
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 25,
+   "termino": "Movimiento",
+   "chicos": "Es una acción que aprende un Pokémon.",
+   "grandes": "Técnica con propiedades definidas en los videojuegos.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "termino": "Megaevolución",
+   "chicos": "Es una transformación especial de algunos Pokémon.",
+   "grandes": "Megaevolución: forma temporal con reglas por título, no nueva especie.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Pokédex oficial",
+     "url": "https://www.pokemon.com/el/pokedex"
+    },
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "termino": "Dinamax",
+   "chicos": "Es cuando un Pokémon se hace gigante.",
+   "grandes": "Mecánica temporal de Espada y Escudo, con condiciones.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "termino": "Gigamax",
+   "chicos": "Algunos Pokémon gigantes cambian de aspecto.",
+   "grandes": "Variante de Dinamax de determinadas especies.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "termino": "Teracristalización",
+   "chicos": "Un Pokémon puede brillar y tener un tipo especial.",
+   "grandes": "Mecánica de Escarlata y Púrpura vinculada al teratipo.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "termino": "Teratipo",
+   "chicos": "Es el tipo que usa al teracristalizar.",
+   "grandes": "Propiedad que determina efectos de teracristalización.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "termino": "Movimiento Z",
+   "chicos": "Es un movimiento especial de Alola.",
+   "grandes": "Técnica excepcional sujeta a requisitos de generación VII.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "termino": "Gimnasio",
+   "chicos": "Es un lugar donde practicás desafíos.",
+   "grandes": "Instalación de retos y líderes de ciertos videojuegos.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "termino": "Medalla",
+   "chicos": "Es un reconocimiento del logro.",
+   "grandes": "Recompensa de progreso; en BRUNI no tiene precio ni se compra.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    },
+    {
+     "nombre": "Definición de BRUNI (no es una regla oficial)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "termino": "Liga Pokémon",
+   "chicos": "Es un gran desafío para entrenadores.",
+   "grandes": "Organización o etapa de competición de los videojuegos.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 35,
+   "termino": "Entrenador",
+   "chicos": "Es quien acompaña y entrena Pokémon.",
+   "grandes": "Rol de personaje o jugador.",
+   "grupo": "Batallas y videojuegos",
+   "fuentes": [
+    {
+     "nombre": "Bulbapedia: mecánicas de juego",
+     "url": "https://bulbapedia.bulbagarden.net/wiki/Category:Game_mechanics"
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "termino": "JCC (TCG)",
+   "chicos": "Es el juego de cartas coleccionables Pokémon.",
+   "grandes": "Juego de Cartas Coleccionables; en inglés, Trading Card Game.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 37,
+   "termino": "Expansión",
+   "chicos": "Es un grupo nuevo de cartas.",
+   "grandes": "Conjunto publicado con identidad y numeración propias.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "termino": "Código de expansión",
+   "chicos": "Son letras que ayudan a ordenar las cartas.",
+   "grandes": "Identificador de set usado en producción y catalogación.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "termino": "Número de carta",
+   "chicos": "Te indica su lugar dentro de la colección.",
+   "grandes": "Número impreso asociado al set; no identifica por sí solo todas las variantes.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 40,
+   "termino": "Pokémon Básico",
+   "chicos": "Es una carta Pokémon que puede empezar a jugarse sin evolucionar.",
+   "grandes": "Etapa de carta utilizable sin evolución previa, según reglas.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "termino": "Fase 1",
+   "chicos": "Es una carta que evoluciona de otra.",
+   "grandes": "Etapa posterior a un Pokémon básico, salvo efectos especiales.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 42,
+   "termino": "Fase 2",
+   "chicos": "Es la siguiente etapa de evolución de una carta.",
+   "grandes": "Generalmente evoluciona de Fase 1.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 43,
+   "termino": "Energía",
+   "chicos": "Ayuda a usar los ataques de las cartas.",
+   "grandes": "Recurso del TCG, básico o especial, que satisface costes y efectos.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "termino": "Entrenador (carta)",
+   "chicos": "Es una carta que ayuda durante la partida.",
+   "grandes": "Clase de cartas con subcategorías según reglas.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "termino": "Objeto",
+   "chicos": "Es una carta que ayuda con una acción.",
+   "grandes": "Subcategoría de Entrenador cuyo uso depende de reglas y efectos.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 46,
+   "termino": "Partidario",
+   "chicos": "Es una carta Entrenador que brinda ayuda.",
+   "grandes": "Subcategoría generalmente limitada a una por turno.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 47,
+   "termino": "Estadio",
+   "chicos": "Es una carta que cambia el lugar de la batalla.",
+   "grandes": "Carta Entrenador persistente con efectos de campo.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "termino": "Herramienta",
+   "chicos": "Es una carta que puede unirse a un Pokémon.",
+   "grandes": "Categoría de Entrenador con condiciones de unión.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "termino": "Banca",
+   "chicos": "Es donde esperan tus otros Pokémon.",
+   "grandes": "Zona para Pokémon no activos.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "termino": "Pokémon activo",
+   "chicos": "Es el Pokémon que está jugando al frente.",
+   "grandes": "Ocupa el puesto activo de cada jugador.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 51,
+   "termino": "Premio",
+   "chicos": "Es una carta que podés tomar cuando corresponde según las reglas.",
+   "grandes": "Cartas apartadas al inicio; tomarlas es una condición habitual de victoria.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 52,
+   "termino": "Mazo",
+   "chicos": "Es el grupo de cartas para jugar.",
+   "grandes": "Conjunto sujeto a construcción y formato; estándar habitual de 60 cartas.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 53,
+   "termino": "Holo",
+   "chicos": "Es una carta que tiene una parte brillante.",
+   "grandes": "Acabado holográfico, independiente de su rareza impresa.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Pokémon: estética y rareza de las cartas Escarlata y Púrpura",
+     "url": "https://www.pokemon.com/el/noticias/escarlata-y-purpura-de-jcc-pokemon-renueva-la-estetica-de-las-cartas-de-jcc-pokemon"
+    }
+   ]
+  },
+  {
+   "n": 54,
+   "termino": "Holo inverso (reverse holo)",
+   "chicos": "Brilla de una manera distinta a la versión normal.",
+   "grandes": "Variante de acabado con zonas holográficas diferentes según serie.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 55,
+   "termino": "Rareza",
+   "chicos": "Es una categoría que tiene cada carta.",
+   "grandes": "Clasificación impresa; no implica una probabilidad exacta ni precio.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Pokémon: estética y rareza de las cartas Escarlata y Púrpura",
+     "url": "https://www.pokemon.com/el/noticias/escarlata-y-purpura-de-jcc-pokemon-renueva-la-estetica-de-las-cartas-de-jcc-pokemon"
+    }
+   ]
+  },
+  {
+   "n": 56,
+   "termino": "Carta secreta",
+   "chicos": "Su número puede pasar el total base de la colección.",
+   "grandes": "Número superior al denominador del set; convención que varía entre series.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 57,
+   "termino": "Carta promo",
+   "chicos": "Es una carta especial de un producto o evento.",
+   "grandes": "Carta promocional que puede pertenecer a numeración independiente.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Catálogo oficial de cartas",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/pokemon-cards/"
+    }
+   ]
+  },
+  {
+   "n": 58,
+   "termino": "Pokémon ex",
+   "chicos": "Es una carta Pokémon con una regla especial.",
+   "grandes": "En el sistema actual, su KO suele otorgar dos cartas de Premio; revisar texto.",
+   "grupo": "Juego de cartas",
+   "fuentes": [
+    {
+     "nombre": "Reglas oficiales del JCC Pokémon",
+     "url": "https://www.pokemon.com/us/pokemon-tcg/rules"
+    }
+   ]
+  },
+  {
+   "n": 59,
+   "termino": "Álbum",
+   "chicos": "Es donde ordenás lo que vas descubriendo.",
+   "grandes": "Registro local de especies/cartas y variantes, no una inversión.",
+   "grupo": "En BRUNI",
+   "fuentes": [
+    {
+     "nombre": "Definición de BRUNI (no es una regla oficial)",
+     "url": null
+    }
+   ]
+  },
+  {
+   "n": 60,
+   "termino": "Probabilidad de aparición",
+   "chicos": "Es qué tan posible es encontrar una carta en un sobre.",
+   "grandes": "Estimación condicionada a producto, idioma, muestra y metodología; desconocida sin evidencia.",
+   "grupo": "En BRUNI",
+   "fuentes": [
+    {
+     "nombre": "Definición de BRUNI (no es una regla oficial)",
+     "url": null
+    }
+   ]
+  }
+ ]
+}

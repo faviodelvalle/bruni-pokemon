@@ -622,3 +622,10 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 @media (min-width:480px){.reto-ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .reto-ops .prob-op{min-height:56px}
 .chip-ajustes{width:18px;height:18px;margin-left:6px;flex:none}
+.glo-lista{margin:0;display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:768px){.glo-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.glo-t{background:var(--sup);border:1px solid var(--borde);border-radius:16px;padding:12px}
+.glo-t dt{font:700 1.1rem Fredoka,sans-serif}
+.glo-t dd{margin:4px 0 0}
+.glo-t dd p{margin:0 0 6px}
+.glo-t summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}

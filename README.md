@@ -30,6 +30,7 @@ Inicio con paisaje de playa, Bruni saludando y tarjetas de colores de dos por fi
 - Mis descubrimientos (#descubrimientos): Pokémon cuyas fichas abrió el chico y un reto voluntario de 3 preguntas de tipos, sin rachas.
 - Mis diplomas (#diplomas): 7 diplomitas por tema con progreso real e impresión; no miden la inteligencia ni piden compras.
 - Tema oscuro revisado con axe en todas las pantallas.
+- Retos (#retos) en la barra inferior; Glosario de Bruni (#glosario, 60 palabras, `herramientas/importar_glosario.py`).
 
 ## Conteo de visitas
 Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de una cuenta gratuita de GoatCounter, se cuenta una visita por sección (solo el nombre de la sección, sin cookies ni datos del chico ni del dispositivo, y respetando «No rastrear»).
