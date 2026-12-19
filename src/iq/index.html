@@ -509,6 +509,17 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
  body.jugando .resp{min-height:52px;padding:6px 12px}
  body.jugando .respuestas{gap:8px}
 }
+/* BRUNI 2.0 «mundo de aventuras» (19/12/2026): cielo de fondo y respuestas de colores (texto oscuro sobre pastel, contraste AA) */
+body{background:linear-gradient(180deg,#D9F2FF 0,var(--bg) 320px) no-repeat,var(--bg)}
+:root[data-theme=dark] body{background:var(--bg)}
+.respuestas li:nth-child(4n+1) .resp:not(.es-ok):not(.es-mal){background:#D6EEFF;border-color:#1C6FC4}
+.respuestas li:nth-child(4n+2) .resp:not(.es-ok):not(.es-mal){background:#FFE0DC;border-color:#C0392B}
+.respuestas li:nth-child(4n+3) .resp:not(.es-ok):not(.es-mal){background:#DDF5D5;border-color:#2B8A3E}
+.respuestas li:nth-child(4n+4) .resp:not(.es-ok):not(.es-mal){background:#FFF1B8;border-color:#B07A00}
+.respuestas .resp:not(.es-ok):not(.es-mal){color:#1E2A44;box-shadow:0 4px 0 rgba(30,42,68,.14)}
+.respuestas .resp:hover:not([disabled]){filter:brightness(.97);transform:translateY(-1px)}
+.respuestas .resp .letra{background:#fff}
+:root[data-theme=dark] .respuestas .resp:not(.es-ok):not(.es-mal){color:#1E2A44}
 
 </style>
 <style>.volver-bruni{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px max(16px,env(safe-area-inset-left,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));background:#1E2A44;color:#fff;font:800 16px/1.2 Nunito,system-ui,sans-serif;text-decoration:none}.volver-bruni:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}</style>
