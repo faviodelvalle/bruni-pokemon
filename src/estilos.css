@@ -629,3 +629,9 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .glo-t dd{margin:4px 0 0}
 .glo-t dd p{margin:0 0 6px}
 .glo-t summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.tipo-bot .ilu-tipo{width:40px;height:40px;flex:none}
+.tipo-ilu .ilu-tipo{width:68px;height:68px}
+.tipo.grande.tipo-ilu{width:88px;height:88px;padding:6px;box-sizing:border-box}
+.dip>img.ilu{width:64px;height:64px;object-fit:contain}
+.dip-arriba{display:flex;align-items:center;gap:8px}
+.dip-medalla{width:110px;height:110px}

@@ -645,6 +645,12 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .glo-t dd{margin:4px 0 0}
 .glo-t dd p{margin:0 0 6px}
 .glo-t summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.tipo-bot .ilu-tipo{width:40px;height:40px;flex:none}
+.tipo-ilu .ilu-tipo{width:68px;height:68px}
+.tipo.grande.tipo-ilu{width:88px;height:88px;padding:6px;box-sizing:border-box}
+.dip>img.ilu{width:64px;height:64px;object-fit:contain}
+.dip-arriba{display:flex;align-items:center;gap:8px}
+.dip-medalla{width:110px;height:110px}
 </style>
 </head>
 <body>
@@ -1191,12 +1197,14 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.15.4';
+const VERSION = '0.15.5';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 // Colores pastel de los 18 tipos (ids de PokéAPI) y de las energías del TCG. El texto siempre es tinta oscura.
 const COLOR_TIPO = { 1: '#D9D6C8', 2: '#F4B39A', 3: '#C9D8FF', 4: '#DDB8EE', 5: '#EED7A1', 6: '#D8CB9A', 7: '#CFE59A', 8: '#C3B6E6', 9: '#C9D6DF', 10: '#FFB98F', 11: '#A9D3FF', 12: '#A9E3A1', 13: '#FFE27A', 14: '#FFB3CB', 15: '#BDEDEE', 16: '#B9AEF5', 17: '#C2B4A6', 18: '#FFC6EC' };
+const ARCHIVO_TIPO = [, 'normal', 'lucha', 'volador', 'veneno', 'tierra', 'roca', 'bicho', 'fantasma', 'acero', 'fuego', 'agua', 'planta', 'electrico', 'psiquico', 'hielo', 'dragon', 'siniestro', 'hada'];
+const iluTipo = (id, px) => `<img class="ilu-tipo" src="ilus/tipos/${ARCHIVO_TIPO[id]}.webp" alt="" width="${px}" height="${px}" loading="lazy" decoding="async">`;
 const ICONO_TIPO = { 1: '○', 2: '✊', 3: '〜', 4: '☠', 5: '⛰', 6: '◆', 7: '✿', 8: '☾', 9: '⚙', 10: '♨', 11: '💧', 12: '❦', 13: 'ϟ', 14: '✺', 15: '❄', 16: '◈', 17: '●', 18: '✧' };
 const COLOR_ENERGIA = { Grass: ['#7CC66B', '#E6F7DF'], Fire: ['#F08A5D', '#FFE5D9'], Water: ['#5AA9E6', '#DDF0FF'], Lightning: ['#F2C531', '#FFF6CF'], Psychic: ['#B27CD9', '#F2E6FB'], Fighting: ['#C9834B', '#F8E6D6'], Darkness: ['#5F6B7A', '#E3E7EC'], Metal: ['#9AA8B5', '#EEF2F5'], Fairy: ['#EE8FC0', '#FDE6F2'], Dragon: ['#B59A3E', '#F5EED6'], Colorless: ['#C9C3B5', '#F6F4EE'] };
 const IMG_ESPECIE = n => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${n}.png`;
@@ -2031,13 +2039,13 @@ async function accionPis(b) {
 /* ---------- Diplomitas de explorador: se ganan por dominar un tema (no miden inteligencia ni piden compras) ---------- */
 function etapasIQ() { try { const iq = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || {}; return iq.camino && typeof iq.camino === 'object' ? Object.values(iq.camino).filter(x => x && x.aprobada).length : 0; } catch (err) { return 0; } }
 const DIPLOMAS = [
-  { id: 'historia', t: 'Explorador de la historia', s: 'Leíste los capítulos de cómo nació Pokémon.', href: '#historia', ilu: 'ilu-mapa', c: 'cielo', v: () => leidos().length, de: () => D.historia.origen.length, u: 'capítulos leídos' },
-  { id: 'desde-cero', t: 'Pokémon desde cero', s: 'Completaste las etapas del camino de IQ Bruno.', href: ENLACES.iq + '#camino', ilu: 'ilu-libro', c: 'rojo', v: etapasIQ, de: () => 8, u: 'etapas aprobadas' },
-  { id: 'cartas', t: 'Aprendiz del juego de cartas', s: 'Terminaste los 10 niveles para aprender a jugar.', href: '#aprender', ilu: 'ilu-cartas', c: 'verde', v: () => LECCIONES.filter((l, i) => progresoAcademia()[i + 1]).length, de: () => LECCIONES.length, u: 'niveles' },
-  { id: 'evoluciones', t: 'Detective de evoluciones', s: 'Resolviste al menos 6 de 8 casos de evoluciones.', href: '#detective', ilu: 'ilu-idea', c: 'sol', v: () => (estado.aj.detective || {}).mejor || 0, de: () => 6, u: 'casos en tu mejor partida' },
-  { id: 'regiones', t: 'Explorador de regiones y tipos', s: 'Encontraste al menos 6 de 8 Pokémon con dos pistas.', href: '#pistas', ilu: 'ilu-brujula', c: 'menta', v: () => (estado.aj.pistas || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
-  { id: 'probabilidad', t: 'Experto en probabilidades', s: 'Acertaste al menos 6 de 8 rondas de fichas.', href: '#probable', ilu: 'ilu-gorro', c: 'lila', v: () => (estado.aj.probable || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
-  { id: 'estratega', t: 'Estratega', s: 'Resolviste todos los desafíos del juego de cartas.', href: '#jugar-desafio', ilu: 'ilu-vs', c: 'naranja', v: () => (estado.aj.desafios || []).length, de: () => DESAFIOS.length, u: 'desafíos' }
+  { id: 'historia', t: 'Explorador de la historia', s: 'Leíste los capítulos de cómo nació Pokémon.', href: '#historia', ilu: 'ilu-mapa', med: 'lector', c: 'cielo', v: () => leidos().length, de: () => D.historia.origen.length, u: 'capítulos leídos' },
+  { id: 'desde-cero', t: 'Pokémon desde cero', s: 'Completaste las etapas del camino de IQ Bruno.', href: ENLACES.iq + '#camino', ilu: 'ilu-libro', med: 'explorador', c: 'rojo', v: etapasIQ, de: () => 8, u: 'etapas aprobadas' },
+  { id: 'cartas', t: 'Aprendiz del juego de cartas', s: 'Terminaste los 10 niveles para aprender a jugar.', href: '#aprender', ilu: 'ilu-cartas', med: 'coleccion', c: 'verde', v: () => LECCIONES.filter((l, i) => progresoAcademia()[i + 1]).length, de: () => LECCIONES.length, u: 'niveles' },
+  { id: 'evoluciones', t: 'Detective de evoluciones', s: 'Resolviste al menos 6 de 8 casos de evoluciones.', href: '#detective', ilu: 'ilu-idea', med: 'memoria', c: 'sol', v: () => (estado.aj.detective || {}).mejor || 0, de: () => 6, u: 'casos en tu mejor partida' },
+  { id: 'regiones', t: 'Explorador de regiones y tipos', s: 'Encontraste al menos 6 de 8 Pokémon con dos pistas.', href: '#pistas', ilu: 'ilu-brujula', med: 'orientacion', c: 'menta', v: () => (estado.aj.pistas || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
+  { id: 'probabilidad', t: 'Experto en probabilidades', s: 'Acertaste al menos 6 de 8 rondas de fichas.', href: '#probable', ilu: 'ilu-gorro', med: 'estrella', c: 'lila', v: () => (estado.aj.probable || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
+  { id: 'estratega', t: 'Estratega', s: 'Resolviste todos los desafíos del juego de cartas.', href: '#jugar-desafio', ilu: 'ilu-vs', med: 'logro', c: 'naranja', v: () => (estado.aj.desafios || []).length, de: () => DESAFIOS.length, u: 'desafíos' }
 ];
 function diplomasGanados() {
   const g = estado.aj.diplomas = estado.aj.diplomas || {}; let nuevo = false;
@@ -2049,7 +2057,7 @@ V.diplomas = async () => {
   return `<div class="pila"><nav class="fila"><a class="volver" href="#retos">${icono('i-back')}Retos</a></nav><h1>Mis diplomas</h1>${guia('diplomas')}
   <p class="sub"><b>${n} de ${DIPLOMAS.length}</b> diplomas ganados. Cada diploma se gana aprendiendo un tema, a tu ritmo y sin compras.</p>
   <ul class="dip-lista sin-vineta">${DIPLOMAS.map(d => { const v = Math.min(d.v(), d.de()), de = d.de(), ok = !!g[d.id];
-    return `<li class="dip mundo-${d.c} ${ok ? 'ganado' : ''}"><svg class="ilu" aria-hidden="true"><use href="#${d.ilu}"/></svg><div class="pila"><h2>${esc(d.t)}${ok ? ' <span class="etq ok">¡Ganado!</span>' : ''}</h2><p class="peq">${esc(d.s)}</p>
+    return `<li class="dip mundo-${d.c} ${ok ? 'ganado' : ''}"><img class="ilu" src="ilus/medallas/${d.med}.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="pila"><h2>${esc(d.t)}${ok ? ' <span class="etq ok">¡Ganado!</span>' : ''}</h2><p class="peq">${esc(d.s)}</p>
      <div class="barra-prog" role="progressbar" aria-label="${esc(d.t)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${v}"><span style="width:${Math.round(v / de * 100)}%"></span></div><p class="peq">${v} de ${de} ${esc(d.u)}</p>
      <div class="fila">${ok ? `<a class="boton pri" href="#diploma-${d.id}">Ver mi diploma</a>` : `<a class="boton" href="${d.href}">Practicar</a>`}</div></div></li>`; }).join('')}</ul>
   <p class="peq sub">Los diplomas muestran lo que aprendiste. No miden la inteligencia.</p></div>`;
@@ -2059,7 +2067,7 @@ V.diploma = async (arg) => {
   if (!d) return V.noEncontrado();
   if (!g[d.id]) return `<div class="pila"><nav class="fila"><a class="volver" href="#diplomas">${icono('i-back')}Mis diplomas</a></nav><h1>${esc(d.t)}</h1><section class="panel pila"><p>Todavía no ganaste este diploma. ¡Te falta poco! ${esc(d.s)}</p><div class="fila"><a class="boton pri" href="${d.href}">Practicar</a></div></section></div>`;
   return `<div class="pila"><nav class="fila no-imprimir"><a class="volver" href="#diplomas">${icono('i-back')}Mis diplomas</a></nav><h1 class="oculto">Diploma: ${esc(d.t)}</h1>
-  <section class="diploma mundo-${d.c}" aria-label="Diploma"><span class="det-bruni dip-bruni">${bruniImg('festeja')}</span>
+  <section class="diploma mundo-${d.c}" aria-label="Diploma"><span class="dip-arriba"><img class="dip-medalla" src="ilus/medallas/${d.med}.webp" alt="" width="110" height="110" decoding="async"><span class="det-bruni dip-bruni">${bruniImg('festeja')}</span></span>
    <p class="dip-pre">Diploma de explorador</p><p class="dip-nombre">${esc(estado.aj.apodo || 'Entrenador')}</p><p>ganó el diploma</p><p class="dip-titulo">${esc(d.t)}</p><p>${esc(d.s)}</p>
    <p class="peq">${esc(fecha(g[d.id]))} · Firmado: Bruni, tu guía</p></section>
   <div class="fila no-imprimir"><button type="button" class="boton pri" data-accion="imprimir">Imprimir o guardar en PDF</button><a class="boton" href="#diplomas">Ver todos mis diplomas</a></div></div>`;
@@ -2185,13 +2193,13 @@ V.rarezas = async (arg) => {
 V.tipos = async (arg) => {
   await extra('historia');
   const T = D.pokedex.tipos; const t = +arg || 0; const nombre = id => D.tiposNombre[id - 1];
-  const grilla = `<div class="tipos-grilla">${T.map(x => `<a class="tipo-bot" href="#tipos-${x.id}" style="background:${COLOR_TIPO[x.id]}" ${t === x.id ? 'aria-current="true"' : ''}><i aria-hidden="true">${ICONO_TIPO[x.id]}</i>${esc(x.nombre)}</a>`).join('')}</div>`;
+  const grilla = `<div class="tipos-grilla">${T.map(x => `<a class="tipo-bot" href="#tipos-${x.id}" style="background:${COLOR_TIPO[x.id]}" ${t === x.id ? 'aria-current="true"' : ''}>${iluTipo(x.id, 40)}${esc(x.nombre)}</a>`).join('')}</div>`;
   let ficha = '';
   if (t >= 1 && t <= 18) {
     const at = M.ataqueJuego(t, D.pokedex.efectividad); const df = M.defensaJuego([t], D.pokedex.efectividad);
     const lista = (ids, vacio) => ids.length ? `<span class="fila">${ids.map(tipoChip).join('')}</span>` : `<span class="sub">${vacio}</span>`;
     const ej = D.pokedex.especies.filter(e => e.tipos[0] === t && !e.leg && !e.sing).slice(0, 6);
-    ficha = `<section class="panel pila" aria-labelledby="h-tipo"><div class="fila"><span class="tipo grande" style="background:${COLOR_TIPO[t]}"><i aria-hidden="true">${ICONO_TIPO[t]}</i></span><h2 id="h-tipo">Tipo ${esc(nombre(t))}</h2><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(`El tipo ${nombre(t)} es fuerte contra ${at.fuerte.map(nombre).join(', ') || 'ningún tipo'}. Es débil contra ${df.debil.map(x => nombre(x.tipo)).join(', ') || 'ningún tipo'}.`)}">${icono('i-voz')}Escuchar</button></div>
+    ficha = `<section class="panel pila" aria-labelledby="h-tipo"><div class="fila"><span class="tipo grande tipo-ilu" style="background:${COLOR_TIPO[t]}">${iluTipo(t, 72)}</span><h2 id="h-tipo">Tipo ${esc(nombre(t))}</h2><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(`El tipo ${nombre(t)} es fuerte contra ${at.fuerte.map(nombre).join(', ') || 'ningún tipo'}. Es débil contra ${df.debil.map(x => nombre(x.tipo)).join(', ') || 'ningún tipo'}.`)}">${icono('i-voz')}Escuchar</button></div>
      <div class="efec dos"><div><h3>Sus ataques son muy eficaces contra</h3>${lista(at.fuerte, 'Ningún tipo')}</div><div><h3>Sus ataques no afectan a</h3>${lista(at.nada, 'Ninguno: afecta a todos')}</div>
      <div><h3>Le hacen mucho daño los ataques de tipo</h3>${lista(df.debil.map(x => x.tipo), 'Ninguno')}</div><div><h3>Resiste ataques de tipo</h3>${lista(df.resiste.map(x => x.tipo), 'Ninguno')}</div>
      ${df.inmune.length ? `<div><h3>No le afectan los ataques de tipo</h3>${lista(df.inmune.map(x => x.tipo), '')}</div>` : ''}</div>

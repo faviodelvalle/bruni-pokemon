@@ -30,6 +30,7 @@ Inicio con paisaje de playa, Bruni saludando y tarjetas de colores de dos por fi
 - Mis descubrimientos (#descubrimientos): Pokémon cuyas fichas abrió el chico y un reto voluntario de 3 preguntas de tipos, sin rachas.
 - Mis diplomas (#diplomas): 7 diplomitas por tema con progreso real e impresión; no miden la inteligencia ni piden compras.
 - Tema oscuro revisado con axe en todas las pantallas.
+- Ilustraciones propias de la tanda 02: 18 tipos (`src/ilus/tipos/`, Academia de tipos) y 10 medallas (`src/ilus/medallas/`, diplomas), WebP sin metadatos. Historia: 9 hitos nuevos (remakes y el JCC en español de Latinoamérica, 2025).
 - Retos (#retos) en la barra inferior; Glosario de Bruni (#glosario, 60 palabras, `herramientas/importar_glosario.py`).
 
 ## Conteo de visitas
