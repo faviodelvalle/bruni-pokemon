@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.14.7';
+const VERSION = '0.14.8';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];

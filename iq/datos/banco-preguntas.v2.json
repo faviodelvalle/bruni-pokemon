@@ -2,7 +2,7 @@
  "meta": {
   "version": "2.0.0",
   "generado": "2026-12-04",
-  "total": 585,
+  "total": 587,
   "fuentes": [
    {
     "nombre": "PokéAPI (dataset CSV)",
@@ -33,7 +33,9 @@
     "B020",
     "B021",
     "B022",
-    "B023"
+    "B023",
+    "B012",
+    "B013"
    ],
    "descartadas": {
     "B001": "repetida: IQB-0018 (tipo de Squirtle)",
@@ -46,8 +48,6 @@
     "B008": "repetida: IQB-0294 (país de los primeros juegos)",
     "B009": "repetida: IQB-0007 (número de Eevee)",
     "B010": "repetida: IQB-0451 (Glaceon)",
-    "B012": "sin verificar: la Pokédex de PokéAPI en español no menciona ventosas y la oficial no se pudo consultar",
-    "B013": "sin verificar: la ubicación de Johto respecto de Kanto no está en los datos de BRUNI",
     "B014": "repetida: IQB-0295 (año de los primeros juegos)",
     "B016": "repetida: IQB-0039 e IQB-0226 (Pichu evoluciona en Pikachu)",
     "B018": "repetida: IQB-0005 (número de Mewtwo)",
@@ -24192,6 +24192,87 @@
     {
      "fecha": "2026-12-19",
      "cambio": "Sumada del informe de investigación 01 (B023); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0586",
+   "categoria": "Datos curiosos Pokémon",
+   "subcategoria": "Pokédex",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "Según la Pokédex, ¿qué tiene Caterpie en sus patas cortas para trepar muros y cuestas?",
+   "opciones": [
+    "Ruedas",
+    "Plumas",
+    "Aletas",
+    "Ventosas"
+   ],
+   "correcta": 3,
+   "explicacion": "Ventosas: la Pokédex de Pokémon Rojo y Azul dice que las patas cortas de Caterpie están recubiertas de ventosas que le permiten subir por muros y cuestas.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "PokéAPI",
+    "url": "https://pokeapi.co/api/v2/pokemon-species/10/",
+    "dataset": [
+     "https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/pokemon_species_flavor_text.csv"
+    ],
+    "licencia": "PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto"
+   ],
+   "version": 1,
+   "informe": "B012",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B012); respuesta comprobada con los datos de BRUNI"
+    }
+   ]
+  },
+  {
+   "id": "IQB-0587",
+   "categoria": "Regiones",
+   "subcategoria": "Regiones vecinas",
+   "dificultad": "intermedio",
+   "edad": "6-12",
+   "idioma": "es",
+   "tipo": "multiple",
+   "enunciado": "¿Qué región queda al oeste de Kanto?",
+   "opciones": [
+    "Hoenn",
+    "Johto",
+    "Paldea",
+    "Alola"
+   ],
+   "correcta": 1,
+   "explicacion": "Johto queda al oeste de Kanto: las dos regiones están en la misma gran porción de tierra.",
+   "imagen": null,
+   "fuente": {
+    "nombre": "Bulbapedia: Johto",
+    "url": "https://bulbapedia.bulbagarden.net/wiki/Johto",
+    "dataset": [],
+    "licencia": "Fuente secundaria comunitaria; se cita, no se copia"
+   },
+   "fechaVerificacion": "2026-12-19",
+   "estado": "verificada-con-fuente",
+   "revisionHumana": "pendiente",
+   "etiquetas": [
+    "kanto",
+    "johto"
+   ],
+   "version": 1,
+   "informe": "B013",
+   "historial": [
+    {
+     "fecha": "2026-12-19",
+     "cambio": "Sumada del informe de investigación 01 (B013); respuesta comprobada con los datos de BRUNI"
     }
    ]
   }

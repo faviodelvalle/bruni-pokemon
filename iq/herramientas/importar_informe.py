@@ -22,6 +22,8 @@ assert tipos(dex[130]['tipos']) == 'Agua y Volador'
 assert exp['sv3pt5']['base'] == 165 and exp['sv3pt5']['total'] == 207
 assert c151['199']['nombre'] == 'Charizard ex' and c151['173']['nombre'] == 'Pikachu' and c151['200']['nombre'] == 'Blastoise ex' and c151['205']['nombre'] == 'Mew ex'
 
+# B012: texto de la Pokédex de Rojo y Azul en español (pokemon_species_flavor_text.csv, especie 10, versiones 1 y 2): «Sus cortas patas están recubiertas de ventosas que le permiten subir incansable por muros y cuestas».
+# B013: Bulbapedia, Johto (consultado el 19/12/2026): «Johto is located west of Kanto, which together form a joint landmass».
 POKEAPI = 'https://github.com/PokeAPI/pokeapi/blob/a0bad27a1c9d97667a3e7f863f55a6a557b1d6cb/data/v2/csv/'
 LIC_API = 'PokéAPI: código BSD-3; datos de uso libre con atribución (ver pokeapi.co/docs)'
 F_API = lambda url, *csv: {'nombre': 'PokéAPI', 'url': url, 'dataset': [POKEAPI + c for c in csv], 'licencia': LIC_API}
@@ -43,14 +45,19 @@ NUEVAS = [
      'El círculo negro indica una carta Común; el rombo, una Infrecuente, y las estrellas, cartas raras.', F_RAR, []),
     ('B023', 'Colecciones de cartas', 'Cartas destacadas', 'avanzado', 'En la colección en inglés «151», ¿qué carta tiene el número 199/165?', ['Charizard ex', 'Pikachu', 'Blastoise ex', 'Mew ex'], 0,
      'La 199/165 es Charizard ex con ilustración especial. Pikachu es la 173, Blastoise ex la 200 y Mew ex la 205.', F_TCG('cards/en/sv3pt5.json'), ['kanto']),
+    ('B012', 'Datos curiosos Pokémon', 'Pokédex', 'intermedio', 'Según la Pokédex, ¿qué tiene Caterpie en sus patas cortas para trepar muros y cuestas?', ['Ruedas', 'Plumas', 'Aletas', 'Ventosas'], 3,
+     'Ventosas: la Pokédex de Pokémon Rojo y Azul dice que las patas cortas de Caterpie están recubiertas de ventosas que le permiten subir por muros y cuestas.',
+     F_API('https://pokeapi.co/api/v2/pokemon-species/10/', 'pokemon_species_flavor_text.csv'), ['kanto']),
+    ('B013', 'Regiones', 'Regiones vecinas', 'intermedio', '¿Qué región queda al oeste de Kanto?', ['Hoenn', 'Johto', 'Paldea', 'Alola'], 1,
+     'Johto queda al oeste de Kanto: las dos regiones están en la misma gran porción de tierra.',
+     {'nombre': 'Bulbapedia: Johto', 'url': 'https://bulbapedia.bulbagarden.net/wiki/Johto', 'dataset': [], 'licencia': 'Fuente secundaria comunitaria; se cita, no se copia'}, ['kanto', 'johto']),
 ]
 # Motivo de cada pregunta del informe que no se sumó (concepto repetido o dato sin verificar)
 DESCARTADAS = {
     'B001': 'repetida: IQB-0018 (tipo de Squirtle)', 'B002': 'repetida: IQB-0062 (región de la Generación I)', 'B003': 'repetida: IQB-0041 (evolución de Magikarp)',
     'B004': 'repetida: IQB-0016 e IQB-0077 (Pikachu es Eléctrico)', 'B005': 'repetida: IQB-0040 (evolución de Caterpie)', 'B006': 'repetida: IQB-0447 (Vaporeon, evolución Agua de Eevee)',
     'B007': 'repetida: IQB-0079 (Charizard es Volador)', 'B008': 'repetida: IQB-0294 (país de los primeros juegos)', 'B009': 'repetida: IQB-0007 (número de Eevee)',
-    'B010': 'repetida: IQB-0451 (Glaceon)', 'B012': 'sin verificar: la Pokédex de PokéAPI en español no menciona ventosas y la oficial no se pudo consultar',
-    'B013': 'sin verificar: la ubicación de Johto respecto de Kanto no está en los datos de BRUNI', 'B014': 'repetida: IQB-0295 (año de los primeros juegos)',
+    'B010': 'repetida: IQB-0451 (Glaceon)', 'B014': 'repetida: IQB-0295 (año de los primeros juegos)',
     'B016': 'repetida: IQB-0039 e IQB-0226 (Pichu evoluciona en Pikachu)', 'B018': 'repetida: IQB-0005 (número de Mewtwo)', 'B019': 'repetida: IQB-0051 (8 evoluciones de Eevee)',
     'B024': 'repetida: IQB-0106 (Base Set salió en inglés en 1999)',
 }
