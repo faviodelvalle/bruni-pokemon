@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.14.2';
+const VERSION = '0.14.3';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -169,7 +169,7 @@ V.pokedex = (arg) => {
    <div><span class="peq sub" id="lbl-gen">Generación</span><div class="chips" role="group" aria-labelledby="lbl-gen">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => `<button type="button" class="chip" data-gen="${g}" aria-pressed="${filtro.gen === g}">${g ? `${ROMANO[g]} · ${esc(D.pokedex.generaciones[g - 1].region)}` : 'Todas'}</button>`).join('')}</div></div>
    <div><span class="peq sub" id="lbl-tipo">Tipo</span><div class="chips" role="group" aria-labelledby="lbl-tipo"><button type="button" class="chip" data-tipo="0" aria-pressed="${!filtro.tipo}">Todos</button>${D.pokedex.tipos.map(t => `<button type="button" class="chip" data-tipo="${t.id}" aria-pressed="${filtro.tipo === t.id}" style="background:${COLOR_TIPO[t.id]};color:#1E2A44">${esc(t.nombre)}</button>`).join('')}</div></div>
   </div>
-  <div class="fila"><button type="button" class="boton" data-accion="sorpresa">${icono('i-dado')}Pokémon sorpresa</button><button type="button" class="boton" id="limpiar-filtros" data-accion="limpiar-filtros" hidden>Limpiar filtros</button></div>
+  <div class="fila"><button type="button" class="boton" data-accion="sorpresa">${icono('i-dado')}Pokémon sorpresa</button><a class="boton" href="#comparar">${icono('i-tipos')}Comparar dos Pokémon</a><button type="button" class="boton" id="limpiar-filtros" data-accion="limpiar-filtros" hidden>Limpiar filtros</button></div>
   <p class="sub" id="cuenta" aria-live="polite"></p><div class="lista-esp" id="lista"></div>
   <button type="button" class="boton mas-btn" id="ver-mas" hidden>Ver más Pokémon</button></div>`;
 };
@@ -219,7 +219,7 @@ V.pokemon = async (arg) => {
     <div class="fila">${e.tipos.map(tipoChip).join('')}${e.leg ? '<span class="etq aviso">Legendario</span>' : ''}${e.sing ? '<span class="etq aviso">Singular</span>' : ''}${e.bebe ? '<span class="etq">Bebé</span>' : ''}</div>
     <dl class="datos-rap"><div><dt>Generación</dt><dd><a href="#pokedex-g${e.gen}">${ROMANO[e.gen]}</a></dd></div><div><dt>Región</dt><dd>${esc(g.region)}</dd></div><div><dt>Altura</dt><dd>${(e.alt / 10).toLocaleString('es-AR')} m</dd></div><div><dt>Peso</dt><dd>${(e.peso / 10).toLocaleString('es-AR')} kg</dd></div></dl>
     ${e.desc ? `<p>${esc(e.desc)}</p>` : ''}
-    <div class="fila"><button type="button" class="boton pri" data-accion="hablar" data-texto="${esc(e.nombre + '. ' + (e.desc || ''))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton" data-accion="ir-cartas">${icono('i-cols')}Ver sus ${cartas.length} cartas</button></div>
+    <div class="fila"><button type="button" class="boton pri" data-accion="hablar" data-texto="${esc(e.nombre + '. ' + (e.desc || ''))}">${icono('i-voz')}Escuchar</button><button type="button" class="boton" data-accion="ir-cartas">${icono('i-cols')}Ver sus ${cartas.length} cartas</button><a class="boton" href="#comparar-${e.n}">${icono('i-tipos')}Comparar</a></div>
    </div></header>
   ${(() => { const r = resumenNino(e, cartas.length); return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(r)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(r)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
   <div class="dos">
@@ -663,12 +663,12 @@ V.detective = async () => {
   const mejor = (estado.aj.detective || {}).mejor || 0;
   const volver = `<nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav>`;
   if (!Det.ronda) return `<div class="pila">${volver}<h1>Detective de evoluciones</h1>${guia('detective')}
-   <section class="panel pila det-intro"><div class="fila cap-cab">${bruniImg('piensa', 'class="bruni-img det-bruni"')}<h2>Bruni encontró pistas</h2></div>
+   <section class="panel pila det-intro"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('piensa')}</span><h2>Bruni encontró pistas</h2></div>
     <p>Muchos Pokémon cambian de forma cuando crecen: eso se llama <b>evolucionar</b>. Mirá el Pokémon y descubrí en qué se convierte o de quién viene.</p>
     <div class="fila"><button type="button" class="boton pri" data-det="kanto">${icono('i-album')}Kanto (151 Pokémon)</button><button type="button" class="boton" data-det="todos">${icono('i-tipos')}Todos los Pokémon</button></div>
     ${mejor ? `<p class="peq"><b>Tu mejor resultado:</b> ${mejor} de ${RONDAS_DET}</p>` : ''}</section></div>`;
   if (Det.ronda > RONDAS_DET) {
-    const a = Det.aciertos; return `<div class="pila"><h1>¡Caso resuelto!</h1><section class="panel pila det-fin" id="det-panel" tabindex="-1">${bruniImg(a >= 6 ? 'festeja' : 'guino', 'class="bruni-img det-bruni"')}
+    const a = Det.aciertos; return `<div class="pila"><h1>¡Caso resuelto!</h1><section class="panel pila det-fin" id="det-panel" tabindex="-1"><span class="det-bruni">${bruniImg(a >= 6 ? 'festeja' : 'guino')}</span>
      <p class="prob-num"><b>${a}</b> de ${RONDAS_DET}</p><p>${a === RONDAS_DET ? '¡Perfecto! Sos un gran detective de evoluciones.' : a >= 6 ? '¡Muy bien! Conocés muchas evoluciones.' : 'Bien hecho. Cada vez que juegues vas a descubrir evoluciones nuevas.'}</p>
      <div class="fila"><button type="button" class="boton pri" data-det="${Det.zona}">Jugar otra vez</button><a class="boton" href="#academia">Volver a la Academia</a></div></section></div>`;
   }
@@ -696,6 +696,57 @@ async function accionDet(b) {
   $('#main').innerHTML = await V.detective();
   const foco = d.detR ? document.querySelector('.prob-expl') : $('#det-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.detR }); }
 }
+
+/* ---------- Comparar dos Pokémon (datos de la Pokédex: tipos, altura, peso, generación y efectividad) ---------- */
+function vecesTexto(a, b, mas, unidad) {
+  if (!a || !b) return '';
+  const r = a.v / b.v; const g = r >= 1 ? r : 1 / r; const may = r >= 1 ? a : b, men = r >= 1 ? b : a;
+  if (g < 1.15) return `${a.e.nombre} y ${b.e.nombre} ${unidad === 'alto' ? 'miden casi lo mismo' : 'pesan casi lo mismo'}.`;
+  const veces = g >= 10 ? Math.round(g) : Math.round(g * 10) / 10;
+  return g < 1.95 ? `${may.e.nombre} es un poco más ${mas} que ${men.e.nombre}.` : `${may.e.nombre} es unas ${veces.toLocaleString('es-AR')} veces más ${mas} que ${men.e.nombre}.`;
+}
+function ventajaTipos(at, df) {
+  const def = M.defensaJuego(df.tipos, D.pokedex.efectividad);
+  const fuertes = def.debil.filter(x => at.tipos.includes(x.tipo)); const nada = def.inmune.filter(x => at.tipos.includes(x.tipo));
+  const tn = t => D.tiposNombre[t - 1];
+  const out = fuertes.map(x => `Los ataques de tipo <b>${esc(tn(x.tipo))}</b> le hacen ${x.factor === 4 ? '<b>cuatro veces</b>' : 'el <b>doble</b>'} de daño a ${esc(df.nombre)}.`);
+  nada.forEach(x => out.push(`Los ataques de tipo <b>${esc(tn(x.tipo))}</b> no le hacen nada a ${esc(df.nombre)}.`));
+  return out;
+}
+function buscarUno(txt) {
+  const q = (txt || '').trim(); if (!q) return null;
+  const nq = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const exacto = D.pokedex.especies.find(e => [e.nombre, e.en].some(x => (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === nq));
+  return exacto || M.buscarEspecies(D.pokedex.especies, { texto: q }, D.tiposNombre)[0] || null;
+}
+V.comparar = async (arg) => {
+  const [a, b] = (arg || '').split('-').map(n => D.espPorN[+n]);
+  const opciones = `<datalist id="cmp-lista">${D.pokedex.especies.map(e => `<option value="${esc(e.nombre)}"></option>`).join('')}</datalist>`;
+  const campo = (id, e, txt) => `<label class="pila cmp-campo"><span><b>${txt}</b></span><input id="${id}" type="search" list="cmp-lista" autocomplete="off" value="${e ? esc(e.nombre) : ''}" placeholder="Nombre o número"></label>`;
+  const form = `<form class="panel pila cmp-form" role="search" aria-label="Elegir dos Pokémon"><div class="cmp-campos">${campo('cmp-a', a, 'Primer Pokémon')}${campo('cmp-b', b, 'Segundo Pokémon')}</div>${opciones}
+   <div class="fila"><button type="button" class="boton pri" data-accion="comparar">${icono('i-tipos')}Comparar</button><button type="button" class="boton" data-accion="comparar-azar">Dos Pokémon sorpresa</button></div><p id="cmp-aviso" class="peq" aria-live="polite"></p></form>`;
+  const cab = `<div class="pila"><nav class="fila"><a class="volver" href="#pokedex">${icono('i-back')}Pokédex</a></nav><h1>Comparar Pokémon</h1>${guia('comparar')}${form}`;
+  if (!a || !b) return cab + '</div>';
+  const fila = (t, fa, fb) => `<tr><th scope="row">${t}</th><td>${fa}</td><td>${fb}</td></tr>`;
+  const m = x => (x / 10).toLocaleString('es-AR');
+  const etapa = e => { const et = M.cadenaEvolutiva(e, D.pokedex.especies); const i = et.findIndex(s => s.some(x => x.n === e.n)); return et.length === 1 && et[0].length === 1 ? 'No evoluciona' : ['Básico', 'Primera evolución', 'Segunda evolución'][i] || 'Evolución'; };
+  const especial = e => e.leg ? 'Legendario' : e.sing ? 'Singular' : e.bebe ? 'Bebé' : 'No';
+  const alt = vecesTexto({ e: a, v: a.alt }, { e: b, v: b.alt }, 'alto', 'alto'), pes = vecesTexto({ e: a, v: a.peso }, { e: b, v: b.peso }, 'pesado', 'pesado');
+  const va = ventajaTipos(a, b), vb = ventajaTipos(b, a);
+  const dice = a.n === b.n ? `Elegiste dos veces a ${a.nombre}. Probá con otro Pokémon.` : [alt, pes].join(' ');
+  return cab + `<section class="panel pila cmp-res" id="cmp-res" tabindex="-1" aria-labelledby="h-cmp"><h2 id="h-cmp">${esc(a.nombre)} y ${esc(b.nombre)}</h2>
+   <div class="cmp-fotos">${[a, b].map(e => `<a href="#pokemon-${e.n}" class="cmp-foto">${fotoEspecie(e, false, true)}<b>${esc(e.nombre)}</b><span class="peq">N.º ${n3(e.n)}</span></a>`).join('<span class="cmp-vs" aria-hidden="true">y</span>')}</div>
+   <div class="tabla-mov"><table class="cmp-tabla"><caption class="oculto">Datos de ${esc(a.nombre)} y ${esc(b.nombre)}</caption><thead><tr><th scope="col">Dato</th><th scope="col">${esc(a.nombre)}</th><th scope="col">${esc(b.nombre)}</th></tr></thead><tbody>
+    ${fila('Tipos', a.tipos.map(tipoChip).join(' '), b.tipos.map(tipoChip).join(' '))}
+    ${fila('Altura', m(a.alt) + ' m', m(b.alt) + ' m')}${fila('Peso', m(a.peso) + ' kg', m(b.peso) + ' kg')}
+    ${fila('Generación', ROMANO[a.gen] + ' · ' + esc(D.pokedex.generaciones[a.gen - 1].region), ROMANO[b.gen] + ' · ' + esc(D.pokedex.generaciones[b.gen - 1].region))}
+    ${fila('Etapa', etapa(a), etapa(b))}${fila('Especial', especial(a), especial(b))}</tbody></table></div>
+   <div class="cmp-dice pila"><div class="fila cap-cab"><span class="det-bruni">${bruniImg('guino')}</span><h3>Bruni compara</h3></div><p>${esc(dice)}</p>
+    <h3>En los videojuegos, por sus tipos</h3>${va.length || vb.length ? `<ul>${va.map(x => `<li>${x}</li>`).join('')}${vb.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>Ninguno de los dos tiene ventaja de tipo sobre el otro.</p>`}
+    <p class="peq sub">Esto vale para los ataques del mismo tipo que cada Pokémon. En el juego de cartas, la debilidad está impresa en cada carta.</p>
+    <div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(dice)}">${icono('i-voz')}Escuchar</button></div></div>
+  </section></div>`;
+};
 
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
@@ -803,6 +854,7 @@ const GUIAS = {
   jugar: ['TCG quiere decir «juego de cartas coleccionables». Acá aprendés a jugarlo.', 'Empezá por la partida guiada: Bruni te dice qué hacer en cada paso y el botón que tenés que tocar brilla.', 'Después jugá contra la computadora: si no sabés qué hacer, tocá «Pista de Bruni».'],
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
+  comparar: ['Escribí el nombre o el número de dos Pokémon.', 'Tocá «Comparar» y Bruni te muestra cuál es más alto, cuál pesa más y qué tipos tienen ventaja.', 'También podés pedirle dos Pokémon sorpresa.'],
   detective: ['Bruni te muestra un Pokémon.', 'Elegí en qué evoluciona o de quién viene, entre tres opciones.', 'Después de cada caso podés ver la familia completa y abrir su ficha.'],
   probable: ['Bruni saca una ficha de la bolsa sin mirar.', 'Mirá cuántas fichas hay de cada color y elegí: imposible, poco probable, muy probable o seguro.', 'Después podés pedirle a Bruni que saque una ficha de verdad.'],
   rarezas: ['Buscá el símbolo chiquito abajo de cada carta.', 'Elegí una colección para ver cuántas cartas hay de cada rareza.', 'Las barras cortas son las cartas más difíciles de conseguir.'],
@@ -1160,7 +1212,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', comparar: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'
@@ -1247,6 +1299,10 @@ document.addEventListener('click', async ev => {
     case 'recargar': location.reload(); break;
     case 'limpiar-filtros': { filtro = { texto: '', tipo: 0, gen: 0, mostrar: 60 }; const q = $('#buscar'); if (q) q.value = ''; document.querySelectorAll('[data-gen]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gen === '0')); document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tipo === '0')); pintarPokedex(); if (q) q.focus(); break; }
     case 'sorpresa': { const r = M.buscarEspecies(D.pokedex.especies, Object.assign({}, filtro, { texto: '' }), D.tiposNombre); const lista = r.length ? r : D.pokedex.especies; location.hash = 'pokemon-' + lista[Math.floor(Math.random() * lista.length)].n; break; }
+    case 'comparar': { const a = buscarUno($('#cmp-a').value), b = buscarUno($('#cmp-b').value);
+      if (!a || !b) { $('#cmp-aviso').textContent = !a && !b ? 'No encontramos ninguno de los dos. Probá con otro nombre o con el número.' : `No encontramos «${(!a ? $('#cmp-a') : $('#cmp-b')).value}». Probá con otro nombre o con el número.`; break; }
+      location.hash = `comparar-${a.n}-${b.n}`; break; }
+    case 'comparar-azar': { const L = D.pokedex.especies; const a = L[azar(L.length)]; let b = a; while (b === a) b = L[azar(L.length)]; location.hash = `comparar-${a.n}-${b.n}`; break; }
     case 'cartas-mas': { const antes = cartasVista.mostrar; cartasVista.mostrar += CARTAS_TANDA; pintarCartasEsp(antes); break; }
     case 'exportar': {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });

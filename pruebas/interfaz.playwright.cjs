@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const [BASE, CAPS, AXE] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 const ANCHOS = [[320, 640], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390], [667, 375]];
-const VISTAS = ['mapa', 'probable', 'detective', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
+const VISTAS = ['mapa', 'probable', 'detective', 'comparar', 'comparar-25-95', 'rarezas-sv3pt5', 'rarezas-base1', 'aprender', 'aprender-3', 'aprender-6', 'aprender-9', 'jugar-guiada', 'jugar-libre', 'jugar-familiar', 'jugar-desafio-2', 'kanto', 'historia', 'historia-linea', 'historia-generaciones', 'historia-cartas', 'colecciones-japon', 'academia', 'tipos-10', 'jugar', 'fuentes', 'productos', 'escanear', 'pronto-academia', 'inicio', 'pokedex', 'pokemon-94', 'colecciones', 'coleccion-sv3pt5', 'carta-base3-5', 'album', 'mas'];
 let ok = 0, mal = 0; const fallas = [];
 const t = (n, c, d = '') => { if (c) ok++; else { mal++; fallas.push(n + (d ? ' → ' + d : '')); } };
 const errorReal = m => !/Failed to load resource|ERR_|net::|images\.pokemontcg|images\.scrydex|raw\.githubusercontent/.test(m);
@@ -110,6 +110,13 @@ async function revisar(p) {
       await r.click('[data-det="siguiente"]');
     }
     await r.waitForSelector('.det-fin'); t('detective: guarda el mejor resultado', await r.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => v.includes('detective')) || '{}'); return !!(e.aj && e.aj.detective && e.aj.detective.jugadas === 1); }));
+    await r.goto(BASE + 'index.html#comparar'); await r.fill('#cmp-a', 'pikachu'); await r.fill('#cmp-b', '95'); await r.click('[data-accion="comparar"]'); await r.waitForSelector('#cmp-res');
+    t('comparar: busca por nombre y por número', await r.evaluate(() => location.hash) === '#comparar-25-95');
+    { const tx = await r.locator('.cmp-dice').innerText(); t('comparar: alturas y pesos de la Pokédex', tx.includes('Onix es unas 22 veces más alto que Pikachu') && tx.includes('Onix es unas 35 veces más pesado que Pikachu'));
+      t('comparar: ventajas de tipo correctas', tx.includes('Eléctrico no le hacen nada a Onix') && tx.includes('Tierra le hacen el doble de daño a Pikachu')); }
+    t('comparar: tabla con tipos completos', (await r.locator('.cmp-tabla').innerText()).includes('Roca') && (await r.locator('.cmp-tabla').innerText()).includes('Tierra'));
+    await r.fill('#cmp-b', 'zzzz'); await r.click('[data-accion="comparar"]'); t('comparar: avisa si no encuentra el nombre', (await r.locator('#cmp-aviso').innerText()).includes('No encontramos «zzzz»'));
+    await r.goto(BASE + 'index.html#pokemon-1'); await r.waitForSelector('a[href="#comparar-1"]'); await r.click('a[href="#comparar-1"]'); await r.waitForSelector('#cmp-a'); t('comparar: desde la ficha llega con el Pokémon elegido', await r.inputValue('#cmp-a') === 'Bulbasaur');
     await r.goto(BASE + 'index.html#rarezas-sv3pt5'); await r.waitForSelector('.barras-rar'); t('rarezas: 151 suma 207 cartas en las barras', (await r.locator('.br-n').allTextContents()).reduce((a, x) => a + +x, 0) === 207);
     t('rarezas: 8 símbolos con fuente', await r.locator('.simbolos li').count() === 8 && await r.locator('a[href*="Rarity_(TCG)"]').count() === 1);
     await r.goto(BASE + 'index.html#coleccion-sv3pt5'); await r.waitForSelector('a[href="#rarezas-sv3pt5"]'); t('colección: enlaza sus rarezas', true);

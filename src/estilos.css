@@ -536,7 +536,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .heroe-aventura .nube{grid-column:1;grid-row:1}.heroe-aventura .bruni-heroe{grid-column:2;grid-row:1}
 @media (max-width:767px){.heroe-aventura{grid-template-columns:minmax(0,1fr);align-content:end;min-height:340px}.heroe-aventura .bruni-heroe{grid-row:1;grid-column:1;justify-self:end;margin:0 4px -14px 0}.heroe-aventura .nube{grid-row:2}.heroe-aventura .bruni-img{width:118px}}
 /* Detective de evoluciones */
-.det-bruni{width:96px;height:96px}
+.det-bruni{width:96px;flex:none}.det-bruni .bruni-img{width:96px;height:96px}
 .det-base{display:flex;flex-direction:column;align-items:center;gap:4px}
 .det-base .foto{width:160px;height:160px}
 .det-base .num{font-weight:700;color:var(--texto2,#475467)}
@@ -551,3 +551,26 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .det-op:disabled:not(.bien):not(.mal){opacity:.6}
 .det-base .ph,.det-op .ph{font-size:0}.det-base .ph .ico,.det-op .ph .ico{font-size:28px}
 @media (min-width:768px){.det-op .foto{width:88px;height:88px}}
+/* Comparar Pokémon */
+.cmp-campos{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:600px){.cmp-campos{grid-template-columns:1fr 1fr}}
+.cmp-campo input{min-height:48px;font-size:1rem;padding:0 12px;border:2px solid #98A2B3;border-radius:12px;width:100%;box-sizing:border-box}
+.cmp-fotos{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.cmp-foto{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit;min-width:0}
+.cmp-foto .foto{width:120px;height:120px;border-radius:20px}
+@media (min-width:768px){.cmp-foto .foto{width:160px;height:160px}}
+.cmp-vs{font:700 1.4rem Fredoka,sans-serif;color:#7B5CFF}
+.tabla-mov{overflow-x:auto}
+.cmp-tabla{width:100%;border-collapse:collapse}
+.cmp-tabla th,.cmp-tabla td{padding:10px 8px;border-bottom:1px solid #E4E7EC;text-align:left;vertical-align:middle}
+.cmp-tabla thead th{font-family:Fredoka,sans-serif}
+.cmp-tabla .tipo{margin:2px 0}
+.tabla-mov{max-width:100%;min-width:0}
+.cmp-tabla{table-layout:fixed}
+.cmp-tabla thead th:first-child{width:28%}
+.cmp-tabla td{overflow-wrap:anywhere}
+.cmp-tabla td .tipo{display:inline-flex;max-width:100%}
+@media (max-width:479px){.cmp-tabla th,.cmp-tabla td{padding:8px 4px;font-size:.92rem}}
+.cmp-dice{background:#F4F0FF;border-radius:20px;padding:16px}.cmp-dice ul{margin:0;padding-left:1.2em}
+@media (max-width:479px){.cmp-tabla thead th:first-child{width:36%}.cmp-fotos{flex-wrap:nowrap;gap:6px}.cmp-foto .foto{width:96px;height:96px}}
+.cmp-tabla th[scope=row]{overflow-wrap:normal}
