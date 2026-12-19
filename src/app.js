@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.14.4';
+const VERSION = '0.14.5';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -570,6 +570,7 @@ V.academia = async () => {
    <a class="loseta l5" href="#probable">${icono('i-dado')}<div><b>¿Probable o imposible?</b><span>Adiviná qué ficha de color puede salir${(estado.aj.probable || {}).mejor ? ` · tu mejor: ${estado.aj.probable.mejor} de ${RONDAS_PROB}` : ''}</span></div></a>
    <a class="loseta l2" href="#detective">${icono('i-album')}<div><b>Detective de evoluciones</b><span>Descubrí en qué evoluciona cada Pokémon${(estado.aj.detective || {}).mejor ? ` · tu mejor: ${estado.aj.detective.mejor} de ${RONDAS_DET}` : ''}</span></div></a>
    <a class="loseta l4" href="#pistas">${icono('i-dado')}<div><b>Dos pistas, un Pokémon</b><span>Con la región y el tipo, descubrí qué Pokémon esconde Bruni${(estado.aj.pistas || {}).mejor ? ` · tu mejor: ${estado.aj.pistas.mejor} de ${RONDAS_PIS}` : ''}</span></div></a>
+   <a class="loseta l3" href="#diplomas">${icono('i-copa')}<div><b>Mis diplomas</b><span>Diplomas de explorador por cada tema que aprendés</span></div></a>
    <a class="loseta l1" href="#rarezas">${icono('i-cols')}<div><b>Rarezas de las cartas</b><span>Qué quiere decir cada símbolo y cuáles son las más difíciles</span></div></a>
   </div>
   <p class="peq sub">BRUNI es solo del mundo Pokémon. Las trivias de fútbol, ciencia y cultura general son de BRUNO WORLD, otro proyecto.</p></div>`;
@@ -802,6 +803,43 @@ async function accionPis(b) {
   const foco = d.pisR ? document.querySelector('.prob-expl') : d.pis === 'pista' ? document.querySelectorAll('.pis-pista')[1] : $('#pis-panel'); if (foco) { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: !d.pisR }); }
 }
 
+/* ---------- Diplomitas de explorador: se ganan por dominar un tema (no miden inteligencia ni piden compras) ---------- */
+function etapasIQ() { try { const iq = JSON.parse(localStorage.getItem('iqbruno.estado.v1')) || {}; return iq.camino && typeof iq.camino === 'object' ? Object.values(iq.camino).filter(x => x && x.aprobada).length : 0; } catch (err) { return 0; } }
+const DIPLOMAS = [
+  { id: 'historia', t: 'Explorador de la historia', s: 'Leíste los capítulos de cómo nació Pokémon.', href: '#historia', ilu: 'ilu-mapa', c: 'cielo', v: () => leidos().length, de: () => D.historia.origen.length, u: 'capítulos leídos' },
+  { id: 'desde-cero', t: 'Pokémon desde cero', s: 'Completaste las etapas del camino de IQ Bruno.', href: ENLACES.iq + '#camino', ilu: 'ilu-libro', c: 'rojo', v: etapasIQ, de: () => 8, u: 'etapas aprobadas' },
+  { id: 'cartas', t: 'Aprendiz del juego de cartas', s: 'Terminaste los 10 niveles para aprender a jugar.', href: '#aprender', ilu: 'ilu-cartas', c: 'verde', v: () => LECCIONES.filter((l, i) => progresoAcademia()[i + 1]).length, de: () => LECCIONES.length, u: 'niveles' },
+  { id: 'evoluciones', t: 'Detective de evoluciones', s: 'Resolviste al menos 6 de 8 casos de evoluciones.', href: '#detective', ilu: 'ilu-idea', c: 'sol', v: () => (estado.aj.detective || {}).mejor || 0, de: () => 6, u: 'casos en tu mejor partida' },
+  { id: 'regiones', t: 'Explorador de regiones y tipos', s: 'Encontraste al menos 6 de 8 Pokémon con dos pistas.', href: '#pistas', ilu: 'ilu-brujula', c: 'menta', v: () => (estado.aj.pistas || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
+  { id: 'probabilidad', t: 'Experto en probabilidades', s: 'Acertaste al menos 6 de 8 rondas de fichas.', href: '#probable', ilu: 'ilu-gorro', c: 'lila', v: () => (estado.aj.probable || {}).mejor || 0, de: () => 6, u: 'aciertos en tu mejor partida' },
+  { id: 'estratega', t: 'Estratega', s: 'Resolviste todos los desafíos del juego de cartas.', href: '#jugar-desafio', ilu: 'ilu-vs', c: 'naranja', v: () => (estado.aj.desafios || []).length, de: () => DESAFIOS.length, u: 'desafíos' }
+];
+function diplomasGanados() {
+  const g = estado.aj.diplomas = estado.aj.diplomas || {}; let nuevo = false;
+  DIPLOMAS.forEach(d => { if (!g[d.id] && d.v() >= d.de()) { g[d.id] = new Date().toISOString().slice(0, 10); nuevo = true; } });
+  if (nuevo) guardar(); return g;
+}
+V.diplomas = async () => {
+  await extra('historia'); const g = diplomasGanados(); const n = DIPLOMAS.filter(d => g[d.id]).length;
+  return `<div class="pila"><nav class="fila"><a class="volver" href="#academia">${icono('i-back')}Academia</a></nav><h1>Mis diplomas</h1>${guia('diplomas')}
+  <p class="sub"><b>${n} de ${DIPLOMAS.length}</b> diplomas ganados. Cada diploma se gana aprendiendo un tema, a tu ritmo y sin compras.</p>
+  <ul class="dip-lista sin-vineta">${DIPLOMAS.map(d => { const v = Math.min(d.v(), d.de()), de = d.de(), ok = !!g[d.id];
+    return `<li class="dip mundo-${d.c} ${ok ? 'ganado' : ''}"><svg class="ilu" aria-hidden="true"><use href="#${d.ilu}"/></svg><div class="pila"><h2>${esc(d.t)}${ok ? ' <span class="etq ok">¡Ganado!</span>' : ''}</h2><p class="peq">${esc(d.s)}</p>
+     <div class="barra-prog" role="progressbar" aria-label="${esc(d.t)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${v}"><span style="width:${Math.round(v / de * 100)}%"></span></div><p class="peq">${v} de ${de} ${esc(d.u)}</p>
+     <div class="fila">${ok ? `<a class="boton pri" href="#diploma-${d.id}">Ver mi diploma</a>` : `<a class="boton" href="${d.href}">Practicar</a>`}</div></div></li>`; }).join('')}</ul>
+  <p class="peq sub">Los diplomas muestran lo que aprendiste. No miden la inteligencia.</p></div>`;
+};
+V.diploma = async (arg) => {
+  await extra('historia'); const g = diplomasGanados(); const d = DIPLOMAS.find(x => x.id === arg);
+  if (!d) return V.noEncontrado();
+  if (!g[d.id]) return `<div class="pila"><nav class="fila"><a class="volver" href="#diplomas">${icono('i-back')}Mis diplomas</a></nav><h1>${esc(d.t)}</h1><section class="panel pila"><p>Todavía no ganaste este diploma. ¡Te falta poco! ${esc(d.s)}</p><div class="fila"><a class="boton pri" href="${d.href}">Practicar</a></div></section></div>`;
+  return `<div class="pila"><nav class="fila no-imprimir"><a class="volver" href="#diplomas">${icono('i-back')}Mis diplomas</a></nav><h1 class="oculto">Diploma: ${esc(d.t)}</h1>
+  <section class="diploma mundo-${d.c}" aria-label="Diploma"><span class="det-bruni dip-bruni">${bruniImg('festeja')}</span>
+   <p class="dip-pre">Diploma de explorador</p><p class="dip-nombre">${esc(estado.aj.apodo || 'Entrenador')}</p><p>ganó el diploma</p><p class="dip-titulo">${esc(d.t)}</p><p>${esc(d.s)}</p>
+   <p class="peq">${esc(fecha(g[d.id]))} · Firmado: Bruni, tu guía</p></section>
+  <div class="fila no-imprimir"><button type="button" class="boton pri" data-accion="imprimir">Imprimir o guardar en PDF</button><a class="boton" href="#diplomas">Ver todos mis diplomas</a></div></div>`;
+};
+
 /* ---------- Rarezas: símbolos y cartas difíciles de cada colección (contadas de los datos reales) ---------- */
 const FUENTE_RAREZA = { nombre: 'Bulbapedia · Rarity (TCG)', url: 'https://bulbapedia.bulbagarden.net/wiki/Rarity_(TCG)', consultado: '2026-12-12' };
 const SIMBOLOS_RAREZA = [
@@ -909,6 +947,7 @@ const GUIAS = {
   aprender: ['Los niveles van en orden: empezá por el 1.', 'Cada nivel tiene una explicación corta y dos o tres preguntas.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   productos: ['Un sobre trae pocas cartas al azar.', 'Las cajas grandes traen varios sobres y cosas para jugar, como dados y fundas.', 'Cada producto dice de dónde sacamos la información.'],
   comparar: ['Escribí el nombre o el número de dos Pokémon.', 'Tocá «Comparar» y Bruni te muestra cuál es más alto, cuál pesa más y qué tipos tienen ventaja.', 'También podés pedirle dos Pokémon sorpresa.'],
+  diplomas: ['Cada diploma es de un tema: la historia, las evoluciones, las regiones, el juego de cartas y más.', 'La barra muestra cuánto te falta. Tocá «Practicar» para ir al juego del tema.', 'Cuando ganás uno, podés verlo e imprimirlo.'],
   pistas: ['Bruni esconde un Pokémon y te dice de qué región es.', 'Si querés, pedile la segunda pista: uno de sus tipos.', 'Elegí entre tres Pokémon: con las dos pistas, solo uno cumple todo.'],
   detective: ['Bruni te muestra un Pokémon.', 'Elegí en qué evoluciona o de quién viene, entre tres opciones.', 'Después de cada caso podés ver la familia completa y abrir su ficha.'],
   probable: ['Bruni saca una ficha de la bolsa sin mirar.', 'Mirá cuántas fichas hay de cada color y elegí: imposible, poco probable, muy probable o seguro.', 'Después podés pedirle a Bruni que saque una ficha de verdad.'],
@@ -1267,7 +1306,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', pistas: 'academia', comparar: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'academia', detective: 'academia', pistas: 'academia', diplomas: 'academia', diploma: 'academia', comparar: 'pokedex', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 const fondoHeroe = f => f === 'cartas'
@@ -1350,6 +1389,7 @@ document.addEventListener('click', async ev => {
   switch (d.accion) {
     case 'volver': history.back(); break;
     case 'hablar': hablar(d.texto); break;
+    case 'imprimir': window.print(); break;
     case 'ir-cartas': $('#cartas').scrollIntoView({ behavior: 'smooth' }); $('#h-cartas').setAttribute('tabindex', '-1'); $('#h-cartas').focus({ preventScroll: true }); break;
     case 'ir-album': { const h = $('#h-album'); h.scrollIntoView({ behavior: 'smooth' }); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); break; }
     case 'recargar': location.reload(); break;
