@@ -673,6 +673,36 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .lab-tren{margin:0;padding-left:1.4em;display:grid;gap:10px}
 .lab-tren li{display:grid;gap:8px}
 .lab-forma{flex-direction:column;align-items:flex-start}
+
+/* Precios y carrito (v0.18.0) */
+.chip-carrito{margin-left:auto;position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;flex:none}
+.chip-carrito svg{width:26px;height:26px}
+.chip-carrito+.chip-usuario{margin-left:8px}
+.carrito-n{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#C9302C;color:#fff;font:700 13px/22px Nunito,sans-serif;text-align:center}
+:root:not([data-theme=dark]) .chip-carrito{color:#1E2A44;background:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip-carrito{color:#fff;background:rgba(255,255,255,.14)}}
+@media (max-width:359px){.chip-usuario b{display:none}.chip-usuario{padding-right:6px}}
+.precio-caja{border:2px solid var(--borde);border-radius:16px;padding:14px;gap:10px;background:var(--sup)}
+.precio-caja.panel{border-width:1px}
+.precio-tit{margin:0;font:600 20px Fredoka,sans-serif}
+.precio-grande{display:grid;gap:2px;margin:0}
+.precio-grande b{font:700 34px/1.1 Fredoka,sans-serif;color:var(--ink)}
+:root[data-theme=dark] .precio-grande b{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .precio-grande b{color:#fff}}
+.precio-fuentes{margin:0;padding-left:18px;display:grid;gap:2px}
+.precio-var{border:0;padding:0;margin:0}
+.precio-enlaces{align-items:center}
+.precio-enlaces .boton.chico{min-height:44px}
+.chico-carrito svg,.boton svg{flex:none}
+.carrito-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.carrito-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.carrito-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.carrito-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.carrito-img{display:block;text-decoration:none}
+.carrito-img .carta-img{width:96px}
+.carrito-precio{display:block;font-size:17px}
+.carrito-total .precio-grande b{font-size:38px}
+.precio-var .chip{min-height:44px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -694,6 +724,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
  <symbol id="i-tele" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></g></symbol>
  <symbol id="i-tipos" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></g></symbol>
  <symbol id="i-dado" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></g><g fill="currentColor"><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/><circle cx="15" cy="9" r="1.5"/><circle cx="9" cy="15" r="1.5"/></g></symbol>
+ <symbol id="i-carrito" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/><circle cx="9.5" cy="20" r="1.5"/><circle cx="17.5" cy="20" r="1.5"/></g></symbol>
  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6l-6 6 6 6"/></symbol>
 <linearGradient id="g-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD0FF"/><stop offset="1" stop-color="#E4F7FF"/></linearGradient>
  <linearGradient id="g-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FB3EE"/><stop offset="1" stop-color="#2E8FD6"/></linearGradient>
@@ -737,6 +768,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 </defs></svg>
 <header class="barra"><div class="barra-in">
  <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#lupi"/></svg><span><b>BRUNI</b><small>Aprendé Pokémon jugando</small></span><span class="oculto">: ir al inicio</span></a>
+ <a class="chip-carrito" id="carrito-chip" href="#carrito" aria-label="Mi carrito: vacío"><svg aria-hidden="true"><use href="#i-carrito"/></svg><span class="carrito-n" id="carrito-n" hidden>0</span></a>
  <a class="chip-usuario" href="#mas"><span class="av" id="inicial" aria-hidden="true">B</span><b id="apodo">Bruno</b><span class="oculto">: ajustes de perfil</span><svg class="chip-ajustes" aria-hidden="true"><use href="#i-mas"/></svg></a>
 </div></header>
 <div class="marco">
@@ -1220,7 +1252,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.17.1';
+const VERSION = '0.18.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1256,7 +1288,7 @@ const Almacen = {
 };
 const estado = Object.assign({ col: {}, aj: { apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, camino: [] }, Almacen.leer());
 estado.aj = Object.assign({ apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, estado.aj);
-const guardar = () => Almacen.guardar({ col: estado.col, aj: estado.aj });
+const guardar = () => Almacen.guardar({ col: estado.col, aj: estado.aj, carrito: estado.carrito });
 const adulto = () => estado.aj.modo === 'adulto';
 
 /* ---------- Datos ---------- */
@@ -1569,6 +1601,7 @@ V.carta = async (arg) => {
     <div class="contador"><button type="button" class="boton" data-copias="-1" aria-label="Quitar una copia">−</button><output id="copias" aria-live="polite">${reg.c || 0}</output><button type="button" class="boton ok" data-copias="1" aria-label="Sumar una copia">+</button><span class="sub" id="copias-txt">${reg.c > 1 ? 'copias (repetida)' : reg.c === 1 ? 'copia' : 'me falta'}</span></div>
     <div class="fila"><button type="button" class="boton" data-flag="f" aria-pressed="${!!reg.f}">♥ Favorita</button><button type="button" class="boton" data-flag="p" aria-pressed="${!!reg.p}">? Por identificar</button></div>
     <fieldset style="border:0;padding:0;margin:0"><legend class="peq"><b>Variantes que tengo</b> (las marcás vos)</legend><div class="fila">${VAR.map(v => `<button type="button" class="chip" data-var="${esc(v)}" aria-pressed="${(reg.v || []).includes(v)}">${esc(v)}</button>`).join('')}</div></fieldset></section>
+   ${cajaPrecio(c.id, true)}
    <section class="panel pila" aria-labelledby="h-datos"><h2 id="h-datos">Cómo es esta carta</h2><dl class="dl">
     <dt>Rareza</dt><dd>${esc(r.es)}${r.oficial && adulto() ? ` <span class="sub">(${esc(r.oficial)})</span>` : ''}<br><span class="peq sub">${esc(r.claseTexto)}</span></dd>
     ${c.ps ? `<dt>Puntos de salud</dt><dd>${esc(c.ps)} PS</dd>` : ''}${c.tipos.length ? `<dt>Tipo de energía</dt><dd>${coste(c.tipos)} ${esc(c.tipos.map(t => M.ENERGIAS[t] || t).join(', '))}</dd>` : ''}
@@ -1592,12 +1625,12 @@ V.album = () => {
   const rep = ids.filter(id => estado.col[id].c > 1).length, fav = ids.filter(id => estado.col[id].f).length;
   const sets = Object.keys(porSet).map(s => D.expPorId[s]).filter(Boolean).sort((a, b) => b.fecha.localeCompare(a.fecha));
   return `<div class="pila"><h1>Mi colección</h1>${guia('album')}
-${tengo.length ? `  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
+${tengo.length ? `  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
 ` : ''}  <section class="panel pila marcar-cartas" aria-labelledby="h-marcar"><h2 id="h-marcar">Marcar las cartas que tengo</h2>
    <p>Elegí una colección, buscá tu carta y tocá <b>«+ La tengo»</b>. Si tenés más de una, tocalo otra vez.</p>
    <div class="fila">${D.col.expansiones.filter(x => x.prioritaria).map(x => { const n = Object.keys(estado.col).filter(id => id.startsWith(x.id + '-') && estado.col[id].c > 0).length; return `<a class="boton" href="#coleccion-${esc(x.id)}">${esc(x.nombre)}${n ? ` · tengo ${n}` : ''}</a>`; }).join('')}<a class="boton pri" href="#colecciones">Ver todas las colecciones</a></div></section>
-${tengo.length ? '' : `  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
+${tengo.length ? '' : `  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
 `}
   ${sets.length ? `<section class="era"><h2>Mis colecciones</h2><div class="lista-exp">${sets.map(tarjetaExp).join('')}</div></section>` :
@@ -1629,6 +1662,7 @@ V.mas = () => {
    <li>El álbum, los juegos, los diplomas y el nombre del jugador quedan guardados solo en este dispositivo.</li>
    <li>El escáner pide la cámara solo cuando lo abrís, y lee la carta en el mismo dispositivo: la foto no se sube ni se guarda.</li>
    <li>Las imágenes de las cartas y de los Pokémon se cargan desde servidores de imágenes públicos, como cualquier página web.</li>
+   <li>Para mostrar cuánto vale una carta, BRUNI le pide a TCGdex el precio de esa carta (solo cuál es, nunca la foto ni datos del chico). El carrito no compra ni vende nada y queda en este dispositivo.</li>
    <li>${CONTEO ? 'Se cuentan las visitas a cada sección de forma anónima (sin datos personales). Si el navegador tiene activado «No rastrear», no se cuentan.' : 'No se cuentan visitas ni se usa ningún rastreador.'}</li></ul>
    <button type="button" class="boton" data-accion="borrar-todo">Borrar todo el progreso</button><div id="confirmar-todo" hidden class="nota"><p>¿Seguro? Se borran el álbum, los juegos, los diplomas, las preguntas de IQ Bruno y los ajustes de este dispositivo. No se puede deshacer.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-todo-si">Sí, borrar todo</button><button type="button" class="boton pri" data-accion="borrar-todo-no">No, volver</button></div></div></section>
   <section class="panel pila" aria-labelledby="h-ver"><h2 id="h-ver">Para los grandes: datos comprobados</h2><div class="tabla" tabindex="0" role="region" aria-label="Tabla de generaciones"><table><caption class="oculto">Generaciones: informe frente a PokéAPI</caption><thead><tr><th>Gen.</th><th>Región</th><th>Informe</th><th>PokéAPI</th><th></th></tr></thead><tbody>${g.map((x, i) => `<tr><td>${ROMANO[x.gen]}</td><td>${esc(x.region)}</td><td class="n">${informe[i]}</td><td class="n">${x.especies}</td><td>${informe[i] === x.especies ? '<span class="etq ok">✓</span>' : '<span class="etq no">✗</span>'}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1025</b></td><td class="n"><b>${g.reduce((a, x) => a + x.especies, 0)}</b></td><td></td></tr></tbody></table></div>
@@ -1648,7 +1682,7 @@ const PRONTO = {
 /* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
 V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
   <section class="panel pila esc-guia"><div class="fila" style="flex-wrap:nowrap;align-items:flex-start">${icono('lupi', 'style="width:72px;height:72px;flex:none"')}<div class="pila" style="gap:6px"><p><b>Poné la carta sobre una mesa, con buena luz, y sacale una foto de frente.</b></p><p class="peq sub">Que se vean el nombre arriba y el número abajo (por ejemplo 58/102). Sin flash, para que no brille.</p></div></div>
-   <div class="fila"><label class="boton pri" for="foto-camara">${icono('i-cam')}Sacar foto</label><input type="file" id="foto-camara" accept="image/*" capture="environment" class="oculto"><label class="boton" for="foto-galeria">Elegir de mis fotos</label><input type="file" id="foto-galeria" accept="image/*" class="oculto"></div></section>
+   <div class="fila"><label class="boton pri" for="foto-camara">${icono('i-cam')}Sacar foto</label><input type="file" id="foto-camara" accept="image/*" capture="environment" class="oculto"><label class="boton" for="foto-galeria">Elegir de mis fotos</label><input type="file" id="foto-galeria" accept="image/*" class="oculto"><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a></div><p class="peq sub">Cuando Bruni encuentra la carta te dice cuánto vale (promedio de TCGplayer y Cardmarket) y podés agregarla a tu carrito.</p></section>
   <section class="pila" id="esc-estado" aria-live="polite"></section>
   <p class="peq sub">La foto no sale de este dispositivo: BRUNI la lee acá mismo. La primera vez descarga el lector de texto (unos 23 MB) y después funciona sin internet.</p></div>`;
 const Escaner = { listo: null, catalogo: null };
@@ -1700,9 +1734,159 @@ function mostrarCandidatas(r) {
   const titulo = { alta: '¡La encontré!', media: 'Creo que es una de estas', baja: 'No estoy muy seguro. ¿Es alguna de estas?', 'sin-resultado': 'No pude reconocer la carta' }[r.confianza];
   const cands = r.candidatas.slice(0, r.confianza === 'alta' ? 1 : 3);
   caja.innerHTML = `<h2 tabindex="-1" id="esc-titulo">${esc(titulo)}</h2>${cands.length ? `<div class="esc-cands">${cands.map(c => { const e = D.expPorId[c.carta.set]; const full = (D.cartas[c.carta.set] || []).find(x => x.id === c.carta.id) || c.carta;
-    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}</div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
-   <div class="fila"><label class="boton" for="foto-camara">Probar con otra foto</label><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
+    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}${cajaPrecio(c.carta.id)}</div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+   <div class="fila"><label class="boton" for="foto-camara">${cands.length ? 'Escanear otra carta' : 'Probar con otra foto'}</label><a class="boton" href="#carrito">${icono('i-carrito')}Ver mi carrito</a><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
   $('#esc-titulo').focus();
+  pintarPrecios();
+}
+/* ---------- Precios de referencia (TCGplayer + Cardmarket vía TCGdex) y carrito ---------- */
+// La app pide el precio de cada carta a TCGdex (api.tcgdex.net, gratis y sin clave), que publica los promedios de
+// TCGplayer (EE. UU., dólares) y Cardmarket (Europa, euros). El euro se pasa a dólares con Frankfurter (Banco Central
+// Europeo) y el dólar a pesos con DolarApi (dólar oficial). Lo pedido se guarda en el dispositivo para verlo sin conexión.
+const Precios = { ids: null, cot: null, cotP: null, elegida: {} };
+const CLAVE_PRECIOS = 'bruni.precios.v1', CLAVE_COT = 'bruni.cotiz.v1';
+const HORAS = h => h * 3600e3;
+const VARIANTE_TCG = { normal: 'Normal', holofoil: 'Holográfica', 'reverse-holofoil': 'Reverse holo', '1stEditionHolofoil': '1.ª edición holo', '1stEditionNormal': '1.ª edición', '1st-edition-holofoil': '1.ª edición holo', '1st-edition-normal': '1.ª edición', '1st-edition': '1.ª edición', unlimitedHolofoil: 'Holo ilimitada', unlimited: 'Ilimitada' };
+const nombreVariante = k => VARIANTE_TCG[k] || k.replace(/-/g, ' ');
+const usd = n => 'US$ ' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = n => Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const pesos = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const leerLS = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+const escribirLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+async function pedir(url, ms = 12000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(url + ' ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+function idsPrecios() { return Precios.ids || (Precios.ids = json('datos/precios-ids.json').catch(e => { Precios.ids = null; throw e; })); }
+// id de BRUNI (Pokémon TCG Data, p. ej. sv3pt5-6) → id de TCGdex (sv03.5-006); null si no se pudo comprobar.
+async function idTcgdex(cid) {
+  const i = cid.indexOf('-'); if (i < 1) return null;
+  const set = cid.slice(0, i), suf = cid.slice(i + 1); const d = await idsPrecios(); const x = d.sets[set];
+  if (!x || (d.sin[set] || []).includes(suf)) return null;
+  const [ts, relleno, exc] = x; const loc = (exc && exc[suf]) || (relleno && /^\d+$/.test(suf) ? suf.padStart(relleno, '0') : suf);
+  return `${ts}-${loc}`;
+}
+async function cotizaciones() {
+  if (Precios.cot) return Precios.cot;
+  const g = leerLS(CLAVE_COT);
+  if (g && Date.now() - g.t < HORAS(12)) return (Precios.cot = g);
+  if (!Precios.cotP) Precios.cotP = (async () => {
+    const [a, b] = await Promise.allSettled([pedir('https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD'), pedir('https://dolarapi.com/v1/dolares/oficial')]);
+    const c = { t: Date.now(), eurUsd: a.status === 'fulfilled' ? +a.value.rates.USD || null : (g && g.eurUsd) || null,
+      eurFecha: a.status === 'fulfilled' ? a.value.date : g && g.eurFecha, usdArs: b.status === 'fulfilled' ? +b.value.venta || null : (g && g.usdArs) || null,
+      arsFecha: b.status === 'fulfilled' ? String(b.value.fechaActualizacion || '').slice(0, 10) : g && g.arsFecha };
+    if (a.status === 'fulfilled' && b.status === 'fulfilled') escribirLS(CLAVE_COT, c); else if (!g) escribirLS(CLAVE_COT, Object.assign({}, c, { t: 0 }));
+    Precios.cotP = null; return (Precios.cot = c);
+  })();
+  return Precios.cotP;
+}
+// Precio guardado (menos de 24 h) o pedido a TCGdex. Si no hay conexión, devuelve el último guardado y lo marca como viejo.
+async function traerPrecio(cid, forzar = false) {
+  const memo = leerLS(CLAVE_PRECIOS) || {}; const g = memo[cid];
+  if (g && !forzar && Date.now() - g.t < HORAS(24)) return { p: g.p, t: g.t };
+  const tid = await idTcgdex(cid); if (!tid) return { sinId: true };
+  try {
+    const d = await pedir(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(tid)}`);
+    const p = d.pricing || null; const nuevo = leerLS(CLAVE_PRECIOS) || {}; nuevo[cid] = { t: Date.now(), p };
+    const claves = Object.keys(nuevo); if (claves.length > 500) claves.sort((a, b) => nuevo[a].t - nuevo[b].t).slice(0, claves.length - 500).forEach(k => delete nuevo[k]);
+    escribirLS(CLAVE_PRECIOS, nuevo); return { p, t: Date.now() };
+  } catch (e) { return g ? { p: g.p, t: g.t, viejo: true } : { error: true }; }
+}
+const positivo = v => (typeof v === 'number' && v > 0 ? v : null);
+// Un solo precio para el chico: el promedio de las dos páginas, en dólares.
+function resumenPrecio(p, vk, cot) {
+  const tp = (p && p.tcgplayer) || null, cm = (p && p.cardmarket) || null;
+  const vars = tp ? Object.keys(tp).filter(k => tp[k] && typeof tp[k] === 'object') : [];
+  const v = vars.includes(vk) ? vk : (['normal', 'holofoil', 'reverse-holofoil'].find(k => vars.includes(k)) || vars[0] || '');
+  const tv = v ? tp[v] : null; const tcg = tv ? positivo(tv.marketPrice) || positivo(tv.midPrice) : null;
+  // Cardmarket da un precio para la carta común y otro («-holo») para su versión brillante (reverse o holo).
+  const foil = /reverse/.test(v) || (/holo/i.test(v) && vars.includes('normal')); const s = foil ? '-holo' : '';
+  const cmEur = cm ? positivo(cm['avg30' + s]) || positivo(cm['trend' + s]) || positivo(cm['avg' + s]) : null;
+  const cmUsd = cmEur && cot && cot.eurUsd ? cmEur * cot.eurUsd : null;
+  const valores = [tcg, cmUsd].filter(x => x); const prom = valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : null;
+  return { v, vars, tcg, tcgId: tv && tv.productId, cmEur, cmId: cm && cm.idProduct, cmUsd, usd: prom, ars: prom && cot && cot.usdArs ? prom * cot.usdArs : null,
+    fecha: [(tp && tp.updated), (cm && cm.updated)].filter(Boolean).sort().pop() };
+}
+function enlacesPrecio(c, e, r) {
+  const q = encodeURIComponent(`pokemon ${c.nombre} ${c.num}${e && e.base ? '/' + e.base : ''} ${e ? e.nombre : ''}`.trim());
+  const a = (href, t) => `<a class="boton chico" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(t)}<span class="oculto"> (se abre en otra pestaña)</span></a>`;
+  return [r && r.tcgId ? a(`https://www.tcgplayer.com/product/${r.tcgId}`, 'TCGplayer') : a(`https://www.tcgplayer.com/search/pokemon/product?q=${q}`, 'TCGplayer'),
+    a(`https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=${encodeURIComponent(c.nombre)}`, 'Cardmarket'),
+    a(`https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`, 'eBay: ventas reales')].join('');
+}
+const cartaPorId = id => { const i = id.indexOf('-'); return (D.cartas[id.slice(0, i)] || []).find(x => x.id === id); };
+// Caja «¿Cuánto vale?»: se dibuja vacía y se completa cuando llegan los precios.
+const cajaPrecio = (id, panel = false) => `<section class="precio-caja pila${panel ? ' panel' : ''}" data-precio="${esc(id)}" aria-live="polite"><h3 class="precio-tit">¿Cuánto vale?</h3><p class="sub peq">Buscando el precio…</p></section>`;
+async function pintarPrecios(forzar = false) {
+  const cajas = [...document.querySelectorAll('[data-precio]')]; if (!cajas.length) return;
+  let cot = null; try { cot = await cotizaciones(); } catch (e) { cot = null; }
+  await Promise.all(cajas.map(async caja => {
+    const id = caja.dataset.precio; const c = cartaPorId(id); const e = D.expPorId[id.slice(0, id.indexOf('-'))];
+    let x; try { x = await traerPrecio(id, forzar); } catch (err) { x = { error: true }; }
+    if (!caja.isConnected || !c) return;
+    const enl = `<div class="fila precio-enlaces"><span class="peq sub">Ver en las páginas:</span>${enlacesPrecio(c, e, null)}</div>`;
+    if (x.sinId || (!x.error && !x.p)) { caja.innerHTML = `<h3 class="precio-tit">¿Cuánto vale?</h3><p>Todavía no tengo el precio promedio de esta carta.</p>${enl}`; return; }
+    if (x.error) { caja.innerHTML = `<h3 class="precio-tit">¿Cuánto vale?</h3><p>Para ver el precio hace falta internet. Probá de nuevo cuando tengas conexión.</p><button type="button" class="boton chico" data-accion="precios-reintentar">Reintentar</button>`; return; }
+    const r = resumenPrecio(x.p, Precios.elegida[id], cot); Precios.elegida[id] = r.v;
+    if (!r.usd && !r.cmEur) { caja.innerHTML = `<h3 class="precio-tit">¿Cuánto vale?</h3><p>Las páginas de precios todavía no tienen ventas de esta carta.</p>${enl}`; return; }
+    const habla = r.usd ? `Esta carta vale más o menos ${r.usd < 1 ? 'menos de un dólar' : Math.round(r.usd) + (Math.round(r.usd) === 1 ? ' dólar' : ' dólares')}${r.ars ? `, que son unos ${Math.round(r.ars).toLocaleString('es-AR')} pesos` : ''}.` : '';
+    caja.innerHTML = `<h3 class="precio-tit">¿Cuánto vale?</h3>
+      ${r.vars.length > 1 ? `<fieldset class="precio-var"><legend class="peq"><b>¿Cuál es la tuya?</b></legend><div class="fila">${r.vars.map(k => `<button type="button" class="chip" data-pvar="${esc(k)}" data-pid="${esc(id)}" aria-pressed="${k === r.v}">${esc(nombreVariante(k))}</button>`).join('')}</div></fieldset>` : ''}
+      ${r.usd ? `<p class="precio-grande"><span class="peq">Precio promedio</span><b>${usd(r.usd)}</b>${r.ars ? `<span>≈ ${pesos(r.ars)} pesos <span class="sub peq">(dólar oficial)</span></span>` : ''}</p>` : ''}
+      <ul class="precio-fuentes peq">${r.tcg ? `<li><b>TCGplayer</b> (Estados Unidos): ${usd(r.tcg)}</li>` : '<li><b>TCGplayer</b>: sin ventas registradas</li>'}
+       ${r.cmEur ? `<li><b>Cardmarket</b> (Europa): ${eur(r.cmEur)}${r.cmUsd ? ` ≈ ${usd(r.cmUsd)}` : ''}</li>` : '<li><b>Cardmarket</b>: sin ventas registradas</li>'}</ul>
+      <p class="peq sub">${r.tcg && r.cmUsd ? 'Es el promedio de las dos páginas. ' : ''}Precio de referencia de una carta sin calificar y en buen estado: el precio real cambia según cómo esté la carta.${r.fecha ? ` Actualizado el ${fecha(r.fecha.slice(0, 10))}${x.viejo ? ' (sin conexión: es el último que guardé)' : ''}.` : ''}</p>
+      <div class="fila">${habla ? `<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(habla)}">${icono('i-voz')}Escuchar</button>` : ''}${botonCarrito(id)}</div>
+      <div class="fila precio-enlaces"><span class="peq sub">Ver en las páginas:</span>${enlacesPrecio(c, e, r)}</div>`;
+  }));
+}
+
+/* Carrito: la lista de cartas que el chico va juntando mientras escanea, con el total. No compra ni vende nada. */
+estado.carrito = Array.isArray(estado.carrito) ? estado.carrito.filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, v: typeof x.v === 'string' ? x.v : '', n: Math.max(1, Math.min(99, +x.n || 1)) })) : [];
+const enCarrito = id => estado.carrito.filter(x => x.id === id).reduce((a, x) => a + x.n, 0);
+const botonCarrito = id => { const n = enCarrito(id); return `<button type="button" class="boton ${n ? '' : 'pri'} chico-carrito" data-carrito="${esc(id)}">${icono('i-carrito')}${n ? `Agregar otra (tenés ${n} en el carrito)` : 'Agregar al carrito'}</button>`; };
+function chipCarrito() {
+  const n = estado.carrito.reduce((a, x) => a + x.n, 0); const b = $('#carrito-n'); if (!b) return;
+  b.textContent = n; b.hidden = !n; const l = $('#carrito-chip'); if (l) l.setAttribute('aria-label', n ? `Mi carrito: ${n} ${n === 1 ? 'carta' : 'cartas'}` : 'Mi carrito: vacío');
+}
+function agregarCarrito(id) {
+  const v = Precios.elegida[id] || ''; const x = estado.carrito.find(y => y.id === id && y.v === v);
+  if (x) x.n = Math.min(99, x.n + 1); else estado.carrito.push({ id, v, n: 1 });
+  guardar(); chipCarrito(); aviso('¡Carta agregada al carrito!');
+  document.querySelectorAll(`[data-carrito="${CSS.escape(id)}"]`).forEach(b => { b.outerHTML = botonCarrito(id); });
+}
+V.carrito = async () => {
+  const L = estado.carrito; await Promise.all([...new Set(L.map(x => x.id.slice(0, x.id.indexOf('-'))))].filter(s => D.expPorId[s]).map(s => cartasDe(s).catch(() => null)));
+  if (!L.length) return `<div class="pila"><h1>Mi carrito</h1><section class="panel pila" style="text-align:center;justify-items:center">${icono('lupi', 'style="width:96px;height:96px"')}<h2>Tu carrito está vacío</h2><p>Escaneá una carta y tocá <b>«Agregar al carrito»</b>. Así vas juntando las que te sirven y ves cuánto valen todas juntas.</p><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a></section></div>`;
+  return `<div class="pila"><h1>Mi carrito</h1>
+  <section class="panel pila carrito-total" aria-live="polite" id="carrito-total"><p><b>${L.reduce((a, x) => a + x.n, 0)} cartas</b> en tu carrito.</p><p class="sub peq">Calculando cuánto valen…</p></section>
+  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear otra carta</a><button type="button" class="boton" data-accion="precios-reintentar">Actualizar precios</button></div>
+  <ul class="carrito-lista">${L.map((x, i) => { const c = cartaPorId(x.id); const e = D.expPorId[x.id.slice(0, x.id.indexOf('-'))];
+    return `<li class="panel carrito-item" data-item="${i}">${c ? `<a href="#carta-${esc(encodeURIComponent(x.id))}" class="carrito-img">${cartaImg(c)}<span class="oculto">Ver ${esc(c.nombre)}</span></a>` : ''}
+     <div class="pila" style="gap:6px"><b class="disp">${esc(c ? c.nombre : x.id)}</b><span class="sub peq">${esc(e ? e.nombre : '')}${c ? ` · N.º ${esc(c.num)}` : ''}${x.v ? ` · ${esc(nombreVariante(x.v))}` : ''}</span>
+      <span class="carrito-precio" data-item-precio="${i}">…</span>
+      <div class="fila"><div class="contador"><button type="button" class="boton" data-car-menos="${i}" aria-label="Una menos de ${esc(c ? c.nombre : '')}">−</button><output aria-live="polite">${x.n}</output><button type="button" class="boton ok" data-car-mas="${i}" aria-label="Una más de ${esc(c ? c.nombre : '')}">+</button></div>
+      <button type="button" class="boton" data-car-quitar="${i}">Quitar</button></div></div></li>`; }).join('')}</ul>
+  <button type="button" class="boton" data-accion="carrito-vaciar">Vaciar el carrito</button><div id="confirmar-carrito" hidden class="nota"><p>¿Seguro? Se sacan todas las cartas del carrito (tu álbum no cambia).</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="carrito-vaciar-si">Sí, vaciar</button><button type="button" class="boton pri" data-accion="carrito-vaciar-no">No</button></div></div>
+  <p class="peq sub">El carrito es tu lista para decidir qué cartas te sirven: no compra ni vende nada y se guarda solo en este dispositivo. Los precios son promedios de TCGplayer (Estados Unidos) y Cardmarket (Europa), que BRUNI recibe a través de TCGdex; el peso se calcula con el dólar oficial.</p></div>`;
+};
+async function pintarCarrito(forzar = false) {
+  const tot = $('#carrito-total'); if (!tot) return;
+  let cot = null; try { cot = await cotizaciones(); } catch (e) { cot = null; }
+  let suma = 0, conPrecio = 0, sinPrecio = 0, viejo = false;
+  const L = estado.carrito.slice(); let k = 0;
+  const trabajo = async () => { while (k < L.length) { const i = k++; const x = L[i]; const span = document.querySelector(`[data-item-precio="${i}"]`);
+    let p; try { p = await traerPrecio(x.id, forzar); } catch (e) { p = { error: true }; }
+    const r = p.p ? resumenPrecio(p.p, x.v, cot) : null; if (p.viejo) viejo = true;
+    if (r && r.usd) { suma += r.usd * x.n; conPrecio += x.n; if (span) span.innerHTML = `<b>${usd(r.usd)}</b>${x.n > 1 ? ` <span class="sub peq">cada una · ${usd(r.usd * x.n)} las ${x.n}</span>` : ''}${r.ars ? `<span class="sub peq"> ≈ ${pesos(r.ars * x.n)}</span>` : ''}`; }
+    else { sinPrecio += x.n; if (span) span.innerHTML = `<span class="sub peq">${p.error ? 'Sin conexión: no pude traer el precio' : 'Sin precio promedio todavía'}</span>`; } } };
+  await Promise.all([trabajo(), trabajo(), trabajo(), trabajo()]);
+  if (!tot.isConnected) return;
+  const n = L.reduce((a, x) => a + x.n, 0);
+  const habla = conPrecio ? `Todas las cartas de tu carrito valen más o menos ${Math.round(suma)} dólares${cot && cot.usdArs ? `, unos ${Math.round(suma * cot.usdArs).toLocaleString('es-AR')} pesos` : ''}.` : '';
+  tot.innerHTML = `<p><b>${n} ${n === 1 ? 'carta' : 'cartas'}</b> en tu carrito.</p>${conPrecio ? `<p class="precio-grande"><span class="peq">Valen en total, más o menos</span><b>${usd(suma)}</b>${cot && cot.usdArs ? `<span>≈ ${pesos(suma * cot.usdArs)} pesos <span class="sub peq">(dólar oficial)</span></span>` : ''}</p>` : ''}
+   ${sinPrecio ? `<p class="peq sub">${sinPrecio} ${sinPrecio === 1 ? 'carta no tiene' : 'cartas no tienen'} precio y no ${sinPrecio === 1 ? 'entra' : 'entran'} en el total.</p>` : ''}${viejo ? '<p class="peq sub">Sin conexión: algunos precios son los últimos que guardé.</p>' : ''}
+   ${habla ? `<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(habla)}">${icono('i-voz')}Escuchar</button>` : ''}`;
 }
 /* ---------- Mapa de aventura: estaciones de aprendizaje con el avance de cada una ---------- */
 V.mapa = () => {
@@ -2798,7 +2982,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', laboratorio: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', carrito: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', laboratorio: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 // Fondos por área de la tanda 02 (elegidos por FAVIO el 19/12: solo fondos, Bruni actual). Sin fondo propio: la playa.
@@ -2841,6 +3025,7 @@ async function ruta() {
   document.title = (h1 ? h1.textContent + ' · ' : '') + 'BRUNI Pokémon';
   if (vista === 'pokedex') pintarPokedex();
   if (vista === 'coleccion') await pintarAlbum();
+  pintarPrecios(); if (vista === 'carrito') pintarCarrito();
   window.scrollTo(0, 0);
   if (ruta.primera) main.focus({ preventScroll: true });
   ruta.primera = true;
@@ -2879,6 +3064,12 @@ document.addEventListener('click', async ev => {
   if (d.ver) { filtroAlbum.ver = d.ver; document.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.sumar) { const r = registro(d.sumar); r.c = (r.c || 0) + 1; guardar(); aviso('¡Carta sumada a tu álbum!'); location.hash = 'carta-' + encodeURIComponent(d.sumar); return; }
   if (d.marcar) { const r = registro(d.marcar); r.c = r.c > 0 ? 0 : 1; limpiar(d.marcar); guardar(); aviso(r.c ? '¡Carta agregada a tu álbum!' : 'Carta quitada del álbum'); await pintarAlbum(); const nb = document.querySelector(`[data-marcar="${CSS.escape(d.marcar)}"]`); if (nb) nb.focus(); return; }
+  if (d.carrito) { agregarCarrito(d.carrito); return; }
+  if (d.pvar && d.pid) { Precios.elegida[d.pid] = d.pvar; await pintarPrecios(); const nb = document.querySelector(`[data-pid="${CSS.escape(d.pid)}"][data-pvar="${CSS.escape(d.pvar)}"]`); if (nb) nb.focus(); return; }
+  if (d.carMas || d.carMenos || d.carQuitar) { const i = +(d.carMas || d.carMenos || d.carQuitar); const x = estado.carrito[i]; if (!x) return;
+    if (d.carQuitar) { estado.carrito.splice(i, 1); aviso('Carta sacada del carrito'); } else if (d.carMas) x.n = Math.min(99, x.n + 1); else if (x.n > 1) x.n--; else { estado.carrito.splice(i, 1); aviso('Carta sacada del carrito'); }
+    guardar(); chipCarrito(); const y = scrollY; $('#main').innerHTML = await V.carrito(); scrollTo(0, y); pintarCarrito();
+    const nb = document.querySelector(`[data-${d.carMas ? 'car-mas' : 'car-menos'}="${i}"]`) || $('#main h1'); if (nb && !d.carQuitar) nb.focus({ preventScroll: true }); else { const h = $('#main h1'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } return; }
   const id = (location.hash.match(/^#carta-(.+)$/) || [])[1];
   if (d.copias && id) { const r = registro(decodeURIComponent(id)); r.c = Math.max(0, (r.c || 0) + +d.copias); $('#copias').textContent = r.c; $('#copias-txt').textContent = r.c > 1 ? 'copias (repetida)' : r.c === 1 ? 'copia' : 'me falta'; limpiar(decodeURIComponent(id)); guardar(); return; }
   if (d.flag && id) { const r = registro(decodeURIComponent(id)); r[d.flag] = !r[d.flag]; b.setAttribute('aria-pressed', r[d.flag]); limpiar(decodeURIComponent(id)); guardar(); return; }
@@ -2908,7 +3099,11 @@ document.addEventListener('click', async ev => {
     case 'borrar-si': estado.col = {}; guardar(); $('#confirmar').hidden = true; aviso('Álbum borrado'); break;
     case 'borrar-todo': $('#confirmar-todo').hidden = false; break;
     case 'borrar-todo-no': $('#confirmar-todo').hidden = true; break;
-    case 'borrar-todo-si': try { ['bruni.v1', 'iqbruno.estado.v1'].forEach(k => localStorage.removeItem(k)); } catch (e) { } location.hash = '#inicio'; location.reload(); break;
+    case 'borrar-todo-si': try { ['bruni.v1', 'iqbruno.estado.v1', 'bruni.precios.v1', 'bruni.cotiz.v1'].forEach(k => localStorage.removeItem(k)); } catch (e) { } location.hash = '#inicio'; location.reload(); break;
+    case 'precios-reintentar': await pintarPrecios(true); await pintarCarrito(true); break;
+    case 'carrito-vaciar': $('#confirmar-carrito').hidden = false; $('#confirmar-carrito button').focus(); break;
+    case 'carrito-vaciar-no': $('#confirmar-carrito').hidden = true; break;
+    case 'carrito-vaciar-si': estado.carrito = []; guardar(); chipCarrito(); aviso('Carrito vacío'); ruta(); break;
     case 'offline': await guardarTodo(); break;
     case 'offline-img': await guardarImagenes(); break;
   }
@@ -2964,7 +3159,7 @@ async function guardarImagenes() {
 function puedeInstalar() { let arriba = false; try { arriba = window.top === window; } catch (e) {} return 'serviceWorker' in navigator && location.protocol.startsWith('http') && arriba; }
 async function iniciar() {
   document.documentElement.lang = 'es';
-  aplicarAjustes();
+  aplicarAjustes(); chipCarrito();
   try { await cargar(); } catch (e) { $('#main').innerHTML = `<div class="cargando"><h1>No se pudieron cargar los datos</h1><p>Revisá la conexión.</p><button class="boton pri" type="button" data-accion="recargar">Reintentar</button></div>`; return; }
   window.addEventListener('hashchange', ruta);
   await ruta();
