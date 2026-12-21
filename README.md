@@ -12,12 +12,26 @@ Seis áreas desde el inicio: **Pokédex, Historia Pokémon, Universo de cartas, 
 - Universo de cartas: catálogo internacional y catálogo japonés (en construcción, importado de TCGdex).
 - Academia: «Aprender a jugar» (10 niveles del juego de cartas con explicaciones simples, ejercicios y progreso guardado), álbum Pokémon 151 (especies y cartas), academia de los 18 tipos de los videojuegos (y en qué se diferencian de los 11 tipos de energía del juego de cartas), «¿Probable o imposible?» (juego de 8 rondas con una bolsa de fichas para entender qué es imposible, poco probable, muy probable o seguro), «Rarezas de las cartas» (los 8 símbolos de rareza con su fuente y, para cada colección, cuántas cartas hay de cada rareza y cuáles son las más difíciles, contado de los datos) e IQ Bruno.
 - Fuentes y verificación: qué afirmaciones del informe BRUNI-INC-002 coinciden con las fuentes, cuáles se corrigieron y cuáles siguen pendientes.
-- Pokédex con los 1.025 Pokémon: ficha, tipos, evoluciones, fortalezas y debilidades, y todas sus cartas.
-- 177 colecciones de cartas en inglés (1999–2026), con cantidades verificadas.
+- Pokédex con los 1.025 Pokémon: ficha, tipos, evoluciones, fortalezas y debilidades, y todas sus cartas (de a 24, con orden «más nuevas» o «más antiguas» primero). La búsqueda acepta «#25» o «N.º 25» y, si un chico escribe mal el nombre («picachu», «charisard»), sugiere los Pokémon parecidos. «Pokémon sorpresa» abre uno al azar (respeta el tipo y la generación elegidos).
+- Carga liviana: al abrir solo se bajan la Pokédex y las colecciones; el índice de cartas se pide cuando hace falta. «Ahorro de datos» (en Más) usa imágenes chicas en las listas y se activa solo si el celular pide ahorrar datos.
+- 177 colecciones de cartas en inglés (1999–2026), con cantidades verificadas. Cada carta tiene «Bruni te cuenta» (colección, año, tipo en las cartas, tipo del Pokémon y rareza, con «Escuchar») y su subtipo en español (Básico, Fase 1, Partidario, Objeto…).
 - Mi álbum: cartas que tengo, faltantes, repetidas, favoritas y progreso de cada colección.
-- Escáner: sacale una foto a una carta y BRUNI la busca en el catálogo. La foto se lee en el propio dispositivo, sin enviarla a ningún lado.
-- IQ Bruno Pokémon: 578 preguntas verificadas con fuente (incluye Historia Pokémon y «¿Quién es ese Pokémon?» con siluetas), Camino de aprendizaje desde cero (8 etapas con fichas y preguntas), Ruleta de Bruni (girá y juntá las 6 estrellas de los temas), Duelo en familia (dos jugadores por turnos en un mismo dispositivo), rachas, días seguidos, ayuda de Bruni, medallas, test de conocimiento con gráfico de evolución, diploma imprimible y Repaso de Bruni (las preguntas falladas vuelven hoy y en 1, 3 y 7 días) y modo «Para los más chicos» (6 y 7 años: fáciles, letra grande y lectura en voz alta). Código fuente en `iq/` (`python3 iq/herramientas/construir.py` arma `src/iq/index.html`).
+- Escáner: sacale una foto a una carta y BRUNI la busca en el catálogo. Al encontrarla dice de qué colección y de qué año es, qué tipo de carta es, su tipo en las cartas y el tipo del Pokémon en los videojuegos (con «Escuchar»). La foto se lee en el propio dispositivo, sin enviarla a ningún lado.
+- IQ Bruno Pokémon: 792 preguntas verificadas con fuente (incluye Historia Pokémon y «¿Quién es ese Pokémon?» con siluetas), Camino de aprendizaje desde cero (8 etapas con fichas y preguntas), Ruleta de Bruni (girá y juntá las 6 estrellas de los temas), Duelo en familia (dos jugadores por turnos en un mismo dispositivo), rachas, días seguidos, ayuda de Bruni, medallas, test de conocimiento con gráfico de evolución, diploma imprimible y Repaso de Bruni (las preguntas falladas vuelven hoy y en 1, 3 y 7 días) y modo «Para los más chicos» (6 y 7 años: fáciles, letra grande y lectura en voz alta). Código fuente en `iq/` (`python3 iq/herramientas/construir.py` arma `src/iq/index.html`).
 - Modo infantil y avanzado, tema claro y oscuro, letra grande y lectura en voz alta.
+
+## Diseño «mundo de aventuras» (v0.14.0)
+Inicio con paisaje de playa, Bruni saludando y tarjetas de colores de dos por fila (Pokédex, IQ Bruno, Cartas, Mi colección, Historia, Academia, Jugar TCG y Mapa de aventura); cada área abre con su paisaje y una expresión de Bruni. Ilustraciones en `src/ilus/` (fondos y 8 expresiones de Bruni, WebP sin metadatos) y `src/ilustraciones.svg` (íconos ilustrados propios). «Mapa de aventura» (#mapa): 7 estaciones de aprendizaje con su avance.
+
+## Juegos para pensar y diplomas (v0.14.2–v0.14.9)
+- Detective de evoluciones (#detective): ¿en qué evoluciona? / ¿de quién viene? (Kanto o todos) y «Ordenar familias» (familias de tres sin ramas). Respuestas tomadas del campo `de` de la Pokédex.
+- Dos pistas, un Pokémon (#pistas): región y, si se pide, uno de sus tipos; solo una de las tres opciones cumple las dos pistas.
+- Comparar Pokémon (#comparar-A-B): altura, peso, generación, etapa y ventajas de tipo de los videojuegos, sin declarar un «mejor».
+- Mis descubrimientos (#descubrimientos): Pokémon cuyas fichas abrió el chico y un reto voluntario de 3 preguntas de tipos, sin rachas.
+- Mis diplomas (#diplomas): 7 diplomitas por tema con progreso real e impresión; no miden la inteligencia ni piden compras.
+- Tema oscuro revisado con axe en todas las pantallas.
+- Ilustraciones propias de la tanda 02: 18 tipos (`src/ilus/tipos/`, Academia de tipos) y 10 medallas (`src/ilus/medallas/`, diplomas), WebP sin metadatos. Historia: 9 hitos nuevos (remakes y el JCC en español de Latinoamérica, 2025).
+- Retos (#retos) en la barra inferior; Glosario de Bruni (#glosario, 60 palabras, `herramientas/importar_glosario.py`).
 
 ## Conteo de visitas
 Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de una cuenta gratuita de GoatCounter, se cuenta una visita por sección (solo el nombre de la sección, sin cookies ni datos del chico ni del dispositivo, y respetando «No rastrear»).
@@ -31,7 +45,7 @@ Anónimo y apagado por defecto: si `CONTEO` en `src/app.js` tiene el código de 
 - `docs/`: el sitio publicado (GitHub Pages, rama `main`, carpeta `/docs`).
 - `src/`: código de la app (`app.js` interfaz, `modelo.js` lógica, `sw.js` funcionamiento sin conexión).
 - `datos/`: Pokédex, colecciones y cartas; `historia.json` (fuentes, origen, hitos, generaciones, verificación) y `japon.json` (expansiones japonesas con procedencia).
-- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX), `nombrar_formas.py` (nombres legibles de formas alternativas) y `construir.py` (arma el sitio).
+- `herramientas/`: `generar_datos.py` (regenera los datos desde las fuentes), `importar_japon.py` (catálogo japonés desde TCGdex), `generar_historia.py` (historia y verificación), `corregir_fechas.py` (fechas exactas de la era EX), `nombrar_formas.py` (nombres legibles de formas alternativas), `nombres_latam.py` (nombres de las expansiones en español de Latinoamérica, solo los comprobados) y `construir.py` (arma el sitio).
 - `pruebas/`: pruebas del modelo y de la interfaz (Playwright + axe).
 
 ## Fuentes

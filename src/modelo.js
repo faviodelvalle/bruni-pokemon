@@ -5,14 +5,15 @@
   'use strict';
 
   // Rarezas: la etiqueta oficial (en inglés) se conserva; se agrega nombre en español y qué clase de dato es.
+  // Nombres en español según WikiDex «Rareza» (19/12/2026) y los comunicados es-MX citados en la tanda 03.
   // clase: rareza (oficial), mecanica (tipo de carta con reglas propias), acabado, promo
   const RAREZAS = {
-    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Poco común', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
-    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Doble rara', 'rareza', 5],
-    'Ultra Rare': ['Ultra rara', 'rareza', 6], 'Rare Ultra': ['Ultra rara', 'rareza', 6],
-    'Illustration Rare': ['Ilustración rara', 'rareza', 6], 'Special Illustration Rare': ['Ilustración especial rara', 'rareza', 7],
-    'Hyper Rare': ['Hiper rara', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
-    'Mega Hyper Rare': ['Mega hiper rara', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
+    'Common': ['Común', 'rareza', 1], 'Uncommon': ['Infrecuente', 'rareza', 2], 'Rare': ['Rara', 'rareza', 3],
+    'Rare Holo': ['Rara holográfica', 'rareza', 4], 'Double Rare': ['Rara Doble', 'rareza', 5],
+    'Ultra Rare': ['Rara Ultra', 'rareza', 6], 'Rare Ultra': ['Rara Ultra', 'rareza', 6],
+    'Illustration Rare': ['Rara Ilustración', 'rareza', 6], 'Special Illustration Rare': ['Rara Ilustración Especial', 'rareza', 7],
+    'Hyper Rare': ['Rara Híper', 'rareza', 8], 'Rare Secret': ['Rara secreta', 'rareza', 8], 'Rare Rainbow': ['Rara arcoíris', 'rareza', 8],
+    'Mega Hyper Rare': ['Rara Híper Mega', 'rareza', 8], 'Shiny Rare': ['Rara variocolor', 'rareza', 6], 'Shiny Ultra Rare': ['Ultra rara variocolor', 'rareza', 7],
     'Rare Shiny': ['Rara variocolor', 'rareza', 6], 'Rare Shiny GX': ['Rara variocolor GX', 'mecanica', 7], 'Rare Shining': ['Shining (brillante)', 'rareza', 6],
     'Rare Holo Star': ['Estrella dorada (Gold Star)', 'rareza', 7], 'Promo': ['Promocional', 'promo', 0],
     'Rare Holo EX': ['Pokémon-EX / ex', 'mecanica', 5], 'Rare Holo ex': ['Pokémon ex', 'mecanica', 5], 'Rare Holo GX': ['Pokémon-GX', 'mecanica', 5],
@@ -22,8 +23,8 @@
     'LEGEND': ['Pokémon LEYENDA', 'mecanica', 6], 'Rare Prism Star': ['Estrella prisma', 'mecanica', 6], 'Rare ACE': ['AS TÁCTICO', 'mecanica', 5],
     'ACE SPEC Rare': ['AS TÁCTICO', 'mecanica', 5], 'Radiant Rare': ['Radiante', 'mecanica', 6], 'Amazing Rare': ['Asombrosa', 'rareza', 6],
     'Trainer Gallery Rare Holo': ['Galería de Entrenadores', 'rareza', 5], 'Classic Collection': ['Colección clásica', 'rareza', 5],
-    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Mega ataque rara', 'rareza', 6],
-    'Black White Rare': ['Rara Black White', 'rareza', 7], 'Futuristic Rare': ['Rara futurista', 'rareza', 6]
+    'Pikachu Rare': ['Rara Pikachu', 'rareza', 5], 'MEGA_ATTACK_RARE': ['Rara Ataque Mega', 'rareza', 6],
+    'Black White Rare': ['Rara Negro Blanco', 'rareza', 7], 'Futuristic Rare': ['Rara Futurista', 'rareza', 6]
   };
   const CLASE_RAREZA = { rareza: 'Rareza oficial', mecanica: 'Tipo de carta con reglas propias', promo: 'Carta promocional' };
 
@@ -33,6 +34,9 @@
     Darkness: 'Oscuridad', Metal: 'Metálico', Fairy: 'Hada', Dragon: 'Dragón', Colorless: 'Incoloro'
   };
   const SUPERTIPO = { P: 'Pokémon', E: 'Entrenador', N: 'Energía' };
+  // Subtipos impresos en la carta, con el nombre que usan las cartas en español. Las mecánicas (ex, GX, V, VMAX, TAG TEAM…) quedan como están.
+  const SUBTIPOS = { Basic: 'Básico', 'Stage 1': 'Fase 1', 'Stage 2': 'Fase 2', Supporter: 'Partidario', Item: 'Objeto', 'Pokémon Tool': 'Herramienta Pokémon',
+    Stadium: 'Estadio', Special: 'Especial', 'Technical Machine': 'Máquina Técnica', 'Ultra Beast': 'Ultraente', Radiant: 'Radiante', Baby: 'Bebé' };
 
   function rareza(r) {
     if (!r) return { es: 'Sin rareza registrada', clase: 'rareza', claseTexto: 'Sin dato en la fuente', nivel: 0, oficial: '' };
@@ -126,16 +130,32 @@
   function porcentajeTexto(p) { return p.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' %'; }
 
   function buscarEspecies(especies, { texto = '', tipo = 0, gen = 0 } = {}, tiposNombre = []) {
-    const q = normalizar(texto.trim());
+    const q = normalizar(texto.trim()).replace(/^(#|n\.?\s*[º°o]\.?\s*|numero\s*)/, '').trim();
     const num = /^\d+$/.test(q) ? +q : null;
     return especies.filter(e =>
       (!tipo || e.tipos.includes(tipo)) && (!gen || e.gen === gen) &&
       (!q || num === e.n || normalizar(e.nombre).includes(q) || normalizar(e.en || '').includes(q) ||
         e.tipos.some(t => normalizar(tiposNombre[t - 1] || '') === q)));
   }
+  // Para chicos que escriben «picachu» o «charisard»: los nombres más parecidos (distancia de edición chica).
+  function distancia(a, b) {
+    const f = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) { let prev = f[0]; f[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+    return f[b.length];
+  }
+  function sugerirEspecies(especies, texto, max = 3) {
+    const sonido = x => normalizar(x).replace(/[^a-z0-9]/g, '').replace(/k/g, 'c').replace(/qu/g, 'c').replace(/[zs]/g, 's').replace(/y/g, 'i').replace(/v/g, 'b').replace(/h/g, '');
+    const q = sonido(texto); if (q.length < 3) return [];
+    const tope = Math.max(2, Math.floor(q.length / 3));
+    return especies.map(e => { const nombres = [e.nombre, e.en || ''].map(sonido).filter(Boolean);
+        const d = Math.min(...nombres.map(n => Math.min(distancia(q, n), n.length > q.length ? distancia(q, n.slice(0, q.length)) + 1 : 99)));
+        return [d, e]; })
+      .filter(([d]) => d <= tope).sort((x, y) => x[0] - y[0] || x[1].n - y[1].n).slice(0, max).map(x => x[1]);
+  }
   function normalizar(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
-  const api = { RAREZAS, ENERGIAS, SUPERTIPO, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
-    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, normalizar };
+  const api = { RAREZAS, ENERGIAS, SUPERTIPO, SUBTIPOS, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
+    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, sugerirEspecies, normalizar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
 })(this);

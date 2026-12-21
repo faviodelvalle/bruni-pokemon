@@ -493,3 +493,22 @@ button.area{font:inherit;text-align:left;width:100%;cursor:pointer}
  body.jugando .resp{min-height:52px;padding:6px 12px}
  body.jugando .respuestas{gap:8px}
 }
+/* BRUNI 2.0 «mundo de aventuras» (19/12/2026): cielo de fondo y respuestas de colores (texto oscuro sobre pastel, contraste AA) */
+body{background:linear-gradient(180deg,#D9F2FF 0,var(--bg) 320px) no-repeat,var(--bg)}
+:root[data-theme=dark] body{background:var(--bg)}
+.respuestas li:nth-child(4n+1) .resp:not(.es-ok):not(.es-mal){background:#D6EEFF;border-color:#1C6FC4}
+.respuestas li:nth-child(4n+2) .resp:not(.es-ok):not(.es-mal){background:#FFE0DC;border-color:#C0392B}
+.respuestas li:nth-child(4n+3) .resp:not(.es-ok):not(.es-mal){background:#DDF5D5;border-color:#2B8A3E}
+.respuestas li:nth-child(4n+4) .resp:not(.es-ok):not(.es-mal){background:#FFF1B8;border-color:#B07A00}
+.respuestas .resp:not(.es-ok):not(.es-mal){color:#1E2A44;box-shadow:0 4px 0 rgba(30,42,68,.14)}
+.respuestas .resp:hover:not([disabled]){filter:brightness(.97);transform:translateY(-1px)}
+.respuestas .resp .letra{background:#fff}
+:root[data-theme=dark] .respuestas .resp:not(.es-ok):not(.es-mal){color:#1E2A44}
+/* Bruni ilustrado (expresiones de BRUNI 2.0); el dibujo SVG queda de respaldo si las imágenes no cargan */
+.bruni-fotos{position:absolute;inset:4%;display:block}
+.bruni-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s}
+.bruni[data-humor=espera] .f0,.bruni[data-humor=feliz] .f1,.bruni[data-humor=piensa] .f2{opacity:1}
+.bruni:not(.sin-foto) .bruni-svg{visibility:hidden}
+.bruni.sin-foto .bruni-fotos{display:none}
+.anim .bruni[data-humor=feliz] .f1{animation:bruni-salta .7s ease-out 2}
+@media (prefers-reduced-motion:reduce){.anim .bruni[data-humor=feliz] .f1{animation:none}}
