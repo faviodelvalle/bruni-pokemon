@@ -657,3 +657,33 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .lab-tren{margin:0;padding-left:1.4em;display:grid;gap:10px}
 .lab-tren li{display:grid;gap:8px}
 .lab-forma{flex-direction:column;align-items:flex-start}
+
+/* Precios y carrito (v0.18.0) */
+.chip-carrito{margin-left:auto;position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;flex:none}
+.chip-carrito svg{width:26px;height:26px}
+.chip-carrito+.chip-usuario{margin-left:8px}
+.carrito-n{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#C9302C;color:#fff;font:700 13px/22px Nunito,sans-serif;text-align:center}
+:root:not([data-theme=dark]) .chip-carrito{color:#1E2A44;background:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip-carrito{color:#fff;background:rgba(255,255,255,.14)}}
+@media (max-width:359px){.chip-usuario b{display:none}.chip-usuario{padding-right:6px}}
+.precio-caja{border:2px solid var(--borde);border-radius:16px;padding:14px;gap:10px;background:var(--sup)}
+.precio-caja.panel{border-width:1px}
+.precio-tit{margin:0;font:600 20px Fredoka,sans-serif}
+.precio-grande{display:grid;gap:2px;margin:0}
+.precio-grande b{font:700 34px/1.1 Fredoka,sans-serif;color:var(--ink)}
+:root[data-theme=dark] .precio-grande b{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .precio-grande b{color:#fff}}
+.precio-fuentes{margin:0;padding-left:18px;display:grid;gap:2px}
+.precio-var{border:0;padding:0;margin:0}
+.precio-enlaces{align-items:center}
+.precio-enlaces .boton.chico{min-height:44px}
+.chico-carrito svg,.boton svg{flex:none}
+.carrito-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.carrito-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.carrito-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.carrito-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.carrito-img{display:block;text-decoration:none}
+.carrito-img .carta-img{width:96px}
+.carrito-precio{display:block;font-size:17px}
+.carrito-total .precio-grande b{font-size:38px}
+.precio-var .chip{min-height:44px;padding:8px 14px}
