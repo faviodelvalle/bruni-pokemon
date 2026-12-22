@@ -40,4 +40,27 @@ t('rareza traducida', M.rareza('Special Illustration Rare').es === 'Rara Ilustra
 t('ids de carta seguros para URL', col.expansiones.every(e => D('cartas/' + e.id + '.json').cartas.every(c => /^[A-Za-z0-9.]+-[A-Za-z0-9._]+$/.test(c.id) && c.id.startsWith(e.id + "-") || ['ex10-!', 'ex10-?'].includes(c.id))));
 t('índice apunta a cartas existentes', ['94', '4', '25'].every(n => ind[n].every(([s, num]) => D('cartas/' + s + '.json').cartas.some(c => c.num === num))));
 t('series ordenadas: Original primero', M.porSerie(col.expansiones)[0].serie === 'Original');
+// Catálogo completo (v0.20.0)
+const ref = fs.readFileSync(path.join(__dirname, '..', 'herramientas', 'referencia_expansiones.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.trim().split(','));
+t('referencia: 131 expansiones, 110 principales y 21 especiales', ref.length === 131 && ref.filter(r => r[4] === 'principal').length === 110 && ref.filter(r => r[4] === 'especial').length === 21);
+for (const [id, b, sec, f, tipo] of ref) { const e = exp[id]; const cs = D('cartas/' + id + '.json').cartas; const nums = cs.filter(c => !c.g || c.g === 'sec').map(c => +c.num).sort((x, y) => x - y);
+  t(`${id}: clase, fecha y cantidades de la referencia`, e && e.clase === tipo && e.fecha === f && e.base === +b && (e.secretas === +sec || ['ecard2', 'ecard3'].includes(id)));
+  t(`${id}: numeración completa sin saltos ni repetidas`, nums.length === e.numeradas && nums.every((n, i) => n === i + 1)); }
+t('las cinco de 2026 están completas', [['me3', 124], ['me4', 122], ['me5', 120], ['me55', 158], ['me6', 141]].every(([id, n]) => exp[id].numeradas === n));
+t('orden de salida 1 a 131 y por fecha', col.expansiones.filter(e => e.orden).every((e, i, a) => e.orden === i + 1 && (!i || a[i - 1].fecha <= e.fecha)));
+t('por año: empieza en 1999 con Base', (g => g[0].anio === '1999' && g[0].lista[0].id === 'base1')(M.porAnio(col.expansiones)));
+t('por año al revés: 2026 primero, Delta Reign arriba', (g => g[0].anio === '2026' && g[0].lista[0].id === 'me6')(M.porAnio(col.expansiones, true)));
+t('al revés, la subcolección sigue a su expansión', (l => l.findIndex(e => e.id === 'me55c') === l.findIndex(e => e.id === 'me55') + 1)(M.porAnio(col.expansiones, true)[0].lista));
+const nombresEs = {}; px.especies.forEach(e => nombresEs[e.n] = e.nombre); const plano = M.aplanarIndice(ind, nombresEs); const bus = q => M.buscarCartas(plano, exp, q);
+t('buscador: tiene todas las cartas, una vez cada una', plano.length === col.cobertura.cartas && new Set(plano.map(c => c.id)).size === plano.length);
+t('buscar «4/102» = Charizard de Base', bus('4/102')[0].id === 'base1-4' && bus('4/102').every(c => c.num === '4' && exp[c.set].base === 102));
+t('buscar «DLR 138» = Mega Rayquaza ex', bus('DLR 138')[0].id === 'me6-138');
+t('buscar «charizard 4» trae primero el de Base', bus('charizard 4')[0].id === 'base1-4');
+t('buscar «pikachu 151»', bus('pikachu 151').some(c => c.id === 'sv3pt5-25'));
+t('buscar una carta de Entrenador', bus('rare candy').length > 5);
+t('buscar «TG05»', bus('TG05').length === 4);
+t('buscar colección por nombre, código y nombre en español', ['Delta Reign', 'dlr', 'dominio delta'].every(q => M.buscarExpansiones(col.expansiones, q).map(e => e.id).includes('me6')));
+t('buscar algo que no existe', !bus('zzzz').length && !M.buscarExpansiones(col.expansiones, 'zzzz').length);
+t('filtros combinados', M.filtrarExpansiones(col.expansiones, { anio: '2026', clase: 'principal' }).map(e => e.id).join() === 'me3,me4,me5,me6');
+t('el progreso de base no cuenta subcolecciones ni artes alternativos', M.alcance(D('cartas/g1.json').cartas, exp.g1, 'base', {}).length === 83 && M.alcance(D('cartas/g1.json').cartas, exp.g1, 'todo', {}).length === 117);
 console.log(`${ok} de ${ok + mal} pruebas aprobadas`); process.exit(mal ? 1 : 0);

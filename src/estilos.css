@@ -687,3 +687,43 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .carrito-precio{display:block;font-size:17px}
 .carrito-total .precio-grande b{font-size:38px}
 .precio-var .chip{min-height:44px;padding:8px 14px}
+
+/* Catálogo completo por año, buscador y álbum por números (v0.20.0) */
+.filtros-cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.filtros-cat select{width:100%;min-width:0;text-overflow:ellipsis}
+@media (min-width:768px){.filtros-cat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cat-cuenta{justify-content:space-between;font-weight:800;min-height:44px}
+.era[id^=anio-]>h2{border-bottom:3px solid var(--activa);padding-bottom:4px}
+.exp .sub{display:block}
+.exp .etq{margin-top:4px}
+.etq.esp-e{background:var(--violetaS)}
+.exp.hija{border-style:dashed;border-width:2px}
+.lista-exp.una{grid-template-columns:minmax(0,1fr)}
+.cobertura h2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cobertura summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.desglose{display:grid;gap:4px}
+.lista-res{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:768px){.lista-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.lista-res{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.res-carta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;padding:8px 12px;border-radius:14px;background:var(--sup);border:1px solid var(--borde);text-decoration:none}
+.res-carta:hover{border-color:var(--ink)}
+.res-carta b,.res-carta .sub{display:block;overflow-wrap:anywhere}
+.res-num{min-width:52px;text-align:center;font:700 16px Fredoka,sans-serif;background:var(--solS);border-radius:10px;padding:8px 6px}
+.grupo-cartas{grid-column:1/-1;margin-top:8px;font:600 18px/1.2 Fredoka,sans-serif}
+.grupo-cartas small{font:700 14px Nunito,sans-serif;color:var(--suave)}
+.marcas{display:flex;gap:4px}
+.marcas .marcar{flex:1;min-width:0}
+.marcas .marcar.menos{flex:0 0 44px;font-size:20px;padding:0}
+.grilla-cartas.solo-numeros{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.celda-num{min-height:56px;place-content:center;justify-items:center;border-radius:12px;border:2px dashed var(--borde-control);background:var(--sup);text-decoration:none;gap:0;text-align:center}
+.celda-num b{font:700 16px/1.1 Fredoka,sans-serif}
+.celda-num.si{border:2px solid var(--verde);background:var(--verdeS)}
+.celda-num.rep{border:2px solid var(--sol);background:var(--solS)}
+.filtros-det{padding:4px 14px}
+.filtros-det>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.filtros-det>summary::after,.cobertura summary::after{content:"▾";margin-left:8px;font-size:18px}
+.filtros-det[open]>summary::after,.cobertura details[open]>summary::after{content:"▴"}
+.filtros-det>.pila{padding:6px 0 12px}
+.cobertura{gap:6px;padding:12px 14px}
+.cobertura h2{font-size:18px}
+@media (max-width:479px){.marca small{display:none}}

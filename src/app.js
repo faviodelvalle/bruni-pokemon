@@ -3,7 +3,7 @@
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.18.0';
+const VERSION = '0.20.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -64,9 +64,11 @@ async function cargar() {
 // Índice Pokémon → cartas (el archivo más pesado): se baja solo cuando una pantalla lo necesita.
 function indiceCartas() { return D.indiceP || (D.indiceP = json('datos/indice-cartas.json').then(x => (D.indice = x)).catch(e => { D.indiceP = null; throw e; })); }
 async function cartasDe(set) {
-  if (!D.cartas[set]) D.cartas[set] = (await json('datos/cartas/' + encodeURIComponent(set) + '.json')).cartas;
+  if (!D.cartas[set]) D.cartas[set] = (await json(urlCartas(set))).cartas;
   return D.cartas[set];
 }
+// Cada archivo de cartas lleva su versión: si una colección se corrige, el dispositivo baja la nueva; sin internet sirve la guardada.
+const urlCartas = set => `datos/cartas/${encodeURIComponent(set)}.json?v=${(D.expPorId[set] || {}).rev || 0}`;
 
 /* ---------- Piezas visuales ---------- */
 const icono = (id, extra = '') => `<svg aria-hidden="true" ${extra}><use href="#${id}"/></svg>`;
@@ -148,7 +150,6 @@ V.inicio = () => {
   const e = D.pokedex.especies[(dia * 37) % D.pokedex.especies.length];
   const tengo = Object.values(estado.col).filter(r => r.c > 0).length;
   const empezadas = D.col.expansiones.filter(x => Object.keys(estado.col).some(id => id.startsWith(x.id + '-') && estado.col[id].c > 0)).length;
-  const dest = D.col.expansiones.filter(x => x.prioritaria);
   return `<h1 class="oculto">Inicio</h1><div class="inicio pila"><div class="pila">
   <section class="hola heroe-aventura"><svg class="escena" aria-hidden="true"><use href="#esc-isla"/></svg>${fondoHeroe('inicio')}<span class="bruni-heroe">${bruniImg('hola', 'fetchpriority="high"')}</span><div class="txt nube"><h2>¡Hola, ${esc(estado.aj.apodo || 'entrenador')}! <span>¿Qué exploramos hoy?</span></h2><p>Soy Bruni, tu guía. Elegí por dónde empezar.</p><a class="boton pri grande" href="${seguirExplorando()}">Seguí explorando <span aria-hidden="true">→</span></a></div></section>
   <nav class="areas mundo" aria-label="Áreas de BRUNI">${AREAS.map(tileArea).join('')}</nav>
@@ -157,7 +158,7 @@ V.inicio = () => {
   <aside class="pila" aria-label="Para descubrir">
    <section class="panel pila"><h2>Pokémon del día</h2><a class="esp" href="#pokemon-${e.n}">${fotoEspecie(e)}<div><span class="num">N.º ${n3(e.n)}</span><span class="nm">${esc(e.nombre)}</span><span class="fila">${e.tipos.map(tipoChip).join('')}</span></div></a></section>
    <section class="panel pila"><h2>Mi progreso</h2><div class="cifras"><div class="cifra"><b>${miles(tengo)}</b><span>cartas en mi álbum</span></div><div class="cifra"><b>${empezadas}</b><span>colecciones empezadas</span></div></div></section>
-   <section class="panel pila"><h2>Colecciones destacadas</h2><div class="pila">${dest.slice(0, 3).map(e => tarjetaExp(e, false)).join('')}</div><a class="boton" href="#colecciones">Ver las ${dest.length} destacadas</a></section>
+   <section class="panel pila"><h2>Colecciones de cartas</h2><div class="pila">${ultimasExp(3).map(e => tarjetaExp(e)).join('')}</div><a class="boton" href="#colecciones">Ver las ${D.col.expansiones.length} colecciones</a></section>
   </aside></div>`;
 };
 
@@ -279,24 +280,104 @@ function sellos(reg) {
   return s.length ? `<span class="sello">${s.join('')}</span>` : '';
 }
 
-function tarjetaExp(e, marcarDestacada = true) {
-  const ids = Object.keys(estado.col).filter(id => id.startsWith(e.id + '-') && estado.col[id].c > 0).length;
-  const pct = e.total ? Math.round(ids / e.total * 100) : 0;
-  return `<a class="exp" href="#coleccion-${esc(e.id)}">${siglaExp(e)}<div><b>${esc(e.nombre)}</b><span class="peq sub">${e.fecha.slice(0, 4)} · ${miles(e.total)} cartas${e.prioritaria && marcarDestacada ? ' · <span class="estrella">★ destacada</span>' : ''}</span>${ids ? `<div class="barra-prog" role="img" aria-label="Tenés ${ids} de ${e.total}"><span style="width:${pct}%"></span></div>` : ''}</div></a>`;
+const CLASE_EXP = { principal: 'Expansión principal', especial: 'Expansión especial', subcoleccion: 'Subcolección', promo: 'Promociones', producto: 'Kits y otros productos' };
+const tieneExtras = e => !!(e.sub || e.alt || e.ene);
+const ultimasExp = n => D.col.expansiones.filter(e => e.orden).slice(-n).reverse();
+const tengoDe = e => Object.keys(estado.col).filter(id => id.startsWith(e.id + '-') && estado.col[id].c > 0).length;
+const fechaCorta = f => { const [a, m, d] = f.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+// conAnio: fuera del catálogo por años hace falta decir el año.
+function tarjetaExp(e, conAnio = true) {
+  const n = tengoDe(e); const pct = e.total ? Math.round(n / e.total * 100) : 0;
+  const cant = e.secretas ? `${miles(e.numeradas)} cartas (${e.base} + ${e.secretas} ${e.secretas === 1 ? 'secreta' : 'secretas'})` : `${miles(e.numeradas)} cartas`;
+  const mas = (e.sub || []).map(([k, x]) => `+ ${x} de ${esc(k)}`).join(' ');
+  return `<a class="exp${e.padre ? ' hija' : ''}" href="#coleccion-${esc(e.id)}">${siglaExp(e)}<div><b>${esc(e.nombre)}</b><span class="peq sub">${conAnio ? e.fecha.slice(0, 4) : esc(fechaCorta(e.fecha))} · ${cant}</span>${mas ? `<span class="peq sub">${mas}</span>` : ''}${e.padre ? `<span class="peq sub">Subcolección de ${esc(D.expPorId[e.padre].nombre)}</span>` : e.orden && !conAnio ? `<span class="peq etq ${e.clase === 'especial' ? 'esp-e' : ''}">N.º ${e.orden}${e.clase === 'especial' ? ' · especial' : ''}</span>` : ''}${n ? `<div class="barra-prog" role="img" aria-label="Tenés ${n} de ${e.total}"><span style="width:${pct}%"></span></div>` : ''}</div></a>`;
 }
-let vistaCol = 'destacadas';
+function desgloseExp(e) {
+  const x = [[e.base, 'de numeración base']];
+  if (e.secretas) x.push([e.secretas, e.secretas === 1 ? 'secreta (su número pasa el total impreso)' : 'secretas (su número pasa el total impreso)']);
+  (e.sub || []).forEach(([k, n]) => x.push([n, `de la subcolección ${k}`]));
+  if (e.alt) x.push([e.alt, e.alt === 1 ? 'arte alternativo de promoción' : 'artes alternativos de promoción']);
+  if (e.ene) x.push([e.ene, 'energías básicas sin numerar']);
+  const hijas = (e.subs || []).map(id => D.expPorId[id]);
+  if (x.length === 1 && !hijas.length) return '';
+  return `<section class="panel pila" aria-labelledby="h-desg"><h2 id="h-desg">¿Cómo está armada?</h2><ul class="sin-vineta desglose">${x.map(([n, t]) => `<li><b>${miles(n)}</b> ${esc(t)}</li>`).join('')}</ul>${hijas.length ? `<div class="lista-exp una">${hijas.map(h => tarjetaExp(h)).join('')}</div>` : ''}</section>`;
+}
+
+/* ---------- Universo de cartas: catálogo por año, con filtros y buscador ---------- */
+let vistaCol = 'todas';
+const Cat = { q: '', anio: '', serie: '', idioma: '', clase: '', orden: 'asc', mostrar: 60, y: 0, yVivo: 0, plano: null };
+addEventListener('scroll', () => { if (/^#colecciones$/.test(location.hash)) Cat.yVivo = scrollY; }, { passive: true });
+const PESTANAS_COL = v => `<div class="chips" role="group" aria-label="Qué catálogo ver"><button type="button" class="chip" data-vcol="todas" aria-pressed="${v === 'todas'}">Todas en inglés</button><a class="chip" href="#colecciones-japon" ${v === 'japon' ? 'aria-current="true"' : ''}>Japón</a><a class="chip" href="#colecciones-digitales" ${v === 'digitales' ? 'aria-current="true"' : ''}>Digitales</a><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${v === 'destacadas'}">★ Destacadas</button><a class="chip" href="#productos">¿Qué trae cada producto?</a></div>`;
+function cobertura() {
+  const exps = D.col.expansiones, C = D.col.cobertura; const cargadas = exps.filter(e => e.orden); const pct = Math.round(cargadas.length / C.expansiones * 1000) / 10;
+  const num = cargadas.reduce((a, e) => a + e.numeradas, 0); const n = k => exps.filter(e => e.clase === k).length;
+  const inc = exps.filter(e => e.esperadas > e.total);
+  return `<section class="panel pila cobertura" aria-labelledby="h-cob"><h2 id="h-cob">${cargadas.length} de ${C.expansiones} expansiones <span class="etq ok">${M.porcentajeTexto(pct)}</span></h2>
+   <div class="barra-prog" role="img" aria-label="Cobertura del catálogo: ${M.porcentajeTexto(pct)}"><span style="width:${pct}%"></span></div>
+   <details><summary><b>¿Qué incluye y cómo contamos?</b></summary><div class="pila" style="margin-top:10px"><p class="peq">Son todas las que salieron en inglés desde 1999 hasta hoy. Con las promociones, los kits y las subcolecciones hay <b>${exps.length} colecciones</b> y <b>${miles(C.cartas)} cartas</b>.</p>
+   <div class="tabla" tabindex="0" role="region" aria-label="Colecciones disponibles y cargadas"><table><thead><tr><th>Grupo</th><th>Existen</th><th>Cargadas</th></tr></thead><tbody>
+    <tr><td>Expansiones principales</td><td class="n">${C.principales}</td><td class="n">${n('principal')}</td></tr><tr><td>Expansiones especiales</td><td class="n">${C.especiales}</td><td class="n">${n('especial')}</td></tr>
+    <tr><td>Cartas numeradas de esas expansiones</td><td class="n">${miles(C.numeradas)}</td><td class="n">${miles(num)}</td></tr>
+    <tr><td>Subcolecciones (con su expansión)</td><td class="n">—</td><td class="n">${n('subcoleccion')}</td></tr><tr><td>Promociones</td><td class="n">—</td><td class="n">${n('promo')}</td></tr><tr><td>Kits y otros productos</td><td class="n">—</td><td class="n">${n('producto')}</td></tr></tbody></table></div>
+    <p class="peq">Las promociones, las subcolecciones y los acabados (holográfica, reverse) no se suman a las ${C.expansiones} ni a sus cartas numeradas. Para promociones y kits no hay una lista oficial única, por eso no mostramos un total.</p>
+    <p class="peq">De las ${miles(C.cartas)} cartas, ${miles(C.conRareza)} tienen rareza, ${miles(C.conIlustrador)} ilustrador y ${miles(C.conAcabados)} sus acabados. El resto no figura en las fuentes: son sobre todo energías y cartas de kits.</p>
+    <p class="peq">Incompletas: ${inc.map(e => `<a class="enlace-t" href="#coleccion-${esc(e.id)}">${esc(e.nombre)}</a> (${e.total} de ${e.esperadas})`).join(' y ')}. No cargadas: ${esc(C.noCargadas.join(', '))}.</p>
+    <p class="peq sub">Lista de expansiones: <a class="enlace-t" href="${esc(C.fuente.url)}" rel="noopener" target="_blank">${esc(C.fuente.nombre)}</a>, consultada el ${esc(fecha(C.fuente.consultado))}. Cartas: Pokémon TCG Data y TCGdex.</p>
+   ${puedeInstalar() ? '<div class="fila"><button type="button" class="boton chico" data-accion="offline">Guardar todo para usar sin internet (15 MB)</button><p class="peq" id="off-txt" aria-live="polite"></p></div>' : ''}</div></details></section>`;
+}
+const opciones = (xs, sel) => xs.map(([v, t]) => `<option value="${esc(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 V.colecciones = async (arg) => {
   if (arg === 'japon') { vistaCol = 'japon'; await extra('japon'); await extra('historia'); }
-  else if (vistaCol === 'japon') vistaCol = 'destacadas';
-  const grupos = M.porSerie(D.col.expansiones);
-  const dest = D.col.expansiones.filter(x => x.prioritaria);
-  return `<div class="pila"><h1>Universo de cartas</h1>${guia('colecciones')}<p class="sub">${vistaCol === 'japon' ? 'Expansiones japonesas, con su nombre original y su fecha en Japón.' : 'Expansiones internacionales en inglés, ordenadas por fecha.'} Japón y el resto del mundo tienen catálogos distintos.</p>
-  <div class="chips" role="group" aria-label="Qué mostrar"><button type="button" class="chip" data-vcol="destacadas" aria-pressed="${vistaCol === 'destacadas'}">★ Destacadas</button><button type="button" class="chip" data-vcol="todas" aria-pressed="${vistaCol === 'todas'}">Internacionales por época</button><a class="chip" href="#colecciones-japon" ${vistaCol === 'japon' ? 'aria-current="true"' : ''}>Japón</a><a class="chip" href="#productos">¿Qué trae cada producto?</a></div>
-  ${vistaCol === 'japon' ? vistaJapon() : vistaCol === 'destacadas' ? `<section class="era"><h2>Destacadas <small>${dest.length} colecciones</small></h2><div class="lista-exp">${dest.map(tarjetaExp).join('')}</div></section>` :
-    grupos.map(g => `<section class="era"><h2>${esc(g.serie)} <small>${g.desde === g.hasta ? g.desde : g.desde + '–' + g.hasta} · ${g.lista.length} ${g.lista.length === 1 ? 'expansión' : 'expansiones'}</small></h2><div class="lista-exp">${g.lista.map(tarjetaExp).join('')}</div></section>`).join('')}</div>`;
+  else if (arg === 'digitales') { vistaCol = 'digitales'; await extra('digital'); }
+  else if (vistaCol === 'japon' || vistaCol === 'digitales') vistaCol = 'todas';
+  const exps = D.col.expansiones; const cab = t => `<div class="pila"><h1>Universo de cartas</h1>${vistaCol === 'todas' ? '' : guia('colecciones')}<p class="sub">${t}</p>${PESTANAS_COL(vistaCol)}`;
+  if (vistaCol === 'japon') return `${cab('Expansiones japonesas, con su nombre original y su fecha en Japón. Japón y el resto del mundo tienen catálogos distintos.')}${vistaJapon()}</div>`;
+  if (vistaCol === 'digitales') return `${cab('Colecciones del juego para celular Pokémon TCG Pocket. Sus cartas son digitales: no existen en papel y no van en tu álbum.')}${vistaDigital()}</div>`;
+  if (vistaCol === 'destacadas') { const dest = exps.filter(x => x.prioritaria); return `${cab('Una selección para empezar.')}<section class="era"><h2>Destacadas <small>${dest.length} de ${exps.length} colecciones</small></h2><div class="lista-exp">${dest.map(e => tarjetaExp(e)).join('')}</div><button type="button" class="boton pri" data-vcol="todas">Ver las ${exps.length} colecciones</button></section></div>`; }
+  const anios = [...new Set(exps.map(e => e.fecha.slice(0, 4)))]; const series = M.porSerie(exps).map(g => g.serie);
+  return `${cab(`${exps.length} colecciones, ordenadas por año y por fecha de salida.`)}
+  <div class="buscador"><label class="oculto" for="cat-q">Buscar un Pokémon, una colección, un código o un número</label><div class="campo">${icono('i-lupa')}<input id="cat-q" type="search" inputmode="search" autocomplete="off" placeholder="Pokémon, colección o número" value="${esc(Cat.q)}" aria-describedby="cat-ayuda"></div>
+   <p class="peq sub" id="cat-ayuda">Por ejemplo: «Pikachu», «Delta Reign», «DLR 138» o «4/102».</p></div>
+  <details class="panel filtros-det" ${innerWidth >= 768 || Cat.anio || Cat.serie || Cat.idioma || Cat.clase || Cat.orden === 'desc' ? 'open' : ''}><summary><b>Filtrar por año, serie, idioma o tipo</b></summary><div class="pila">
+  <div class="chips" role="group" aria-label="Tipo de colección">${[['', 'Todas'], ['principal', 'Principales'], ['especial', 'Especiales'], ['promo', 'Promociones'], ['producto', 'Kits y otros'], ['subcoleccion', 'Subcolecciones']].map(([k, t]) => `<button type="button" class="chip" data-cclase="${k}" aria-pressed="${Cat.clase === k}">${t}</button>`).join('')}</div>
+  <div class="filtros-cat"><label class="campo-sel"><span>Año</span><select id="cat-anio">${opciones([['', 'Todos'], ...anios.map(a => [a, a])], Cat.anio)}</select></label>
+   <label class="campo-sel"><span>Serie</span><select id="cat-serie">${opciones([['', 'Todas'], ...series.map(x => [x, x])], Cat.serie)}</select></label>
+   <label class="campo-sel"><span>Idioma</span><select id="cat-idioma">${opciones([['', 'Inglés'], ['es', 'También en español (Latinoamérica)'], ['ja', 'Japonés']], Cat.idioma)}</select></label>
+   <label class="campo-sel"><span>Orden</span><select id="cat-orden">${opciones([['asc', 'Desde 1999'], ['desc', 'Más nuevas primero']], Cat.orden)}</select></label></div></div></details>
+  ${cobertura()}
+  <div class="fila cat-cuenta"><p id="cat-cuenta" aria-live="polite"></p><button type="button" class="boton chico" id="cat-limpiar" data-accion="cat-limpiar" hidden>Quitar filtros</button></div>
+  <div class="pila" id="cat-lista"></div>${guia('colecciones')}</div>`;
 };
+async function pintarCatalogo() {
+  const caja = $('#cat-lista'); if (!caja) return;
+  document.querySelectorAll('[data-cclase]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cclase === Cat.clase));
+  const base = M.filtrarExpansiones(D.col.expansiones, Cat); const q = Cat.q.trim();
+  $('#cat-limpiar').hidden = !(q || Cat.anio || Cat.serie || Cat.idioma || Cat.clase);
+  const col = n => `${miles(n)} ${n === 1 ? 'colección' : 'colecciones'}`;
+  if (!q) {
+    $('#cat-cuenta').textContent = col(base.length);
+    caja.innerHTML = base.length ? M.porAnio(base, Cat.orden === 'desc').map(g => `<section class="era" id="anio-${g.anio}"><h2>${g.anio} <small>${col(g.lista.length)}</small></h2><div class="lista-exp">${g.lista.map(e => tarjetaExp(e, false)).join('')}</div></section>`).join('') : '<p class="vacio">No hay colecciones con esos filtros. Probá con otro año o tocá «Quitar filtros».</p>';
+    return;
+  }
+  if (!Cat.plano) { $('#cat-cuenta').textContent = 'Buscando…'; try { const nombres = {}; D.pokedex.especies.forEach(e => nombres[e.n] = e.nombre); Cat.plano = M.aplanarIndice(await indiceCartas(), nombres); } catch (e) { $('#cat-cuenta').textContent = 'No se pudo cargar el buscador. Revisá la conexión.'; return; } if (Cat.q.trim() !== q || !$('#cat-lista')) return; }
+  const dentro = {}; base.forEach(e => dentro[e.id] = e);
+  const sets = M.buscarExpansiones(base, q), cartas = M.buscarCartas(Cat.plano, dentro, q);
+  $('#cat-cuenta').textContent = `${col(sets.length)} y ${miles(cartas.length)} ${cartas.length === 1 ? 'carta' : 'cartas'}`;
+  const sug = !sets.length && !cartas.length ? M.sugerirEspecies(D.pokedex.especies, q) : [];
+  caja.innerHTML = `${sets.length ? `<section class="era"><h2>Colecciones</h2><div class="lista-exp">${sets.map(e => tarjetaExp(e)).join('')}</div></section>` : ''}
+   ${cartas.length ? `<section class="era"><h2>Cartas <small>${cartas.length > Cat.mostrar ? `las primeras ${Cat.mostrar} de ${miles(cartas.length)}` : ''}</small></h2><div class="lista-res">${cartas.slice(0, Cat.mostrar).map(c => { const e = D.expPorId[c.set], t = (estado.col[c.id] || {}).c; return `<a class="res-carta" href="#carta-${esc(encodeURIComponent(c.id))}"><span class="res-num">${esc(c.num)}</span><span><b>${esc(c.nombre)}</b><span class="peq sub">${esc(e.nombre)} · ${e.fecha.slice(0, 4)} · ${esc(M.rareza(c.rar).es)}</span></span>${t ? `<span class="etq ok">✓ ${t > 1 ? '×' + t : 'La tengo'}</span>` : ''}</a>`; }).join('')}</div>${cartas.length > Cat.mostrar ? '<button type="button" class="boton" data-accion="cat-mas">Ver más cartas</button>' : ''}</section>` : ''}
+   ${!sets.length && !cartas.length ? `<p class="vacio">No encontramos nada con «${esc(q)}».${sug.length ? ` ¿Quisiste decir ${sug.map(x => `<a class="enlace-t" href="#pokemon-${x.n}">${esc(x.nombre)}</a>`).join(', ')}?` : ' Probá con menos palabras.'}</p>` : ''}`;
+}
+function vistaDigital() {
+  const d = D.digital;
+  return `<section class="panel pila nota-jp"><p><b>${d.expansiones.length} colecciones digitales.</b> Van aparte porque no son cartas de papel.</p><p class="peq sub fuente">Fuente: <a class="enlace-t" href="${esc(d.fuente.url)}" rel="noopener" target="_blank">${esc(d.fuente.nombre)}</a>, consultada el ${esc(fecha(d.fuente.consultado))}.</p></section>
+  ${M.porAnio(d.expansiones).map(g => `<section class="era"><h2>${g.anio} <small>${g.lista.length} ${g.lista.length === 1 ? 'colección' : 'colecciones'}</small></h2><div class="lista-exp">${g.lista.map(e => `<div class="exp jp"><span class="sigla" style="background:#E4DBFF" aria-hidden="true">${esc(e.id)}</span><div><b>${esc(e.nombre)}</b><span class="peq sub">${esc(fecha(e.fecha))} · ${miles(e.base + e.secretas)} cartas${e.secretas ? ` (${e.base} + ${e.secretas})` : ''}</span></div></div>`).join('')}</div></section>`).join('')}`;
+}
 
-const filtroAlbum = { modo: 'numerada', ver: 'todas' };
+
+const filtroAlbum = { modo: 'todo', ver: 'todas', vista: 'cartas' };
+// «Todo» solo hace falta si la colección tiene algo más que su numeración (subcolecciones o artes alternativos).
+const modoAlbum = e => filtroAlbum.modo === 'todo' && !tieneExtras(e) ? 'numerada' : filtroAlbum.modo;
 V.coleccion = async (arg) => {
   const e = D.expPorId[arg]; if (!e) return V.noEncontrado();
   anotar('coleccion-' + e.id, e.nombre);
@@ -304,35 +385,48 @@ V.coleccion = async (arg) => {
   const especies = [...new Set(cartas.flatMap(c => c.dex))].sort((a, b) => a - b);
   const verif = e.verificacion.length ? `<ul class="verif">${e.verificacion.map(v => `<li><span class="etq ${v.coincide ? 'ok' : 'no'}">${v.coincide ? '✓ coincide' : '✗ no coincide'}</span> ${esc(v.campo)}: ${esc(v.fuente)}${v.informe != null ? ` (informe: ${esc(v.informe)})` : ''}</li>`).join('')}</ul>` : '<p class="peq sub">Sin segunda fuente todavía: dato de una sola fuente, pendiente de verificación cruzada.</p>';
   return `${migas()}<div class="pila">
-  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p>${e.latam ? `<p class="peq">En español de Latinoamérica: <b>${esc(e.latam.nombre)}</b> <span class="sub">(fuente: <a class="enlace-t" href="${esc(e.latam.url)}" rel="noopener" target="_blank">${esc(e.latam.fuente)}</a>)</span></p>` : ''}${e.revision ? `<p class="peq nota-rev"><b>Dato en revisión.</b> ${esc(e.revision.texto)}</p>` : ''}</div></div>
+  <header class="album-cab"><div class="pila"><div class="fila">${siglaExp(e)}<div><h1>${esc(e.nombre)}</h1><p class="sub">${esc(e.serie)} · ${fecha(e.fecha)}${e.codigo ? ' · código ' + esc(e.codigo) : ''}</p>${e.latam ? `<p class="peq">En español de Latinoamérica: <b>${esc(e.latam.nombre)}</b> <span class="sub">(fuente: <a class="enlace-t" href="${esc(e.latam.url)}" rel="noopener" target="_blank">${esc(e.latam.fuente)}</a>)</span></p>` : ''}${e.orden ? `<p class="peq">Expansión N.º ${e.orden} de ${D.col.cobertura.expansiones}, por orden de salida · ${CLASE_EXP[e.clase]}</p>` : `<p class="peq">${CLASE_EXP[e.clase]}${e.padre ? ` de <a class="enlace-t" href="#coleccion-${esc(e.padre)}">${esc(D.expPorId[e.padre].nombre)}</a>` : ''}</p>`}${e.esperadas > e.total ? `<p class="peq nota-rev"><b>Colección incompleta.</b> Cargamos ${e.total} de ${e.esperadas} cartas: las demás no están en la fuente todavía.</p>` : ''}${e.revision ? `<p class="peq nota-rev"><b>Dato en revisión.</b> ${esc(e.revision.texto)}</p>` : ''}</div></div>
    <button type="button" class="boton pri ir-cartas" data-accion="ir-album">${icono('i-cols')}Ver las cartas</button>
-   <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.total}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
+   <div class="cifras c4"><div class="cifra"><b>${e.base}</b><span>cartas base</span></div><div class="cifra"><b>${e.secretas}</b><span>cartas secretas</span></div><div class="cifra"><b>${e.numeradas}</b><span>numeradas en total</span></div><div class="cifra"><b>${e.especies}</b><span>especies distintas</span></div></div>
+   ${desgloseExp(e)}
    <details class="panel" ${adulto() ? 'open' : ''}><summary><b>Más datos de la colección</b></summary><div class="cifras" style="margin-top:12px"><div class="cifra"><b>${e.pokemon}</b><span>cartas de Pokémon</span></div><div class="cifra"><b>${e.entrenador}</b><span>de Entrenador</span></div><div class="cifra"><b>${e.energia}</b><span>de Energía</span></div><div class="cifra"><b>${e.holo ?? '—'}</b><span>${e.holo ? 'holográficas' : 'holográficas: sin dato'}</span></div></div>
-    <p class="peq" style="margin-top:10px">Idiomas cargados: ${esc(e.idiomas.join(', '))}. Variantes de impresión, productos, cartas por sobre y cartas más buscadas: pendientes de verificación.</p>
-    <h3 style="margin-top:12px">Verificación</h3>${verif}<p class="peq sub">Fuente: Pokémon TCG Data, ${esc(e.fuente.archivo)} (sha256 ${esc(e.fuente.sha256)}), consultado el 3/12/2026.</p></details></div>
+    <p class="peq" style="margin-top:10px">Idiomas cargados: ${esc(e.idiomas.join(', '))}. Los acabados de cada carta (normal, holográfica, reverse) están en su ficha y no se suman al total.</p>
+    <h3 style="margin-top:12px">Verificación</h3>${verif}<p class="peq sub">Fuente: ${e.fuente.sha256 ? `Pokémon TCG Data, ${esc(e.fuente.archivo)} (sha256 ${esc(e.fuente.sha256)}), consultado el 3/12/2026` : `${esc(e.fuente.archivo)}, consultado el ${esc(fecha(e.fuente.consultado))}`}${e.ampliada ? `. ${e.ampliada.cartas} cartas más, de TCGdex (${esc(fecha(e.ampliada.consultado))})` : ''}.</p></details></div>
    <section class="panel pila" aria-labelledby="h-prog"><h2 id="h-prog">Mi álbum de ${esc(e.nombre)}</h2>
-    <div class="chips" role="group" aria-label="Qué querés completar">${Object.entries(M.MODALIDADES).map(([k, m]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${filtroAlbum.modo === k}">${esc(m.nombre)}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Qué querés completar">${Object.entries(M.MODALIDADES).filter(([k]) => k !== 'todo' || tieneExtras(e)).map(([k, m]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${modoAlbum(e) === k}">${esc(m.nombre)}</button>`).join('')}</div>
     <p class="peq sub" id="modo-texto"></p><div class="barra-prog" id="barra"><span></span></div><p id="prog-texto" aria-live="polite"><b></b></p>
-    <p class="peq sub">Master Set: su alcance (variantes de cada carta) se definirá por expansión con datos verificados.</p></section></header>
-  <section class="pila" aria-labelledby="h-album"><div class="fila" style="justify-content:space-between"><h2 id="h-album">Marcá tus cartas</h2><a class="chip" href="#rarezas-${esc(e.id)}">★ Rarezas de esta colección</a></div><p class="nota">Tocá <b>«+ La tengo»</b> debajo de cada carta que tengas. Si tenés repetidas, tocalo otra vez. Se guarda solo y lo ves en «Mi colección».</p>
-   <div class="chips" role="group" aria-label="Filtrar cartas">${[['todas', 'Todas'], ['tengo', 'Las que tengo'], ['faltan', 'Me faltan'], ['repetidas', 'Repetidas'], ['favoritas', 'Favoritas'], ['pendientes', 'Por identificar']].map(([k, t]) => `<button type="button" class="chip" data-ver="${k}" aria-pressed="${filtroAlbum.ver === k}">${t}</button>`).join('')}</div>
+    </section></header>
+  <section class="pila" aria-labelledby="h-album"><div class="fila" style="justify-content:space-between"><h2 id="h-album">Marcá tus cartas</h2><a class="chip" href="#rarezas-${esc(e.id)}">★ Rarezas de esta colección</a></div><p class="nota">Tocá <b>«+ La tengo»</b> debajo de cada carta que tengas. Si tenés repetidas, tocalo otra vez; con <b>«−»</b> sacás una. Se guarda solo y lo ves en «Mi colección».</p>
+   <div class="chips" role="group" aria-label="Filtrar cartas">${[['todas', 'Todas'], ['tengo', 'Las que tengo'], ['faltan', 'Me faltan'], ['repetidas', 'Repetidas'], ['favoritas', 'Favoritas'], ['pendientes', 'Por identificar']].map(([k, t]) => `<button type="button" class="chip" data-ver="${k}" aria-pressed="${filtroAlbum.ver === k}">${t}<span class="n-filtro" data-n="${k}"></span></button>`).join('')}</div>
+   <div class="fila vista-album" role="group" aria-label="Cómo ver el álbum"><button type="button" class="chip" data-valbum="cartas" aria-pressed="${filtroAlbum.vista === 'cartas'}">Ver las cartas</button><button type="button" class="chip" data-valbum="numeros" aria-pressed="${filtroAlbum.vista === 'numeros'}">Ver solo los números</button></div>
    <div class="grilla-cartas" id="album" data-set="${esc(e.id)}"></div></section>
   <section class="panel pila" aria-labelledby="h-esp"><h2 id="h-esp">Pokémon de esta colección (${especies.length})</h2><div class="fila">${especies.map(n => D.espPorN[n] ? `<a class="chip" href="#pokemon-${n}">${esc(D.espPorN[n].nombre)}</a>` : '').join('')}</div></section></div>`;
 };
 async function pintarAlbum() {
   const caja = $('#album'); if (!caja) return;
-  const e = D.expPorId[caja.dataset.set]; const cartas = await cartasDe(e.id);
-  const enAlcance = M.alcance(cartas, e, filtroAlbum.modo, estado.col);
+  const e = D.expPorId[caja.dataset.set]; const cartas = await cartasDe(e.id); const modo = modoAlbum(e);
+  const enAlcance = M.alcance(cartas, e, modo, estado.col);
   const p = M.progreso(enAlcance, estado.col);
-  $('#modo-texto').textContent = M.MODALIDADES[filtroAlbum.modo].texto;
+  $('#modo-texto').textContent = M.MODALIDADES[modo].texto;
   $('#barra span').style.width = p.pct + '%';
   $('#barra').setAttribute('role', 'img'); $('#barra').setAttribute('aria-label', `Progreso ${M.porcentajeTexto(p.pct)}`);
   $('#prog-texto b').textContent = p.total ? `Tengo ${p.tengo} de ${p.total} · me faltan ${p.faltan} · ${M.porcentajeTexto(p.pct)}` : 'Todavía no marcaste favoritas en esta colección.';
   const f = filtroAlbum.ver;
-  const vis = enAlcance.filter(c => { const r = estado.col[c.id] || {}; return f === 'todas' || (f === 'tengo' && r.c > 0) || (f === 'faltan' && !(r.c > 0)) || (f === 'repetidas' && r.c > 1) || (f === 'favoritas' && r.f) || (f === 'pendientes' && r.p); });
-  caja.innerHTML = vis.length ? vis.map(c => { const r = estado.col[c.id] || {}; const t = r.c > 0;
-    return `<div class="hueco ${t ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" ><span class="oculto">${esc(c.nombre)} ${esc(c.num)}${t ? ', la tengo' : ', me falta'}</span>${sellos(r)}${cartaImg(c, false, true)}</a><span class="num"><span>${esc(c.num)}</span>${c.sec ? '<span title="Secreta">★</span>' : ''}</span><button type="button" class="marcar" data-marcar="${esc(c.id)}" aria-pressed="${t}">${t ? '✓ La tengo' : '+ La tengo'}<span class="oculto">: ${esc(c.nombre)} ${esc(c.num)}</span></button></div>`; }).join('') : '<p class="vacio">No hay cartas con este filtro.</p>';
+  const pasa = { todas: () => true, tengo: r => r.c > 0, faltan: r => !(r.c > 0), repetidas: r => r.c > 1, favoritas: r => r.f, pendientes: r => r.p };
+  const con = k => enAlcance.filter(c => pasa[k](estado.col[c.id] || {}));
+  document.querySelectorAll('.n-filtro').forEach(x => { x.textContent = ` (${con(x.dataset.n).length})`; });
+  const vis = con(f); const numeros = filtroAlbum.vista === 'numeros';
+  caja.classList.toggle('solo-numeros', numeros);
+  // Por número oficial: primero la numeración base, después las secretas y al final las subcolecciones.
+  const grupos = new Map(); ['', 'sec'].forEach(k => grupos.set(k, []));
+  vis.forEach(c => { const k = c.g || ''; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(c); });
+  const llenos = [...grupos].filter(([, l]) => l.length);
+  const hueco = c => { const r = estado.col[c.id] || {}; const t = r.c > 0; const nombre = `${esc(c.nombre)} ${esc(c.num)}`;
+    if (numeros) return `<a class="hueco celda-num ${t ? (r.c > 1 ? 'rep' : 'si') : 'no'}" href="#carta-${esc(encodeURIComponent(c.id))}" title="${nombre}"><b>${esc(c.num)}</b><span class="peq" aria-hidden="true">${t ? (r.c > 1 ? '×' + r.c : '✓') : '·'}</span><span class="oculto"> ${esc(c.nombre)}${t ? (r.c > 1 ? `, tengo ${r.c}` : ', la tengo') : ', me falta'}</span></a>`;
+    return `<div class="hueco ${t ? '' : 'falta'}"><a href="#carta-${esc(encodeURIComponent(c.id))}" ><span class="oculto">${nombre}${t ? ', la tengo' : ', me falta'}</span>${sellos(r)}${cartaImg(c, false, true)}</a><span class="num"><span>${esc(c.num)}</span>${c.sec ? '<span title="Secreta">★</span>' : ''}</span><span class="marcas"><button type="button" class="marcar" data-marcar="${esc(c.id)}" aria-pressed="${t}">${t ? `✓ ${r.c}` : '+ La tengo'}<span class="oculto">${t ? ` ${r.c === 1 ? 'copia' : 'copias'}` : ''}: ${nombre}${t ? ' (sumar otra)' : ''}</span></button>${t ? `<button type="button" class="marcar menos" data-quitar="${esc(c.id)}">−<span class="oculto"> Sacar una: ${nombre}</span></button>` : ''}</span></div>`; };
+  caja.innerHTML = vis.length ? llenos.map(([k, l]) => `${llenos.length > 1 || k ? `<h3 class="grupo-cartas">${esc(M.grupoCarta({ g: k }))} <small>${l.length}</small></h3>` : ''}${l.map(hueco).join('')}`).join('') : '<p class="vacio">No hay cartas con este filtro.</p>';
 }
+
 
 V.carta = async (arg) => {
   const m = /^(.+?)-([^-]+)$/.exec(arg); if (!m) return V.noEncontrado();
@@ -344,9 +438,9 @@ V.carta = async (arg) => {
   const dr = arr => arr.length ? arr.map(([t, v]) => `${esc(M.ENERGIAS[t] || t)} ${esc(v)}`).join(', ') : 'No tiene';
   const VAR = ['Normal', 'Holográfica', 'Reverse holo', '1.ª edición', 'Otra variante'];
   const ant = cartas[i - 1], sig = cartas[i + 1];
-  return `${migas()}<article class="carta-ficha"><div class="carta-grande">${cartaImg(c, true)}<p class="peq sub" style="margin-top:6px">Imagen de referencia: Pokémon TCG Data (images.pokemontcg.io). © The Pokémon Company. Si no se ve, falta conexión o el navegador la bloquea.</p></div>
+  return `${migas()}<article class="carta-ficha"><div class="carta-grande">${cartaImg(c, true)}<p class="peq sub" style="margin-top:6px">${c.img ? 'Imagen de referencia de un servidor público de cartas. © The Pokémon Company. Si no se ve, falta conexión o el navegador la bloquea.' : 'Todavía no hay una imagen de esta carta en las fuentes que usamos. Los datos sí están comprobados.'}</p></div>
   <div class="pila"><header class="pila"><p class="sub"><b>${esc(M.SUPERTIPO[c.sup] || '')}</b>${c.sub.length ? ' · ' + esc(c.sub.map(x => M.SUBTIPOS[x] || x).join(', ')) : ''}</p><h1>${esc(c.nombre)}</h1>
-   <div class="fila"><a class="chip" href="#coleccion-${esc(e.id)}">${esc(e.nombre)} · ${e.fecha.slice(0, 4)}</a><span class="etq">N.º ${esc(c.num)} de ${e.base}${c.sec ? ' (secreta)' : ''}</span></div></header>
+   <div class="fila"><a class="chip" href="#coleccion-${esc(e.id)}">${esc(e.nombre)} · ${e.fecha.slice(0, 4)}</a><span class="etq">N.º ${esc(c.num)} de ${e.base}${c.g ? ` (${esc(({ sec: 'secreta', alt: 'arte alternativo', ene: 'energía sin numerar' })[c.g] || c.g)})` : ''}</span></div></header>
    ${(() => { const x = datosEscaneo(c, e); const t = `${x.texto} Su rareza es: ${r.es}.`; return `<section class="panel pila lupi-dice" aria-labelledby="h-bruni">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><h2 id="h-bruni">Bruni te cuenta</h2><p>${esc(t)}</p><div class="fila"><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(t)}">${icono('i-voz')}Escuchar</button></div></div></section>`; })()}
    <section class="panel pila" aria-labelledby="h-mia"><h2 id="h-mia">En mi colección</h2>
     <div class="contador"><button type="button" class="boton" data-copias="-1" aria-label="Quitar una copia">−</button><output id="copias" aria-live="polite">${reg.c || 0}</output><button type="button" class="boton ok" data-copias="1" aria-label="Sumar una copia">+</button><span class="sub" id="copias-txt">${reg.c > 1 ? 'copias (repetida)' : reg.c === 1 ? 'copia' : 'me falta'}</span></div>
@@ -357,7 +451,8 @@ V.carta = async (arg) => {
     <dt>Rareza</dt><dd>${esc(r.es)}${r.oficial && adulto() ? ` <span class="sub">(${esc(r.oficial)})</span>` : ''}<br><span class="peq sub">${esc(r.claseTexto)}</span></dd>
     ${c.ps ? `<dt>Puntos de salud</dt><dd>${esc(c.ps)} PS</dd>` : ''}${c.tipos.length ? `<dt>Tipo de energía</dt><dd>${coste(c.tipos)} ${esc(c.tipos.map(t => M.ENERGIAS[t] || t).join(', '))}</dd>` : ''}
     ${c.sup === 'P' ? `<dt>Debilidad</dt><dd>${dr(c.deb)}</dd><dt>Resistencia</dt><dd>${dr(c.res)}</dd><dt>Retirada</dt><dd>${c.ret ?? 0} ${c.ret === 1 ? 'energía' : 'energías'}</dd>` : ''}
-    ${c.evo ? `<dt>Evoluciona de</dt><dd>${esc(c.evo)}</dd>` : ''}${c.artista ? `<dt>Ilustración</dt><dd>${esc(c.artista)}</dd>` : ''}</dl>
+    <dt>Acabados</dt><dd>${c.var ? esc([...c.var].map(x => M.ACABADOS[x]).join(', ')) + '<br><span class="peq sub">Según TCGdex. Es la misma carta impresa de otra forma: no suma en el total.</span>' : 'Sin dato en las fuentes'}</dd>
+    ${c.evo ? `<dt>Evoluciona de</dt><dd>${esc(c.evo)}</dd>` : ''}<dt>Ilustración</dt><dd>${c.artista ? esc(c.artista) : 'Sin dato en las fuentes'}</dd></dl>
     ${c.sup === 'P' ? '<p class="nota">Debilidad y resistencia salen de <b>esta carta</b>, no del tipo del Pokémon en los videojuegos.</p>' : ''}
     ${c.habs.map(h => `<div class="ataque"><b>${esc(h.n)}</b><span class="peq sub">${esc(h.tipo || 'Habilidad')}</span>${adulto() ? `<p class="peq">${esc(h.t)}</p>` : ''}</div>`).join('')}
     ${c.ataques.map(a => `<div class="ataque"><div class="fila">${coste(a.coste)}<b>${esc(a.n)}</b><b>${esc(a.d)}</b></div>${adulto() && a.t ? `<p class="peq">${esc(a.t)}</p>` : ''}</div>`).join('')}
@@ -380,7 +475,7 @@ ${tengo.length ? `  <div class="fila"><a class="boton pri" href="#escanear">${ic
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
 ` : ''}  <section class="panel pila marcar-cartas" aria-labelledby="h-marcar"><h2 id="h-marcar">Marcar las cartas que tengo</h2>
    <p>Elegí una colección, buscá tu carta y tocá <b>«+ La tengo»</b>. Si tenés más de una, tocalo otra vez.</p>
-   <div class="fila">${D.col.expansiones.filter(x => x.prioritaria).map(x => { const n = Object.keys(estado.col).filter(id => id.startsWith(x.id + '-') && estado.col[id].c > 0).length; return `<a class="boton" href="#coleccion-${esc(x.id)}">${esc(x.nombre)}${n ? ` · tengo ${n}` : ''}</a>`; }).join('')}<a class="boton pri" href="#colecciones">Ver todas las colecciones</a></div></section>
+   <div class="fila">${D.col.expansiones.filter(x => x.prioritaria).map(x => { const n = Object.keys(estado.col).filter(id => id.startsWith(x.id + '-') && estado.col[id].c > 0).length; return `<a class="boton" href="#coleccion-${esc(x.id)}">${esc(x.nombre)}${n ? ` · tengo ${n}` : ''}</a>`; }).join('')}<a class="boton pri" href="#colecciones">Ver las ${D.col.expansiones.length} colecciones</a></div></section>
 ${tengo.length ? '' : `  <div class="fila"><a class="boton pri" href="#escanear">${icono('i-cam')}Escanear una carta</a><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a><a class="boton" href="#kanto">Álbum Pokémon 151</a></div>
   <div class="cifras c4"><div class="cifra"><b>${miles(tengo.length)}</b><span>cartas distintas</span></div><div class="cifra"><b>${miles(tengo.reduce((a, id) => a + estado.col[id].c, 0))}</b><span>copias en total</span></div><div class="cifra"><b>${rep}</b><span>repetidas</span></div><div class="cifra"><b>${fav}</b><span>favoritas</span></div></div>
 `}
@@ -403,7 +498,7 @@ V.mas = () => {
    <div><label for="aj-ahorro">Ahorro de datos</label><br><select id="aj-ahorro" aria-describedby="aj-ahorro-ayuda"><option value="auto">Automático</option><option value="si" ${estado.aj.ahorro === 'si' ? 'selected' : ''}>Activado</option><option value="no" ${estado.aj.ahorro === 'no' ? 'selected' : ''}>Desactivado</option></select><br><span class="peq sub" id="aj-ahorro-ayuda">Activado: las listas usan imágenes chicas y gastan mucho menos internet. Automático: se activa solo si el celular pide ahorrar datos.</span></div>
    <label class="cambio"><input type="checkbox" id="aj-voz" ${estado.aj.voz ? 'checked' : ''}> Leer en voz alta con el botón Escuchar</label></form></section>
   <section class="panel pila" aria-labelledby="h-off"><h2 id="h-off">Instalar y usar sin conexión</h2>
-   ${sw ? `<p>Esta web se puede instalar como app. En iPhone: Compartir → <b>Agregar a inicio</b>. En Android, Windows y Mac: menú del navegador → <b>Instalar app</b>.</p><p class="sub peq">La Pokédex y las colecciones ya quedan guardadas. Las cartas de cada colección se guardan al abrirla.</p><button type="button" class="boton pri" data-accion="offline">Guardar todas las colecciones (14 MB)</button><p class="peq" id="off-txt" aria-live="polite"></p><button type="button" class="boton" data-accion="offline-img">Guardar imágenes de mis colecciones</button><p class="peq" id="off-img" aria-live="polite"></p>` :
+   ${sw ? `<p>Esta web se puede instalar como app. En iPhone: Compartir → <b>Agregar a inicio</b>. En Android, Windows y Mac: menú del navegador → <b>Instalar app</b>.</p><p class="sub peq">La Pokédex y las colecciones ya quedan guardadas. Las cartas de cada colección se guardan al abrirla.</p><button type="button" class="boton pri" data-accion="offline">Guardar todas las colecciones (15 MB)</button><p class="peq" id="off-txt" aria-live="polite"></p><button type="button" class="boton" data-accion="offline-img">Guardar imágenes de mis colecciones</button><p class="peq" id="off-img" aria-live="polite"></p>` :
     '<p>Esta vista previa funciona con conexión. La versión instalable (con todo guardado para usar sin internet) está lista y se activa cuando la web se publique en un sitio propio.</p>'}</section>
   <section class="panel pila" aria-labelledby="h-copia"><h2 id="h-copia">Copia de seguridad</h2><p class="peq">${sw ? 'Guardá tu álbum en un archivo para pasarlo a otro dispositivo.' : 'En la versión instalable podés descargar tu álbum en un archivo. Acá podés cargar una copia.'}</p>
    <div class="fila">${sw ? '<button type="button" class="boton" data-accion="exportar">Descargar copia</button>' : ''}<label class="boton" for="importar">Cargar copia</label><input type="file" id="importar" accept="application/json" class="oculto"></div><div id="confirmar-copia" hidden class="nota"><p></p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="copia-si">Sí, cargar la copia</button><button type="button" class="boton" data-accion="copia-no">No, dejar mi álbum</button></div></div><p class="peq" id="copia-txt" aria-live="polite"></p>
@@ -417,7 +512,7 @@ V.mas = () => {
    <li>${CONTEO ? 'Se cuentan las visitas a cada sección de forma anónima (sin datos personales). Si el navegador tiene activado «No rastrear», no se cuentan.' : 'No se cuentan visitas ni se usa ningún rastreador.'}</li></ul>
    <button type="button" class="boton" data-accion="borrar-todo">Borrar todo el progreso</button><div id="confirmar-todo" hidden class="nota"><p>¿Seguro? Se borran el álbum, los juegos, los diplomas, las preguntas de IQ Bruno y los ajustes de este dispositivo. No se puede deshacer.</p><div class="fila" style="margin-top:8px"><button type="button" class="boton" data-accion="borrar-todo-si">Sí, borrar todo</button><button type="button" class="boton pri" data-accion="borrar-todo-no">No, volver</button></div></div></section>
   <section class="panel pila" aria-labelledby="h-ver"><h2 id="h-ver">Para los grandes: datos comprobados</h2><div class="tabla" tabindex="0" role="region" aria-label="Tabla de generaciones"><table><caption class="oculto">Generaciones: informe frente a PokéAPI</caption><thead><tr><th>Gen.</th><th>Región</th><th>Informe</th><th>PokéAPI</th><th></th></tr></thead><tbody>${g.map((x, i) => `<tr><td>${ROMANO[x.gen]}</td><td>${esc(x.region)}</td><td class="n">${informe[i]}</td><td class="n">${x.especies}</td><td>${informe[i] === x.especies ? '<span class="etq ok">✓</span>' : '<span class="etq no">✗</span>'}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td class="n"><b>1025</b></td><td class="n"><b>${g.reduce((a, x) => a + x.especies, 0)}</b></td><td></td></tr></tbody></table></div>
-   <p class="peq sub">Las 12 colecciones del informe con cantidades coinciden con la fuente; las 9 destacadas también se cruzaron con TCGdex (cartas base y fecha). Detalle en cada colección.</p></section>
+   <p class="peq sub">Las ${D.col.cobertura.expansiones} expansiones en inglés se cruzaron una por una con la lista de Bulbapedia (cartas base, secretas y fecha) y carta por carta con TCGdex (número y nombre). Detalle en cada colección.</p></section>
   <section class="panel pila" aria-labelledby="h-fu"><h2 id="h-fu">Para los grandes: de dónde salen los datos</h2><ul class="peq">
    <li><b>Pokédex:</b> ${esc(D.pokedex.fuente.nombre)}, commit ${esc(D.pokedex.fuente.commit.slice(0, 10))}, consultado el 3/12/2026.</li>
    ${D.col.fuentes.map(f => `<li><b>${esc(f.nombre)}:</b> ${esc(f.nota)}</li>`).join('')}
@@ -684,7 +779,7 @@ const fechaHito = f => f.length === 10 ? fecha(f) : f.length === 7 ? new Date(Da
 const AREAS = [
   { id: 'pokedex', cls: 'l1', ico: 'i-dex', ilu: 'ilu-libro', c: 'rojo', t: 'Pokédex', s: () => `Conocé los ${miles(D.pokedex.especies.length)} Pokémon` },
   { href: ENLACES.iq, cls: 'l6', ico: 'i-copa', ilu: 'ilu-idea', c: 'sol', t: 'IQ Bruno', s: () => 'Trivia, retos y repaso' },
-  { id: 'colecciones', cls: 'l2', ico: 'i-cols', ilu: 'ilu-cartas', c: 'verde', t: 'Universo de cartas', s: () => 'Expansiones de Japón y del mundo' },
+  { id: 'colecciones', cls: 'l2', ico: 'i-cols', ilu: 'ilu-cartas', c: 'verde', t: 'Universo de cartas', s: () => `${D.col.expansiones.length} colecciones, de 1999 a ${D.col.expansiones[D.col.expansiones.length - 1].fecha.slice(0, 4)}` },
   { id: 'album', cls: 'l4', ico: 'i-album', ilu: 'ilu-album', c: 'lila', t: 'Mi colección', s: () => { const n = Object.values(estado.col).filter(r => r.c > 0).length; return n ? `Tenés ${miles(n)} cartas · marcá más` : 'Marcá las cartas que tenés'; } },
   { id: 'historia', cls: 'l3 ancha', ico: 'i-reloj', ilu: 'ilu-mapa', c: 'cielo', t: 'Historia Pokémon', s: () => 'Cómo nació todo, desde 1996' },
   { id: 'academia', cls: 'l6', ico: 'i-gorro', ilu: 'ilu-gorro', c: 'azul', t: 'Academia', s: () => 'Tipos, juegos y preguntas' },
@@ -1363,7 +1458,7 @@ V.fuentes = async () => {
 const GUIAS = {
   pokedex: ['Buscá un Pokémon por su nombre o su número.', 'Tocá los botones de tipo o de generación para filtrar.', 'Tocá un Pokémon para ver su ficha, sus evoluciones y sus cartas.'],
   historia: ['Empezá por «Cómo nació»: son 10 capítulos cortos.', 'Tocá «Escuchar» y Bruni te lo lee en voz alta.', 'En «Línea de tiempo» ves qué pasó cada año.'],
-  colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Tocá una colección para ver todas sus cartas.', 'Marcá con «+ La tengo» las cartas que tenés.'],
+  colecciones: ['Una colección (o expansión) es un grupo de cartas que salió a la venta junto.', 'Están ordenadas por año, desde 1999, y podés buscar una carta por su nombre o su número.', 'Tocá una colección para ver todas sus cartas. Marcá con «+ La tengo» las cartas que tenés.'],
   album: ['Acá se juntan todas las cartas que marcaste.', 'Sumá cartas sacándoles una foto con «Escanear» o buscándolas en las colecciones.', 'Probá el álbum de los 151 Pokémon de Kanto.'],
   academia: ['Elegí qué querés aprender.', 'Las lecciones de cartas van de a una: completá un nivel para pasar al siguiente.', 'Si te equivocás, no pasa nada: Bruni te explica y probás otra vez.'],
   jugar: ['TCG quiere decir «juego de cartas coleccionables». Acá aprendés a jugarlo.', 'Empezá por la partida guiada: Bruni te dice qué hacer en cada paso y el botón que tenés que tocar brilla.', 'Después jugá contra la computadora: si no sabés qué hacer, tocá «Pista de Bruni».'],
@@ -1776,8 +1871,12 @@ async function ruta() {
   document.title = (h1 ? h1.textContent + ' · ' : '') + 'BRUNI Pokémon';
   if (vista === 'pokedex') pintarPokedex();
   if (vista === 'coleccion') await pintarAlbum();
+  if (vista === 'colecciones' && $('#cat-lista')) await pintarCatalogo();
   pintarPrecios(); if (vista === 'carrito') pintarCarrito();
-  window.scrollTo(0, 0);
+  // Al volver de una colección, la lista queda donde estaba (son casi 200 y sería cansador empezar de nuevo).
+  if (ruta.antes === 'colecciones' && vista !== 'colecciones') Cat.y = Cat.yVivo;
+  window.scrollTo(0, vista === 'colecciones' && ruta.antes === 'coleccion' && $('#cat-lista') ? Cat.y : 0);
+  ruta.antes = vista;
   if (ruta.primera) main.focus({ preventScroll: true });
   ruta.primera = true;
 }
@@ -1800,6 +1899,9 @@ document.addEventListener('click', async ev => {
   if (d.tipo) { filtro.tipo = +d.tipo; filtro.mostrar = 60; document.querySelectorAll('[data-tipo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarPokedex(); return; }
   if (b.id === 'ver-mas') { filtro.mostrar += 90; pintarPokedex(); return; }
   if (d.vcol) { vistaCol = d.vcol; if (location.hash !== '#colecciones') location.hash = 'colecciones'; else ruta(); return; }
+  if (d.cclase !== undefined) { Cat.clase = d.cclase; await pintarCatalogo(); return; }
+  if (d.valbum) { filtroAlbum.vista = d.valbum; document.querySelectorAll('[data-valbum]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
+  if (d.quitar) { const r = registro(d.quitar); r.c = Math.max(0, (r.c || 0) - 1); const n = r.c; limpiar(d.quitar); guardar(); aviso(n ? `Te ${n === 1 ? 'queda' : 'quedan'} ${n}` : 'Carta quitada del álbum'); await pintarAlbum(); const nb = document.querySelector(`[data-${n ? 'quitar' : 'marcar'}="${CSS.escape(d.quitar)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.mazo || d.prep || d.libre || d.libreJ !== undefined) { await accionLibre(b); return; }
   if (d.des || d.desJ !== undefined) { await accionDesafio(b); return; }
   if (d.prob || d.probR) { await accionProb(b); return; }
@@ -1814,7 +1916,7 @@ document.addEventListener('click', async ev => {
   if (d.modo) { filtroAlbum.modo = d.modo; document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.ver) { filtroAlbum.ver = d.ver; document.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x === b)); pintarAlbum(); return; }
   if (d.sumar) { const r = registro(d.sumar); r.c = (r.c || 0) + 1; guardar(); aviso('¡Carta sumada a tu álbum!'); location.hash = 'carta-' + encodeURIComponent(d.sumar); return; }
-  if (d.marcar) { const r = registro(d.marcar); r.c = r.c > 0 ? 0 : 1; limpiar(d.marcar); guardar(); aviso(r.c ? '¡Carta agregada a tu álbum!' : 'Carta quitada del álbum'); await pintarAlbum(); const nb = document.querySelector(`[data-marcar="${CSS.escape(d.marcar)}"]`); if (nb) nb.focus(); return; }
+  if (d.marcar) { const r = registro(d.marcar); r.c = Math.min(999, (r.c || 0) + 1); guardar(); aviso(r.c === 1 ? '¡Carta agregada a tu álbum!' : `Repetida: ya tenés ${r.c}`); await pintarAlbum(); const nb = document.querySelector(`[data-marcar="${CSS.escape(d.marcar)}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (d.carrito) { agregarCarrito(d.carrito); return; }
   if (d.pvar && d.pid) { Precios.elegida[d.pid] = d.pvar; await pintarPrecios(); const nb = document.querySelector(`[data-pid="${CSS.escape(d.pid)}"][data-pvar="${CSS.escape(d.pvar)}"]`); if (nb) nb.focus(); return; }
   if (d.carMas || d.carMenos || d.carQuitar) { const i = +(d.carMas || d.carMenos || d.carQuitar); const x = estado.carrito[i]; if (!x) return;
@@ -1838,6 +1940,8 @@ document.addEventListener('click', async ev => {
       if (!a || !b) { $('#cmp-aviso').textContent = !a && !b ? 'No encontramos ninguno de los dos. Probá con otro nombre o con el número.' : `No encontramos «${(!a ? $('#cmp-a') : $('#cmp-b')).value}». Probá con otro nombre o con el número.`; break; }
       location.hash = `comparar-${a.n}-${b.n}`; break; }
     case 'comparar-azar': { const L = D.pokedex.especies; const a = L[azar(L.length)]; let b = a; while (b === a) b = L[azar(L.length)]; location.hash = `comparar-${a.n}-${b.n}`; break; }
+    case 'cat-limpiar': Object.assign(Cat, { q: '', anio: '', serie: '', idioma: '', clase: '', mostrar: 60 }); await ruta(); break;
+    case 'cat-mas': { const antes = Cat.mostrar; Cat.mostrar += 60; await pintarCatalogo(); const x = document.querySelectorAll('#cat-lista .res-carta')[antes]; if (x) x.focus({ preventScroll: true }); break; }
     case 'cartas-mas': { const antes = cartasVista.mostrar; cartasVista.mostrar += CARTAS_TANDA; pintarCartasEsp(antes); break; }
     case 'exportar': {
       const blob = new Blob([JSON.stringify({ app: 'bruni-pokemon', version: VERSION, fecha: new Date().toISOString(), col: estado.col }, null, 1)], { type: 'application/json' });
@@ -1862,11 +1966,14 @@ document.addEventListener('click', async ev => {
 document.querySelector('.saltar').addEventListener('click', ev => { ev.preventDefault(); $('#main').focus(); });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'buscar') { filtro.texto = ev.target.value; filtro.mostrar = 60; pintarPokedex(); }
+  if (ev.target.id === 'cat-q') { Cat.q = ev.target.value; Cat.mostrar = 60; clearTimeout(Cat.espera); Cat.espera = setTimeout(pintarCatalogo, 180); }
   if (ev.target.id === 'glo-buscar') filtrarGlosario(ev.target.value);
 });
 document.addEventListener('change', async ev => {
   const t = ev.target;
   if ((t.id === 'foto-camara' || t.id === 'foto-galeria') && t.files[0]) { escanearFoto(t.files[0]); t.value = ''; return; }
+  if (t.id === 'cat-idioma' && t.value === 'ja') { location.hash = 'colecciones-japon'; return; }
+  if (['cat-anio', 'cat-serie', 'cat-idioma', 'cat-orden'].includes(t.id)) { Cat[t.id.slice(4)] = t.value; await pintarCatalogo(); return; }
   if (t.id === 'rar-set') { location.hash = 'rarezas-' + t.value; return; }
   if (t.id === 'aj-apodo') estado.aj.apodo = t.value.replace(/[<>]/g, '').trim().slice(0, 20);
   if (t.id === 'aj-modo') estado.aj.modo = t.value;
@@ -1891,7 +1998,10 @@ document.addEventListener('submit', ev => ev.preventDefault());
 async function guardarTodo() {
   const t = $('#off-txt'); const ids = D.col.expansiones.map(e => e.id); let n = 0;
   try { const cache = await caches.open('bruni-datos-v1');
-    for (const id of ids) { const url = 'datos/cartas/' + encodeURIComponent(id) + '.json'; if (!(await cache.match(url))) await cache.add(url); n++; t.textContent = `Guardadas ${n} de ${ids.length} colecciones`; }
+    const uno = async id => { const url = urlCartas(id);
+      if (!(await cache.match(url))) { const r = await fetch(url); if (!r.ok) throw 0; await cache.delete(url, { ignoreSearch: true }); await cache.put(url, r); }
+      n++; t.textContent = `Guardadas ${n} de ${ids.length} colecciones`; };
+    for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(uno));
     t.textContent = `Listo: ${ids.length} colecciones guardadas para usar sin conexión.`;
   } catch (e) { t.textContent = `Se guardaron ${n} de ${ids.length}. Revisá la conexión y volvé a tocar el botón.`; }
 }
