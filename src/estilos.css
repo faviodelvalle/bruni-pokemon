@@ -687,3 +687,39 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .carrito-precio{display:block;font-size:17px}
 .carrito-total .precio-grande b{font-size:38px}
 .precio-var .chip{min-height:44px;padding:8px 14px}
+
+/* ¿Es original?, estado de la carta y cámara con marco (v0.19.0) */
+.original-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.original-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1440px){.original-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.original-tit{display:flex;gap:10px;align-items:center;margin:0;font-size:19px}
+.original-tit .est-num{position:static;border:0;flex:none;width:32px;height:32px;border-radius:50%;background:var(--sol);color:#1E2A44;display:grid;place-items:center;font:700 16px Fredoka,sans-serif}
+.original-ref{max-width:240px;width:100%;margin:0 auto}
+.boton.ok-suave[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.boton.no-suave[aria-pressed=true]{background:#C9302C;border-color:#C9302C;color:#fff}
+.original-lista .boton[aria-pressed=true]:not(.ok-suave):not(.no-suave){background:#1E2A44;color:#fff}
+.senales ul{margin:0;padding-left:18px}
+.estado-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){.estado-grid{grid-template-columns:260px minmax(0,1fr);align-items:start}.estado-grid .original-ref{position:sticky;top:90px}}
+.estado-preg fieldset{border:1px solid var(--borde);margin:0}
+.estado-preg legend{font-size:18px;padding:0 4px}
+.estado-ops{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.estado-ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.estado-op{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border:2px solid var(--borde);border-radius:14px;cursor:pointer;background:var(--sup)}
+.estado-op input{width:22px;height:22px;flex:none;accent-color:#1E2A44}
+.estado-op:has(input:checked){border-color:#1E2A44;box-shadow:0 0 0 2px #1E2A44 inset}
+.nota-psa{font-family:Fredoka,sans-serif}
+.cam{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#111}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-marco{position:absolute;left:50%;top:46%;height:76%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);outline:3px dashed rgba(255,255,255,.85);outline-offset:-3px;transition:outline-color .2s}
+.cam-marco.bien{outline:4px solid #2EC27E}
+.cam-marco i{position:absolute;width:26px;height:26px;border:5px solid #FFD23F}
+.cam-marco i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.cam-marco i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.cam-marco i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.cam-marco i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.cam-marco.bien i{border-color:#2EC27E}
+.cam-msg{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:10px 14px;border-radius:14px;background:rgba(30,42,68,.92);color:#fff;font:600 18px/1.25 Fredoka,sans-serif;text-align:center}
+.cam-botones{justify-content:center}
+@media (orientation:landscape) and (max-height:500px){.cam{max-width:none;width:auto;height:calc(100vh - 140px);aspect-ratio:3/4}}
+@media (max-width:1023px){.estado-grid .original-ref{max-width:170px}}

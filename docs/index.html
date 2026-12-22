@@ -703,6 +703,42 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 .carrito-precio{display:block;font-size:17px}
 .carrito-total .precio-grande b{font-size:38px}
 .precio-var .chip{min-height:44px;padding:8px 14px}
+
+/* ¿Es original?, estado de la carta y cámara con marco (v0.19.0) */
+.original-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.original-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1440px){.original-lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.original-tit{display:flex;gap:10px;align-items:center;margin:0;font-size:19px}
+.original-tit .est-num{position:static;border:0;flex:none;width:32px;height:32px;border-radius:50%;background:var(--sol);color:#1E2A44;display:grid;place-items:center;font:700 16px Fredoka,sans-serif}
+.original-ref{max-width:240px;width:100%;margin:0 auto}
+.boton.ok-suave[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.boton.no-suave[aria-pressed=true]{background:#C9302C;border-color:#C9302C;color:#fff}
+.original-lista .boton[aria-pressed=true]:not(.ok-suave):not(.no-suave){background:#1E2A44;color:#fff}
+.senales ul{margin:0;padding-left:18px}
+.estado-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){.estado-grid{grid-template-columns:260px minmax(0,1fr);align-items:start}.estado-grid .original-ref{position:sticky;top:90px}}
+.estado-preg fieldset{border:1px solid var(--borde);margin:0}
+.estado-preg legend{font-size:18px;padding:0 4px}
+.estado-ops{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.estado-ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.estado-op{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border:2px solid var(--borde);border-radius:14px;cursor:pointer;background:var(--sup)}
+.estado-op input{width:22px;height:22px;flex:none;accent-color:#1E2A44}
+.estado-op:has(input:checked){border-color:#1E2A44;box-shadow:0 0 0 2px #1E2A44 inset}
+.nota-psa{font-family:Fredoka,sans-serif}
+.cam{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#111}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-marco{position:absolute;left:50%;top:46%;height:76%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);outline:3px dashed rgba(255,255,255,.85);outline-offset:-3px;transition:outline-color .2s}
+.cam-marco.bien{outline:4px solid #2EC27E}
+.cam-marco i{position:absolute;width:26px;height:26px;border:5px solid #FFD23F}
+.cam-marco i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.cam-marco i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.cam-marco i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.cam-marco i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.cam-marco.bien i{border-color:#2EC27E}
+.cam-msg{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:10px 14px;border-radius:14px;background:rgba(30,42,68,.92);color:#fff;font:600 18px/1.25 Fredoka,sans-serif;text-align:center}
+.cam-botones{justify-content:center}
+@media (orientation:landscape) and (max-height:500px){.cam{max-width:none;width:auto;height:calc(100vh - 140px);aspect-ratio:3/4}}
+@media (max-width:1023px){.estado-grid .original-ref{max-width:170px}}
 </style>
 </head>
 <body>
@@ -1252,7 +1288,7 @@ body{background:radial-gradient(circle at 8% 12%,rgba(255,179,181,.18) 0,transpa
 {
 'use strict';
 const M = window.Modelo; const Motor = window.Motor;
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMANO = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -1288,7 +1324,7 @@ const Almacen = {
 };
 const estado = Object.assign({ col: {}, aj: { apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, camino: [] }, Almacen.leer());
 estado.aj = Object.assign({ apodo: 'Bruno', modo: 'nino', tema: 'auto', texto: 'normal', voz: true, ahorro: 'auto' }, estado.aj);
-const guardar = () => Almacen.guardar({ col: estado.col, aj: estado.aj, carrito: estado.carrito });
+const guardar = () => Almacen.guardar({ col: estado.col, aj: estado.aj, carrito: estado.carrito, cons: estado.cons });
 const adulto = () => estado.aj.modo === 'adulto';
 
 /* ---------- Datos ---------- */
@@ -1602,6 +1638,7 @@ V.carta = async (arg) => {
     <div class="fila"><button type="button" class="boton" data-flag="f" aria-pressed="${!!reg.f}">♥ Favorita</button><button type="button" class="boton" data-flag="p" aria-pressed="${!!reg.p}">? Por identificar</button></div>
     <fieldset style="border:0;padding:0;margin:0"><legend class="peq"><b>Variantes que tengo</b> (las marcás vos)</legend><div class="fila">${VAR.map(v => `<button type="button" class="chip" data-var="${esc(v)}" aria-pressed="${(reg.v || []).includes(v)}">${esc(v)}</button>`).join('')}</div></fieldset></section>
    ${cajaPrecio(c.id, true)}
+   <section class="panel pila" aria-labelledby="h-revisar"><h2 id="h-revisar">Revisar mi carta</h2>${estado.cons[c.id] && estado.cons[c.id].n ? `<p>Estado que marcaste: <b>${estado.cons[c.id].pct} %</b>, se parece a un <b>PSA ${estado.cons[c.id].n}</b> <span class="sub peq">(estimación, no es una nota oficial)</span></p>` : ''}<div class="fila"><a class="boton" href="#estado-${esc(encodeURIComponent(c.id))}">¿En qué estado está?</a><a class="boton" href="#original-${esc(encodeURIComponent(c.id))}">¿Es original?</a></div></section>
    <section class="panel pila" aria-labelledby="h-datos"><h2 id="h-datos">Cómo es esta carta</h2><dl class="dl">
     <dt>Rareza</dt><dd>${esc(r.es)}${r.oficial && adulto() ? ` <span class="sub">(${esc(r.oficial)})</span>` : ''}<br><span class="peq sub">${esc(r.claseTexto)}</span></dd>
     ${c.ps ? `<dt>Puntos de salud</dt><dd>${esc(c.ps)} PS</dd>` : ''}${c.tipos.length ? `<dt>Tipo de energía</dt><dd>${coste(c.tipos)} ${esc(c.tipos.map(t => M.ENERGIAS[t] || t).join(', '))}</dd>` : ''}
@@ -1682,8 +1719,10 @@ const PRONTO = {
 /* ---------- Escáner: foto → lector de texto local → identificación en el catálogo ---------- */
 V.escanear = () => `<div class="pila"><h1>Escanear una carta</h1>
   <section class="panel pila esc-guia"><div class="fila" style="flex-wrap:nowrap;align-items:flex-start">${icono('lupi', 'style="width:72px;height:72px;flex:none"')}<div class="pila" style="gap:6px"><p><b>Poné la carta sobre una mesa, con buena luz, y sacale una foto de frente.</b></p><p class="peq sub">Que se vean el nombre arriba y el número abajo (por ejemplo 58/102). Sin flash, para que no brille.</p></div></div>
-   <div class="fila"><label class="boton pri" for="foto-camara">${icono('i-cam')}Sacar foto</label><input type="file" id="foto-camara" accept="image/*" capture="environment" class="oculto"><label class="boton" for="foto-galeria">Elegir de mis fotos</label><input type="file" id="foto-galeria" accept="image/*" class="oculto"><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a></div><p class="peq sub">Cuando Bruni encuentra la carta te dice cuánto vale (promedio de TCGplayer y Cardmarket) y podés agregarla a tu carrito.</p></section>
+   <div class="fila">${camaraPosible() ? `<button type="button" class="boton pri" data-accion="cam-abrir">${icono('i-cam')}Abrir la cámara</button><label class="boton" for="foto-camara">Cámara del celular</label>` : `<label class="boton pri" for="foto-camara">${icono('i-cam')}Sacar foto</label>`}<input type="file" id="foto-camara" accept="image/*" capture="environment" class="oculto"><label class="boton" for="foto-galeria">Elegir de mis fotos</label><input type="file" id="foto-galeria" accept="image/*" class="oculto"><a class="boton" href="#carrito">${icono('i-carrito')}Mi carrito</a></div><p class="peq sub">Cuando Bruni encuentra la carta te dice cuánto vale (promedio de TCGplayer y Cardmarket) y podés agregarla a tu carrito.</p></section>
+  <section class="pila esc-camara" id="esc-camara" hidden aria-label="Cámara"></section>
   <section class="pila" id="esc-estado" aria-live="polite"></section>
+  <div class="fila"><a class="boton" href="#original">¿Es original? Pruebas para revisar una carta</a></div>
   <p class="peq sub">La foto no sale de este dispositivo: BRUNI la lee acá mismo. La primera vez descarga el lector de texto (unos 23 MB) y después funciona sin internet.</p></div>`;
 const Escaner = { listo: null, catalogo: null };
 function cargarScript(src) { return new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => mal(new Error(src)); document.head.append(sc); }); }
@@ -1694,24 +1733,53 @@ async function catalogoCompleto(paso) {
   return (Escaner.catalogo = lista);
 }
 function lienzo(fuente, w, h, lado) { const k = Math.min(1, lado / Math.max(w, h)); const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height); return c; }
+// Estira la luz de la foto (fotos oscuras o lavadas): del 2 % más oscuro al 2 % más claro pasa a ocupar toda la escala.
+function nivelar(c) {
+  const g = c.getContext('2d', { willReadFrequently: true }); const im = g.getImageData(0, 0, c.width, c.height); const d = im.data;
+  const h = new Uint32Array(256); for (let i = 0; i < d.length; i += 16) h[(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]) | 0]++;
+  let n = 0; for (const x of h) n += x; let lo = 0, hi = 255, acc = 0;
+  for (let k = 0; k < 256; k++) { acc += h[k]; if (acc > n * .02) { lo = k; break; } }
+  acc = 0; for (let k = 255; k >= 0; k--) { acc += h[k]; if (acc > n * .02) { hi = k; break; } }
+  if (hi - lo > 200 || hi <= lo) return c;
+  const f = 255 / (hi - lo); for (let i = 0; i < d.length; i += 4) { d[i] = (d[i] - lo) * f; d[i + 1] = (d[i + 1] - lo) * f; d[i + 2] = (d[i + 2] - lo) * f; }
+  g.putImageData(im, 0, 0); return c;
+}
+// Partes de la foto donde puede estar la carta: la foto entera y recortes centrados cada vez más chicos (por si la carta
+// quedó lejos). Cada recorte sale de la foto original, con toda su resolución.
+function recortesFoto(bmp) {
+  const W = bmp.width, H = bmp.height; const L = [{ x: 0, y: 0, w: W, h: H }];
+  for (const f of [.72, .52, .38, .28]) { const h = Math.min(H, Math.max(W, H) * f), w = Math.min(W, h * .716 * 1.3); L.push({ x: (W - w) / 2, y: (H - h) / 2, w, h }); }
+  return L;
+}
+function recortar(bmp, z, lado) { const k = Math.min(2, lado / Math.max(z.w, z.h)); const c = document.createElement('canvas'); c.width = Math.round(z.w * k); c.height = Math.round(z.h * k); c.getContext('2d').drawImage(bmp, z.x, z.y, z.w, z.h, 0, 0, c.width, c.height); return c; }
+const RANGO_CONF = { alta: 3, media: 2, baja: 1, 'sin-resultado': 0 };
+const mejorResultado = (a, b) => !a ? b : (RANGO_CONF[b.r.confianza] - RANGO_CONF[a.r.confianza] || ((b.r.candidatas[0] || {}).puntaje || 0) - ((a.r.candidatas[0] || {}).puntaje || 0)) > 0 ? b : a;
 async function escanearFoto(file) {
   const caja = $('#esc-estado'); if (!caja) return;
   const msg = (t, extra = '') => { caja.innerHTML = `<div class="panel pila"><p><b>${esc(t)}</b></p>${extra}</div>`; };
-  let foto;
-  try { const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); foto = lienzo(bmp, bmp.width, bmp.height, 1600); }
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
   catch (e) { msg('No pude abrir esa foto. Probá con otra.'); return; }
   try {
     if (!Escaner.listo) { msg('Preparando el lector de cartas…'); Escaner.listo = cargarScript('escaner/escaner.js'); }
     await Escaner.listo;
+    const foto = lienzo(bmp, bmp.width, bmp.height, 1600);
     const chica = lienzo(foto, foto.width, foto.height, 800); const d = chica.getContext('2d').getImageData(0, 0, chica.width, chica.height);
     const q = window.BruniEscaner.assessQuality({ data: d.data, width: d.width, height: d.height }, Math.max(foto.width, foto.height));
     const consejo = q.verdict === 'repetir' ? `<p class="nota">${esc((q.checks.find(c => c.level === 'bad') || {}).tip || 'La foto salió difícil de leer. Si no la encuentro, probá con más luz.')}</p>` : '';
-    msg('Leyendo la carta…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div>${consejo}`);
-    const ocr = await window.BruniEscaner.readCard(foto, p => { const b = $('#esc-barra'); if (b) b.style.width = Math.max(2, Math.round(p * 100)) + '%'; });
-    msg('Buscando la carta en las colecciones…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div><p class="peq sub" id="esc-paso"></p>`);
+    msg('Preparando las colecciones…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div><p class="peq sub" id="esc-paso"></p>`);
     const cat = await catalogoCompleto((n, t) => { const b = $('#esc-barra'); if (b) b.style.width = Math.round(n / t * 100) + '%'; const x = $('#esc-paso'); if (x) x.textContent = `${n} de ${t} colecciones`; });
-    const r = window.BruniEscaner.identificarLocal(ocr.text, cat, D.col.expansiones);
-    mostrarCandidatas(r);
+    const zonas = recortesFoto(bmp); let mejor = null;
+    for (let k = 0; k < zonas.length; k++) {
+      msg(k ? 'Buscando la carta en otra parte de la foto…' : 'Leyendo la carta…', `<div class="barra-prog"><span id="esc-barra" style="width:2%"></span></div><p class="peq sub">Intento ${k + 1} de ${zonas.length}</p>${consejo}`);
+      const lienzoK = nivelar(recortar(bmp, zonas[k], 1600));
+      const ocr = await window.BruniEscaner.readCard(lienzoK, p => { const b = $('#esc-barra'); if (b) b.style.width = Math.max(2, Math.round(p * 100)) + '%'; });
+      const r = window.BruniEscaner.identificarLocal(ocr.text, cat, D.col.expansiones);
+      mejor = mejorResultado(mejor, { r, texto: ocr.text, k });
+      if (mejor.r.confianza === 'alta' || (mejor.r.confianza === 'media' && k >= 1)) break;
+    }
+    window.__escDbg = { intento: mejor.k, confianza: mejor.r.confianza };
+    mostrarCandidatas(mejor.r, mejor.texto);
   } catch (e) { console.error(e); Escaner.listo = null; msg('No pude leer la carta. Revisá la conexión la primera vez y volvé a intentar.'); }
 }
 // Lo que el chico quiere saber de la carta escaneada: colección, año y tipo (de la carta y del Pokémon).
@@ -1729,14 +1797,16 @@ function datosEscaneo(c, e) {
     esp ? `En los videojuegos, ${esp.nombre} es de tipo ${esp.tipos.map(t => D.tiposNombre[t - 1]).join(' y ')}.` : ''].join(' ').trim();
   return { html: `<dl class="esc-datos">${filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, texto };
 }
-function mostrarCandidatas(r) {
+let desdeCamara = false;
+function mostrarCandidatas(r, texto = '') {
   const caja = $('#esc-estado'); if (!caja) return;
   const titulo = { alta: '¡La encontré!', media: 'Creo que es una de estas', baja: 'No estoy muy seguro. ¿Es alguna de estas?', 'sin-resultado': 'No pude reconocer la carta' }[r.confianza];
   const cands = r.candidatas.slice(0, r.confianza === 'alta' ? 1 : 3);
   caja.innerHTML = `<h2 tabindex="-1" id="esc-titulo">${esc(titulo)}</h2>${cands.length ? `<div class="esc-cands">${cands.map(c => { const e = D.expPorId[c.carta.set]; const full = (D.cartas[c.carta.set] || []).find(x => x.id === c.carta.id) || c.carta;
-    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}${cajaPrecio(c.carta.id)}</div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+    return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}${cajaPrecio(c.carta.id)}${cajaSenales(texto, r, full, e)}<a class="boton chico" href="#estado-${esc(encodeURIComponent(c.carta.id))}">¿En qué estado está?</a></div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+   ${desdeCamara && r.confianza !== 'alta' ? '<p class="nota">Si no es ninguna, probá con <b>«Cámara del celular»</b>: saca fotos con más detalle y Bruni la lee mejor.</p>' : ''}
    <div class="fila"><label class="boton" for="foto-camara">${cands.length ? 'Escanear otra carta' : 'Probar con otra foto'}</label><a class="boton" href="#carrito">${icono('i-carrito')}Ver mi carrito</a><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
-  $('#esc-titulo').focus();
+  $('#esc-titulo').focus(); desdeCamara = false;
   pintarPrecios();
 }
 /* ---------- Precios de referencia (TCGplayer + Cardmarket vía TCGdex) y carrito ---------- */
@@ -1887,6 +1957,173 @@ async function pintarCarrito(forzar = false) {
   tot.innerHTML = `<p><b>${n} ${n === 1 ? 'carta' : 'cartas'}</b> en tu carrito.</p>${conPrecio ? `<p class="precio-grande"><span class="peq">Valen en total, más o menos</span><b>${usd(suma)}</b>${cot && cot.usdArs ? `<span>≈ ${pesos(suma * cot.usdArs)} pesos <span class="sub peq">(dólar oficial)</span></span>` : ''}</p>` : ''}
    ${sinPrecio ? `<p class="peq sub">${sinPrecio} ${sinPrecio === 1 ? 'carta no tiene' : 'cartas no tienen'} precio y no ${sinPrecio === 1 ? 'entra' : 'entran'} en el total.</p>` : ''}${viejo ? '<p class="peq sub">Sin conexión: algunos precios son los últimos que guardé.</p>' : ''}
    ${habla ? `<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(habla)}">${icono('i-voz')}Escuchar</button>` : ''}`;
+}
+/* ---------- ¿Es original? (guía para chicos) y ¿En qué estado está? (estimación orientativa estilo PSA) ---------- */
+// Fuentes: Cardmarket «Spotting a Counterfeit» (help.cardmarket.com/Counterfeits), Wargamer «How to spot fake Pokémon cards»
+// y la escala oficial de PSA (psacard.com/resources/gradingstandards). Una foto no alcanza para asegurar que una carta es original.
+const PS_MAXIMO = 380; // la carta con más PS de las 20.776 del catálogo (Mega Venusaur ex, Mega Emboar ex y Wailord ex, 2025–2026)
+const PRUEBAS_ORIGINAL = [
+  { id: 'tilde', t: '«Pokémon» lleva tilde', p: 'En las cartas originales la palabra Pokémon siempre tiene la tilde en la é. Si dice «Pokemon», es una mala señal.', f: 'Cardmarket' },
+  { id: 'nombre', t: 'El nombre está bien escrito', p: 'Comparalo con la carta oficial de BRUNI. Una letra cambiada o un nombre de otro Pokémon es una señal muy fuerte de carta falsa.', f: 'Cardmarket y Wargamer' },
+  { id: 'ps', t: 'Los PS son normales', p: `Ninguna carta original tiene PS gigantes: la que más tiene en todo el catálogo de BRUNI llega a ${PS_MAXIMO}. Las falsas a veces dicen 1000 o más.`, f: 'Wargamer y datos de BRUNI' },
+  { id: 'numero', t: 'El número existe en esa colección', p: 'Abajo dice algo como 58/102. Buscalo en BRUNI: si esa colección no tiene esa carta con ese número, desconfiá.', f: 'Wargamer y datos de BRUNI' },
+  { id: 'simbolos', t: 'Los símbolos de energía están bien', p: 'Los circulitos de energía están centrados, del mismo tamaño y con colores vivos, como en otras cartas originales.', f: 'Cardmarket' },
+  { id: 'letra', t: 'La letra es igual a la de otras cartas', p: 'Mirá la letra del nombre, de los ataques y la chiquita de abajo, donde está el año y el ©. En las falsas suele ser distinta o faltar.', f: 'Cardmarket y Wargamer' },
+  { id: 'dorso', t: 'El dorso tiene el azul correcto', p: 'Dale vuelta: el azul de atrás es oscuro y con manchitas, sobre todo arriba a la derecha de la Poké Ball. Un celeste lavado o parejo es mala señal.', f: 'Wargamer' },
+  { id: 'textura', t: 'Se siente como una carta original', p: 'Las originales son lisas y no brillan como plástico (salvo la parte holográfica). Las falsas suelen ser muy brillosas o finitas.', f: 'Cardmarket y Wargamer' },
+  { id: 'borde', t: 'El borde es finito y parejo', p: 'Una carta original puede estar un poco corrida, pero nunca tiene un borde muy grueso. Y no existe la «2nd edition» (segunda edición).', f: 'Cardmarket' },
+  { id: 'luz', t: 'Prueba de la linterna (con un grande)', p: 'Con la linterna del celular atrás de la carta, las originales dejan pasar poca luz porque tienen una capa oscura en el medio. No es una prueba segura: hay falsas gruesas. Nunca dobles ni rompas una carta para probarla.', f: 'Wargamer' }
+];
+const Original = { resp: {} };
+V.original = async (arg) => {
+  let c = null, e = null;
+  if (arg) { const i = arg.indexOf('-'); const set = arg.slice(0, i); e = D.expPorId[set]; if (e) { const cs = await cartasDe(set).catch(() => []); c = cs.find(x => x.id === arg) || null; } }
+  const r = Original.resp;
+  return `<div class="pila"><h1>¿Es original?</h1>
+  <section class="panel pila lupi-dice">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p><b>Con una foto no se puede saber seguro si una carta es original.</b> Pero hay pruebas que podés hacer vos, con la carta en la mano. Tocá <b>Sí</b>, <b>No</b> o <b>No sé</b> en cada una.</p>
+   ${c ? `<p class="peq sub">Estás revisando <b>${esc(c.nombre)}</b> de ${esc(e.nombre)}, N.º ${esc(c.num)} de ${e.base}${c.ps ? `, ${esc(c.ps)} PS` : ''}. Compará tu carta con esta.</p>` : ''}</div></section>
+  ${c ? `<div class="original-ref">${cartaImg(c, true)}</div>` : ''}
+  <ol class="original-lista">${PRUEBAS_ORIGINAL.map((x, i) => `<li class="panel pila"><h2 class="original-tit"><span class="est-num" aria-hidden="true">${i + 1}</span>${esc(x.t)}</h2><p>${esc(x.p)}</p>
+   <div class="fila" role="group" aria-label="${esc(x.t)}">${[['si', 'Sí'], ['no', 'No'], ['nose', 'No sé']].map(([v, tx]) => `<button type="button" class="boton chico ${v === 'si' ? 'ok-suave' : v === 'no' ? 'no-suave' : ''}" data-orig="${x.id}" data-orig-v="${v}" aria-pressed="${r[x.id] === v}">${tx}</button>`).join('')}</div>
+   <p class="peq sub">Fuente: ${esc(x.f)}</p></li>`).join('')}</ol>
+  <section class="panel pila" id="original-res" aria-live="polite">${resumenOriginal()}</section>
+  <div class="fila">${c ? `<a class="boton" href="#carta-${esc(encodeURIComponent(c.id))}">Volver a la carta</a><a class="boton" href="#estado-${esc(encodeURIComponent(c.id))}">¿En qué estado está?</a>` : ''}<a class="boton" href="#escanear">${icono('i-cam')}Escanear una carta</a></div></div>`;
+};
+function resumenOriginal() {
+  const r = Original.resp; const v = Object.values(r); const no = v.filter(x => x === 'no').length, si = v.filter(x => x === 'si').length, total = PRUEBAS_ORIGINAL.length;
+  if (!v.length) return '<h2>Tu resultado</h2><p>Todavía no respondiste ninguna prueba.</p>';
+  const t = no ? `Encontraste ${no} ${no === 1 ? 'señal' : 'señales'} de carta falsa. Pedile a un grande que la mire con vos y, antes de cambiarla o comprarla, consultá en una tienda de cartas.`
+    : si === total ? 'Pasó todas las pruebas. ¡Buena señal! Igual, solo una empresa especializada puede asegurar que es original.'
+    : `Va bien: ${si} de ${total} pruebas dieron Sí y ninguna dio No. Seguí con las que faltan.`;
+  return `<h2>Tu resultado</h2><p class="${no ? 'nota' : ''}">${esc(t)}</p><button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(t)}">${icono('i-voz')}Escuchar</button>`;
+}
+// Señales que se ven en la foto (texto leído por el escáner). Son avisos para revisar, no una prueba: el lector a veces lee mal.
+function senalesFalsa(texto, r, c, e) {
+  const s = []; const p = (r && r.pistas) || {};
+  const ps = (p.ps || []).filter(n => n > PS_MAXIMO); if (ps.length) s.push(`Leí ${ps[0]} PS, y ninguna carta original tiene más de ${PS_MAXIMO}.`);
+  if (/\b2nd\s+edition\b/i.test(texto || '')) s.push('Dice «2nd edition», y esa edición no existe en las cartas Pokémon.');
+  if (c && c.ps && (p.ps || []).length && !(p.ps || []).includes(+c.ps) && !ps.length) s.push(`Leí ${p.ps[0]} PS, pero la carta original tiene ${c.ps}.`);
+  if (c && e && e.base) { const tot = (p.numeros || []).filter(n => n.total); if (tot.length && !tot.some(n => n.total === e.base || n.total === e.total)) s.push(`Leí el número ${tot[0].raw}, pero esta colección numera hasta ${e.base}.`); }
+  return s;
+}
+function cajaSenales(texto, r, c, e) {
+  const s = senalesFalsa(texto, r, c, e); const enl = `<a class="boton chico" href="#original-${esc(encodeURIComponent(c.id))}">¿Es original? Revisala paso a paso</a>`;
+  return s.length ? `<div class="nota pila senales" role="note"><p><b>Revisá esta carta con cuidado:</b></p><ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="peq">Puede ser que yo haya leído mal la foto. Si se repite con otra foto, puede ser una carta falsa.</p>${enl}</div>`
+    : `<p class="peq sub senales">No vi señales raras en la foto, pero una foto no alcanza para saber si es original. ${enl}</p>`;
+}
+
+// Estado de la carta: 5 preguntas con la escala de PSA. La nota es la más baja que permite cada respuesta (como hace PSA).
+const ESTADO_PREG = [
+  { id: 'centrado', t: 'Centrado: mirá el borde de la carta', p: 'Compará el borde de la izquierda con el de la derecha, y el de arriba con el de abajo.', o: [['Se ven iguales', 10, 100], ['Uno es un poquito más ancho', 9, 90], ['Uno se nota más ancho', 7, 75], ['Uno es mucho más ancho', 5, 50]] },
+  { id: 'esquinas', t: 'Esquinas', p: 'Mirá las cuatro puntas de cerca.', o: [['Las 4 perfectas y en punta', 10, 100], ['Una o dos con un puntito blanco', 8, 85], ['Varias gastadas', 6, 65], ['Redondeadas o dobladas', 4, 40]] },
+  { id: 'bordes', t: 'Bordes', p: 'Pasá la vista por los cuatro lados de la carta, adelante y atrás.', o: [['Perfectos', 10, 100], ['Algún puntito blanco', 8, 85], ['Varias marcas blancas', 6, 65], ['Muy gastados o mordidos', 3, 35]] },
+  { id: 'superficie', t: 'Superficie', p: 'Inclinala con luz para ver si tiene rayitas o manchas.', o: [['Brillante, sin nada', 10, 100], ['Una marquita casi invisible', 9, 90], ['Rayitas que se ven de cerca', 6, 65], ['Rayas o manchas que se ven enseguida', 4, 40]] },
+  { id: 'doblez', t: 'Dobleces', p: '¿Tiene alguna marca de haber sido doblada?', o: [['Ninguno', 10, 100], ['Uno chiquito y suave', 4, 45], ['Varios, o está rota', 2, 15]] }
+];
+const NOTA_PSA = { 10: 'Gem Mint', 9: 'Mint', 8: 'NM-MT (casi nueva)', 7: 'NM (casi nueva)', 6: 'EX-MT (excelente)', 5: 'EX (excelente)', 4: 'VG-EX (muy buena)', 3: 'VG (muy buena)', 2: 'Good (buena)', 1: 'Poor (gastada)' };
+function calcularEstado(resp) {
+  const r = ESTADO_PREG.map(q => q.o[resp[q.id]]).filter(Boolean); if (r.length < ESTADO_PREG.length) return null;
+  const nota = Math.min(...r.map(x => x[1])); const prom = r.reduce((a, x) => a + x[2], 0) / r.length;
+  return { nota, pct: Math.round(Math.min(prom, nota * 10)) };
+}
+estado.cons = estado.cons && typeof estado.cons === 'object' ? estado.cons : {};
+V.estado = async (arg) => {
+  const i = arg.indexOf('-'); const set = arg.slice(0, i); const e = D.expPorId[set]; if (!e) return V.noEncontrado();
+  const c = (await cartasDe(set)).find(x => x.id === arg); if (!c) return V.noEncontrado();
+  const g = estado.cons[c.id] || {}; const resp = g.r || {};
+  return `<div class="pila"><h1>¿En qué estado está?</h1>
+  <section class="panel pila lupi-dice">${icono('lupi', 'class="lupi-chico"')}<div class="pila"><p>Mirá tu <b>${esc(c.nombre)}</b> con buena luz y respondé 5 preguntas. Bruni calcula un porcentaje de conservación y a qué nota de PSA se parece.</p>
+   <p class="peq sub">PSA es una empresa que califica cartas del 1 al 10. Esto es solo una estimación con tus respuestas, no una nota oficial.</p></div></section>
+  <div class="estado-grid"><div class="original-ref">${cartaImg(c, true)}</div><form class="pila estado-preg" id="form-estado" data-carta="${esc(c.id)}">${ESTADO_PREG.map(q => `<fieldset class="panel pila"><legend><b>${esc(q.t)}</b></legend><p class="peq sub">${esc(q.p)}</p>
+   <div class="estado-ops">${q.o.map((o, k) => `<label class="estado-op"><input type="radio" name="est-${q.id}" value="${k}" ${resp[q.id] === k ? 'checked' : ''}><span>${esc(o[0])}</span></label>`).join('')}</div></fieldset>`).join('')}</form></div>
+  <section class="panel pila" id="estado-res" aria-live="polite">${resultadoEstado(c, resp)}</section>
+  <div class="fila"><a class="boton" href="#carta-${esc(encodeURIComponent(c.id))}">Volver a la carta</a><a class="boton" href="#original-${esc(encodeURIComponent(c.id))}">¿Es original?</a></div>
+  <p class="peq sub">Escala de PSA (psacard.com): 10 Gem Mint pide centrado de 55/45 adelante, cuatro esquinas perfectas y todo el brillo; 9 Mint, 60/40 y un solo detalle chiquito; 8, 65/35; 7, 70/30; 6, 80/20; 5, 85/15. Un doblez baja la nota a 4 o menos. Las notas oficiales las pone PSA mirando la carta, y cobra por hacerlo.</p></div>`;
+};
+function resultadoEstado(c, resp) {
+  const x = calcularEstado(resp); const faltan = ESTADO_PREG.filter(q => resp[q.id] === undefined).length;
+  if (!x) return `<h2>Tu resultado</h2><p>${faltan === ESTADO_PREG.length ? 'Respondé las 5 preguntas para ver el resultado.' : `Faltan ${faltan} ${faltan === 1 ? 'pregunta' : 'preguntas'}.`}</p>`;
+  const t = `Tu carta está conservada en un ${x.pct} por ciento. Se parece a un PSA ${x.nota}, ${NOTA_PSA[x.nota]}. Es una estimación, no una nota oficial.`;
+  return `<h2>Tu resultado</h2><p class="precio-grande"><span class="peq">Conservación estimada</span><b>${x.pct} %</b><span>Se parece a un <b class="nota-psa">PSA ${x.nota}</b> · ${esc(NOTA_PSA[x.nota])}</span></p>
+   <div class="barra-prog" role="img" aria-label="${x.pct} por ciento"><span style="width:${x.pct}%"></span></div>
+   <p class="peq sub">Estimación orientativa con tus respuestas: no es una nota oficial de PSA.${x.nota >= 9 ? ' Si de verdad está así, guardala en un folio y una funda rígida para que no se raye.' : ''}</p>
+   <button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(t)}">${icono('i-voz')}Escuchar</button>`;
+}
+/* Cámara dentro de BRUNI: marco del tamaño de la carta (63 × 88 mm), avisos de luz, quietud y foco, linterna si el
+   celular la permite y foto automática cuando la carta está bien. Si el navegador no deja usar la cámara, queda la del sistema. */
+const Cam = { stream: null, timer: 0, buenas: 0, prev: null, linterna: false, sacando: false };
+const camaraPosible = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext;
+function camaraParar() {
+  clearInterval(Cam.timer); Cam.timer = 0; Cam.buenas = 0; Cam.prev = null; Cam.linterna = false; Cam.sacando = false;
+  if (Cam.stream) { Cam.stream.getTracks().forEach(t => t.stop()); Cam.stream = null; }
+  const c = $('#esc-camara'); if (c) { c.hidden = true; c.innerHTML = ''; }
+}
+async function camaraAbrir() {
+  const caja = $('#esc-camara'); if (!caja) return;
+  caja.hidden = false;
+  caja.innerHTML = `<div class="cam" id="cam"><video id="cam-video" playsinline muted autoplay></video><div class="cam-marco" id="cam-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="cam-msg" id="cam-msg" role="status" aria-live="polite">Abriendo la cámara…</p></div>
+   <div class="fila cam-botones"><button type="button" class="boton pri" data-accion="cam-foto">${icono('i-cam')}Sacar foto</button><button type="button" class="boton" data-accion="cam-linterna" id="cam-linterna" hidden aria-pressed="false">Linterna</button><button type="button" class="boton" data-accion="cam-cerrar">Cerrar cámara</button></div>
+   <label class="cambio"><input type="checkbox" id="cam-auto" checked> Sacar la foto sola cuando la carta esté bien</label>`;
+  caja.scrollIntoView({ block: 'start' });
+  try {
+    Cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  } catch (e) {
+    caja.innerHTML = `<div class="nota pila"><p><b>No pude abrir la cámara acá.</b> ${e && e.name === 'NotAllowedError' ? 'Hace falta darle permiso a la cámara en el navegador.' : 'Este navegador no la deja usar dentro de la página.'} Podés usar la cámara del celular:</p><label class="boton pri" for="foto-camara">${icono('i-cam')}Usar la cámara del celular</label></div>`;
+    Cam.stream = null; return;
+  }
+  const v = $('#cam-video'); if (!v) { camaraParar(); return; }
+  v.srcObject = Cam.stream; try { await v.play(); } catch (e) { }
+  const track = Cam.stream.getVideoTracks()[0]; const cap = track && track.getCapabilities ? track.getCapabilities() : {};
+  if (cap && cap.torch) $('#cam-linterna').hidden = false;
+  Cam.timer = setInterval(camaraMirar, 300);
+}
+// Parte del video que queda dentro del marco (el video se muestra recortado, como object-fit: cover).
+function zonaMarco(v) {
+  const m = $('#cam-marco'); if (!m || !v.videoWidth) return null;
+  const rv = v.getBoundingClientRect(), rm = m.getBoundingClientRect();
+  const k = Math.max(rv.width / v.videoWidth, rv.height / v.videoHeight); const ox = (rv.width - v.videoWidth * k) / 2, oy = (rv.height - v.videoHeight * k) / 2;
+  const x = (rm.left - rv.left - ox) / k, y = (rm.top - rv.top - oy) / k, w = rm.width / k, h = rm.height / k;
+  return { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(w, v.videoWidth - Math.max(0, x)), h: Math.min(h, v.videoHeight - Math.max(0, y)) };
+}
+// Luz, contraste, foco (varianza del laplaciano) y movimiento, medidos en una copia chica de lo que hay en el marco.
+function medirZona(v, z) {
+  const W = 72, H = 100; const c = medirZona.c || (medirZona.c = Object.assign(document.createElement('canvas'), { width: W, height: H }));
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(v, z.x, z.y, z.w, z.h, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data; const L = new Float32Array(W * H); let s = 0, s2 = 0;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) { const y = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; L[j] = y; s += y; s2 += y * y; }
+  const n = W * H, luz = s / n, contraste = Math.sqrt(Math.max(0, s2 / n - luz * luz));
+  let ls = 0, ls2 = 0, m = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; const l = L[i - 1] + L[i + 1] + L[i - W] + L[i + W] - 4 * L[i]; ls += l; ls2 += l * l; m++; }
+  const foco = ls2 / m - (ls / m) ** 2;
+  let mov = 0; if (Cam.prev) { for (let i = 0; i < n; i++) mov += Math.abs(L[i] - Cam.prev[i]); mov /= n; } Cam.prev = L;
+  return { luz, contraste, foco, mov };
+}
+const CAM_UMBRAL = { luz: 55, contraste: 18, mov: 7, foco: 40 };
+function camaraMirar() {
+  const v = $('#cam-video'), msg = $('#cam-msg'), marco = $('#cam-marco'); if (!v || !msg) { camaraParar(); return; }
+  if (Cam.sacando || v.readyState < 2) return;
+  const z = zonaMarco(v); if (!z) return; const q = medirZona(v, z);
+  let t, ok = false;
+  if (q.luz < CAM_UMBRAL.luz) t = Cam.linterna ? 'Todavía falta luz: acercate a una lámpara' : ($('#cam-linterna') && !$('#cam-linterna').hidden ? 'Falta luz: prendé la linterna o una lámpara' : 'Falta luz: prendé una lámpara o acercate a la ventana');
+  else if (q.contraste < CAM_UMBRAL.contraste) t = 'Poné la carta dentro del marco';
+  else if (q.mov > CAM_UMBRAL.mov) t = 'Quedate quieto…';
+  else if (q.foco < CAM_UMBRAL.foco) t = 'Alejala un poquito para que enfoque';
+  else { ok = true; t = '¡Perfecto! No te muevas'; }
+  Cam.buenas = ok ? Cam.buenas + 1 : 0;
+  if (msg.textContent !== t) msg.textContent = t; marco.classList.toggle('bien', ok);
+  if (ok && Cam.buenas >= 3 && $('#cam-auto') && $('#cam-auto').checked) camaraFoto();
+}
+async function camaraFoto() {
+  const v = $('#cam-video'); if (!v || !v.videoWidth || Cam.sacando) return; Cam.sacando = true;
+  const z = zonaMarco(v) || { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+  const mx = z.w * .06, my = z.h * .06; const x = Math.max(0, z.x - mx), y = Math.max(0, z.y - my), w = Math.min(v.videoWidth - x, z.w + 2 * mx), h = Math.min(v.videoHeight - y, z.h + 2 * my);
+  const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height);
+  const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
+  camaraParar(); if (blob) { desdeCamara = true; escanearFoto(blob); }
+}
+async function camaraLinterna(b) {
+  const track = Cam.stream && Cam.stream.getVideoTracks()[0]; if (!track) return;
+  try { await track.applyConstraints({ advanced: [{ torch: !Cam.linterna }] }); Cam.linterna = !Cam.linterna; b.setAttribute('aria-pressed', Cam.linterna); } catch (e) { b.hidden = true; aviso('Este celular no deja prender la linterna desde la página'); }
 }
 /* ---------- Mapa de aventura: estaciones de aprendizaje con el avance de cada una ---------- */
 V.mapa = () => {
@@ -2982,7 +3219,7 @@ async function accionDesafio(b) {
 }
 
 /* ---------- Enrutador ---------- */
-const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', carrito: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', laboratorio: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
+const NAV = { mapa: 'inicio', productos: 'colecciones', aprender: 'academia', kanto: 'album', escanear: 'album', carrito: 'album', original: 'album', estado: 'album', pronto: 'academia', probable: 'retos', detective: 'retos', pistas: 'retos', laboratorio: 'retos', diplomas: 'retos', diploma: 'retos', retos: 'retos', glosario: 'academia', comparar: 'pokedex', descubrimientos: 'pokedex', region: 'historia', rarezas: 'academia', historia: 'historia', academia: 'academia', tipos: 'academia', jugar: 'jugar', fuentes: 'mas', inicio: 'inicio', pokedex: 'pokedex', pokemon: 'pokedex', colecciones: 'colecciones', coleccion: 'colecciones', carta: 'colecciones', album: 'album', mas: 'mas' };
 const TITULO = { inicio: 'Inicio', pokedex: 'Pokédex', colecciones: 'Universo de cartas', album: 'Mi colección', mas: 'Más' };
 // Ilustraciones de FAVIO para BRUNI (ilus/): fondos y 8 expresiones de Bruni. El paisaje SVG queda debajo por si la imagen no carga.
 // Fondos por área de la tanda 02 (elegidos por FAVIO el 19/12: solo fondos, Bruni actual). Sin fondo propio: la playa.
@@ -3018,7 +3255,8 @@ async function ruta() {
   if (!['pokemon', 'coleccion', 'carta'].includes(vista)) estado.camino = [];
   document.querySelectorAll('.nav a').forEach(a => a.toggleAttribute('aria-current', false) || a.removeAttribute('aria-current'));
   const act = document.querySelector(`.nav a[href="#${NAV[vista] || 'inicio'}"]`); if (act) act.setAttribute('aria-current', 'page');
-  const main = $('#main');
+  const main = $('#main'); camaraParar();
+  if (vista !== 'original') Original.resp = {};
   try { main.innerHTML = await f(arg); } catch (err) { console.error(err); main.innerHTML = `<div class="panel pila"><h1>Algo no cargó</h1><p>Revisá la conexión y volvé a intentar.</p><button class="boton pri" type="button" data-accion="recargar">Reintentar</button></div>`; }
   const h1 = main.querySelector('h1');
   if (h1) heroePagina(vista, arg, h1);
@@ -3065,6 +3303,8 @@ document.addEventListener('click', async ev => {
   if (d.sumar) { const r = registro(d.sumar); r.c = (r.c || 0) + 1; guardar(); aviso('¡Carta sumada a tu álbum!'); location.hash = 'carta-' + encodeURIComponent(d.sumar); return; }
   if (d.marcar) { const r = registro(d.marcar); r.c = r.c > 0 ? 0 : 1; limpiar(d.marcar); guardar(); aviso(r.c ? '¡Carta agregada a tu álbum!' : 'Carta quitada del álbum'); await pintarAlbum(); const nb = document.querySelector(`[data-marcar="${CSS.escape(d.marcar)}"]`); if (nb) nb.focus(); return; }
   if (d.carrito) { agregarCarrito(d.carrito); return; }
+  if (d.orig) { Original.resp[d.orig] = Original.resp[d.orig] === d.origV ? undefined : d.origV; if (Original.resp[d.orig] === undefined) delete Original.resp[d.orig];
+    document.querySelectorAll(`[data-orig="${d.orig}"]`).forEach(x => x.setAttribute('aria-pressed', Original.resp[d.orig] === x.dataset.origV)); $('#original-res').innerHTML = resumenOriginal(); return; }
   if (d.pvar && d.pid) { Precios.elegida[d.pid] = d.pvar; await pintarPrecios(); const nb = document.querySelector(`[data-pid="${CSS.escape(d.pid)}"][data-pvar="${CSS.escape(d.pvar)}"]`); if (nb) nb.focus(); return; }
   if (d.carMas || d.carMenos || d.carQuitar) { const i = +(d.carMas || d.carMenos || d.carQuitar); const x = estado.carrito[i]; if (!x) return;
     if (d.carQuitar) { estado.carrito.splice(i, 1); aviso('Carta sacada del carrito'); } else if (d.carMas) x.n = Math.min(99, x.n + 1); else if (x.n > 1) x.n--; else { estado.carrito.splice(i, 1); aviso('Carta sacada del carrito'); }
@@ -3100,6 +3340,10 @@ document.addEventListener('click', async ev => {
     case 'borrar-todo': $('#confirmar-todo').hidden = false; break;
     case 'borrar-todo-no': $('#confirmar-todo').hidden = true; break;
     case 'borrar-todo-si': try { ['bruni.v1', 'iqbruno.estado.v1', 'bruni.precios.v1', 'bruni.cotiz.v1'].forEach(k => localStorage.removeItem(k)); } catch (e) { } location.hash = '#inicio'; location.reload(); break;
+    case 'cam-abrir': await camaraAbrir(); break;
+    case 'cam-foto': await camaraFoto(); break;
+    case 'cam-cerrar': camaraParar(); break;
+    case 'cam-linterna': await camaraLinterna(b); break;
     case 'precios-reintentar': await pintarPrecios(true); await pintarCarrito(true); break;
     case 'carrito-vaciar': $('#confirmar-carrito').hidden = false; $('#confirmar-carrito button').focus(); break;
     case 'carrito-vaciar-no': $('#confirmar-carrito').hidden = true; break;
@@ -3117,6 +3361,8 @@ document.addEventListener('change', async ev => {
   const t = ev.target;
   if ((t.id === 'foto-camara' || t.id === 'foto-galeria') && t.files[0]) { escanearFoto(t.files[0]); t.value = ''; return; }
   if (t.id === 'rar-set') { location.hash = 'rarezas-' + t.value; return; }
+  if (t.name && t.name.startsWith('est-') && t.form && t.form.id === 'form-estado') { const id = t.form.dataset.carta; const g = estado.cons[id] || (estado.cons[id] = { r: {} });
+    g.r[t.name.slice(4)] = +t.value; const x = calcularEstado(g.r); if (x) { g.n = x.nota; g.pct = x.pct; } const c = cartaPorId(id); $('#estado-res').innerHTML = resultadoEstado(c, g.r); guardar(); return; }
   if (t.id === 'aj-apodo') estado.aj.apodo = t.value.replace(/[<>]/g, '').trim().slice(0, 20);
   if (t.id === 'aj-modo') estado.aj.modo = t.value;
   if (t.id === 'aj-tema') estado.aj.tema = t.value;
