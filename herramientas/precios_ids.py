@@ -24,6 +24,9 @@ SETS = {  # id en BRUNI → id en TCGdex, cuando no son iguales (comprobado por 
     'sv6': 'sv06', 'sv6pt5': 'sv06.5', 'sv7': 'sv07', 'sv8': 'sv08', 'sv8pt5': 'sv08.5', 'sv9': 'sv09',
     'rsv10pt5': 'sv10.5w', 'zsv10pt5': 'sv10.5b', 'me1': 'me01', 'me2': 'me02', 'me2pt5': 'me02.5', 'me3': 'me03',
     'me4': 'me04', 'me5': 'me05', 'me55': '30th', 'me55c': '30th-c', 'me6': 'me06',
+    'tkdpm': 'tk-dp-m', 'tkdpl': 'tk-dp-l', 'tkhsr': 'tk-hs-r', 'tkhsg': 'tk-hs-g', 'tkbwe': 'tk-bw-e', 'tkbwz': 'tk-bw-z',
+    'tkxysy': 'tk-xy-sy', 'tkxyn': 'tk-xy-n', 'tkxyw': 'tk-xy-w', 'tkxyb': 'tk-xy-b', 'tkxylatia': 'tk-xy-latia', 'tkxylatio': 'tk-xy-latio',
+    'tkxyp': 'tk-xy-p', 'tkxysu': 'tk-xy-su', 'tksml': 'tk-sm-l', 'tksmr': 'tk-sm-r', 'ccp': 'ex5.5', 'mcd23': '2023sv', 'mcd24': '2024sv',
 }
 
 

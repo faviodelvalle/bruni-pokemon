@@ -100,14 +100,77 @@
     return [...m.values()].sort((a, b) => (a.orden >= 50) - (b.orden >= 50) || a.orden - b.orden);
   }
 
+  // ---------- Catálogo de colecciones ----------
+  const ACABADOS = { n: 'Normal', r: 'Reverse holo', h: 'Holográfica', 1: '1.ª edición', w: 'Promoción «W»' };
+  // Expansiones agrupadas por año y, dentro del año, por fecha de salida. Las subcolecciones van junto a su expansión.
+  function porAnio(expansiones, descendente) {
+    const m = new Map();
+    for (const e of expansiones) { const a = e.fecha.slice(0, 4); if (!m.has(a)) m.set(a, []); m.get(a).push(e); }
+    const g = [...m].map(([anio, lista]) => ({ anio, lista })).sort((a, b) => a.anio.localeCompare(b.anio));
+    if (!descendente) return g;
+    return g.reverse().map(x => {
+      const fam = []; x.lista.forEach(e => { if (e.padre && fam.length && fam[fam.length - 1][0].id === e.padre) fam[fam.length - 1].push(e); else fam.push([e]); });
+      return { anio: x.anio, lista: fam.reverse().flat() };
+    });
+  }
+  function filtrarExpansiones(expansiones, { anio = '', serie = '', idioma = '', clase = '' } = {}) {
+    return expansiones.filter(e => (!anio || e.fecha.startsWith(anio)) && (!serie || e.serie === serie) && (!clase || e.clase === clase) &&
+      (!idioma || (idioma === 'es' ? !!e.latam : true)));
+  }
+  const NOMBRE_GRUPO = { '': 'Numeración base', sec: 'Cartas secretas', alt: 'Artes alternativos', ene: 'Energías sin numerar' };
+  function grupoCarta(c) { return NOMBRE_GRUPO[c.g || ''] || c.g; }
+
+  // Buscador: cada palabra tiene que coincidir con el nombre de la carta o del Pokémon, su número, o el nombre o el código de su colección.
+  const sinCeros = s => s.replace(/^([a-z]*)0+(?=\d)/, '$1');
+  const palabras = s => normalizar(s).replace(/[—–'’.:&()«»]/g, ' ').split(/[\s-]+/).filter(Boolean);
+  function aplanarIndice(indice, nombres = {}) {
+    const vistos = new Map();
+    for (const [n, lista] of Object.entries(indice)) for (const [set, num, nombre, rar, id] of lista) {
+      const x = vistos.get(id); const p = palabras(nombres[n] || '');
+      if (x) x.pal.push(...p); else vistos.set(id, { set, num, nombre, rar, id, dex: +n, n: sinCeros(normalizar(num)), pal: palabras(nombre).concat(p) });
+    }
+    return [...vistos.values()];
+  }
+  function terminos(texto) {
+    return normalizar(texto).replace(/n\.?\s*[º°]\s*/g, '').replace(/[—–'’.:&()«»#]/g, ' ').replace(/\s*\/\s*/g, '/').split(/[\s-]+/).filter(Boolean)
+      .map(t => { const [a, b] = t.split('/'); return { t: a, n: sinCeros(a), de: b ? sinCeros(b) : '', esNum: /^[a-z]{0,4}\d+[a-z]?$/.test(a) }; });
+  }
+  const enSet = e => ({ cod: normalizar(e.codigo || ''), pal: palabras(e.nombre + ' ' + (e.latam ? e.latam.nombre : '')).concat(e.id.toLowerCase()) });
+  function buscarExpansiones(expansiones, texto) {
+    const ts = terminos(texto); if (!ts.length) return [];
+    return expansiones.filter(e => { const s = enSet(e); return ts.every(x => !x.de && (s.cod === x.t || s.pal.some(p => p.startsWith(x.t)))); });
+  }
+  function buscarCartas(plano, expPorId, texto) {
+    const ts = terminos(texto); if (!ts.length) return [];
+    const sets = {}; const out = [];
+    for (const c of plano) {
+      const e = expPorId[c.set]; if (!e) continue;
+      const s = sets[c.set] || (sets[c.set] = enSet(e)); let puntos = 0, ok = true;
+      for (const x of ts) {
+        if (x.de) { if (c.n === x.n && (String(e.base) === x.de || x.de === s.cod)) { puntos += 4; continue; } ok = false; break; }
+        if (x.esNum && c.n === x.n) { puntos += 3; continue; }
+        if (c.pal.includes(x.t)) { puntos += 3; continue; }
+        if (x.t.length > 1 && c.pal.some(p => p.startsWith(x.t))) { puntos += 2; continue; }
+        if (s.cod === x.t || (x.t.length > 1 && s.pal.some(p => p.startsWith(x.t)))) { puntos += 1; continue; }
+        ok = false; break;
+      }
+      // Si todas las palabras son de la colección, ya aparece la colección: no se listan todas sus cartas.
+      if (ok && puntos > ts.length) out.push([puntos, c, e]);
+    }
+    return out.sort((a, b) => b[0] - a[0] || a[2].fecha.localeCompare(b[2].fecha) || a[2].id.localeCompare(b[2].id) || (numeroCarta(a[1].num) || 0) - (numeroCarta(b[1].num) || 0)).map(x => x[1]);
+  }
+
+
   /* Colección personal: { [idCarta]: { c: copias, f: favorita, p: pendiente de identificar, v: [variantes] } } */
   const MODALIDADES = {
     base: { nombre: 'Base', texto: 'Las cartas de la numeración impresa (sin secretas).' },
     numerada: { nombre: 'Numerada', texto: 'Todas las cartas numeradas, incluidas las secretas.' },
+    todo: { nombre: 'Todo', texto: 'La numeración completa más las subcolecciones y los artes alternativos.' },
     personal: { nombre: 'Personal', texto: 'Solo las cartas que marcaste como favoritas.' }
   };
   function alcance(cartas, exp, modo, coleccion) {
-    if (modo === 'base') return cartas.filter(c => !c.sec && (numeroCarta(c.num) === null || numeroCarta(c.num) <= exp.base));
+    if (modo === 'base') return cartas.filter(c => !c.g);
+    if (modo === 'numerada') return cartas.filter(c => !c.g || c.g === 'sec');
     if (modo === 'personal') return cartas.filter(c => (coleccion[c.id] || {}).f);
     return cartas;
   }
@@ -156,6 +219,6 @@
   function normalizar(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
   const api = { RAREZAS, ENERGIAS, SUPERTIPO, SUBTIPOS, MODALIDADES, rareza, numeroCarta, defensaJuego, ataqueJuego, cadenaEvolutiva,
-    cartasDeEspecie, porSerie, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, sugerirEspecies, normalizar };
+    cartasDeEspecie, porSerie, porAnio, filtrarExpansiones, grupoCarta, aplanarIndice, buscarCartas, buscarExpansiones, ACABADOS, alcance, progreso, estadoCarta, porcentajeTexto, buscarEspecies, sugerirEspecies, normalizar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Modelo = api;
 })(this);
