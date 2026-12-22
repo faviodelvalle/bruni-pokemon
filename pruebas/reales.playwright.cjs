@@ -1,7 +1,7 @@
 /* Escáner con fotos reales: corre el lector de verdad (Tesseract en el navegador) sobre fotos de cartas sacadas con celular.
    Uso: node pruebas/reales.playwright.cjs <url base de dist/pwa> <carpeta de fotos> <esperados.json> [salida.json]
    esperados.json: { "IMG_3216.jpeg": "sv10-130", ... } (null = dorso o carta que no está en el catálogo). */
-const { chromium, devices } = require('playwright'); const fs = require('fs'); const path = require('path');
+const pw = require('playwright'); const { devices } = pw; const chromium = pw[process.env.MOTOR || 'chromium']; const fs = require('fs'); const path = require('path'); // MOTOR=webkit: motor de Safari
 const [BASE, DIR, ESP, SAL] = process.argv.slice(2); const esperados = JSON.parse(fs.readFileSync(ESP, 'utf8'));
 (async () => {
   const b = await chromium.launch(); const filas = []; let primera = 0, entre3 = 0, total = 0, falsas = 0;

@@ -2,7 +2,7 @@
    Uso: node pruebas/precios.playwright.cjs <url base de dist/pwa> <dir capturas> <ruta axe.min.js> [real]
    Por defecto TCGdex, Frankfurter y DolarApi se reemplazan por respuestas fijas (resultado repetible).
    Con «real» al final, además se pide un precio de verdad a TCGdex. */
-const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+const chromium = require('playwright')[process.env.MOTOR || 'chromium']; const fs = require('fs'); const path = require('path'); // MOTOR=webkit: motor de Safari
 const [BASE, CAPS, AXE, REAL] = process.argv.slice(2); const axe = fs.readFileSync(AXE, 'utf8');
 fs.mkdirSync(CAPS, { recursive: true });
 let ok = 0, mal = 0; const fallas = [];

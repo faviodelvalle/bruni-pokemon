@@ -1797,14 +1797,16 @@ function datosEscaneo(c, e) {
     esp ? `En los videojuegos, ${esp.nombre} es de tipo ${esp.tipos.map(t => D.tiposNombre[t - 1]).join(' y ')}.` : ''].join(' ').trim();
   return { html: `<dl class="esc-datos">${filas.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`, texto };
 }
+let desdeCamara = false;
 function mostrarCandidatas(r, texto = '') {
   const caja = $('#esc-estado'); if (!caja) return;
   const titulo = { alta: '¡La encontré!', media: 'Creo que es una de estas', baja: 'No estoy muy seguro. ¿Es alguna de estas?', 'sin-resultado': 'No pude reconocer la carta' }[r.confianza];
   const cands = r.candidatas.slice(0, r.confianza === 'alta' ? 1 : 3);
   caja.innerHTML = `<h2 tabindex="-1" id="esc-titulo">${esc(titulo)}</h2>${cands.length ? `<div class="esc-cands">${cands.map(c => { const e = D.expPorId[c.carta.set]; const full = (D.cartas[c.carta.set] || []).find(x => x.id === c.carta.id) || c.carta;
     return `<article class="panel pila esc-cand">${cartaImg(Object.assign({ sup: 'P', tipos: [] }, full))}<div class="pila" style="gap:8px"><b class="disp" style="font-size:20px">${esc(c.carta.nombre)}</b><p class="sub">${esc(e ? e.nombre : c.carta.set)} · N.º ${esc(c.carta.num)}</p>${(() => { const x = datosEscaneo(full, e); return `${x.html}<button type="button" class="boton chico" data-accion="hablar" data-texto="${esc(x.texto)}">${icono('i-voz')}Escuchar</button>`; })()}${cajaPrecio(c.carta.id)}${cajaSenales(texto, r, full, e)}<a class="boton chico" href="#estado-${esc(encodeURIComponent(c.carta.id))}">¿En qué estado está?</a></div><button type="button" class="boton ok" data-sumar="${esc(c.carta.id)}">¡Es esta! Sumar a mi álbum</button><a class="boton" href="#carta-${esc(encodeURIComponent(c.carta.id))}">Ver la carta</a></article>`; }).join('')}</div>` : '<p>Probá con más luz, sin reflejos y con la carta derecha. También podés buscarla a mano en Colecciones.</p>'}
+   ${desdeCamara && r.confianza !== 'alta' ? '<p class="nota">Si no es ninguna, probá con <b>«Cámara del celular»</b>: saca fotos con más detalle y Bruni la lee mejor.</p>' : ''}
    <div class="fila"><label class="boton" for="foto-camara">${cands.length ? 'Escanear otra carta' : 'Probar con otra foto'}</label><a class="boton" href="#carrito">${icono('i-carrito')}Ver mi carrito</a><a class="boton" href="#colecciones">Buscarla a mano</a></div>`;
-  $('#esc-titulo').focus();
+  $('#esc-titulo').focus(); desdeCamara = false;
   pintarPrecios();
 }
 /* ---------- Precios de referencia (TCGplayer + Cardmarket vía TCGdex) y carrito ---------- */
@@ -2064,7 +2066,7 @@ async function camaraAbrir() {
    <label class="cambio"><input type="checkbox" id="cam-auto" checked> Sacar la foto sola cuando la carta esté bien</label>`;
   caja.scrollIntoView({ block: 'start' });
   try {
-    Cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    Cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
   } catch (e) {
     caja.innerHTML = `<div class="nota pila"><p><b>No pude abrir la cámara acá.</b> ${e && e.name === 'NotAllowedError' ? 'Hace falta darle permiso a la cámara en el navegador.' : 'Este navegador no la deja usar dentro de la página.'} Podés usar la cámara del celular:</p><label class="boton pri" for="foto-camara">${icono('i-cam')}Usar la cámara del celular</label></div>`;
     Cam.stream = null; return;
@@ -2117,7 +2119,7 @@ async function camaraFoto() {
   const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92));
   try { navigator.vibrate && navigator.vibrate(60); } catch (e) { }
-  camaraParar(); if (blob) escanearFoto(blob);
+  camaraParar(); if (blob) { desdeCamara = true; escanearFoto(blob); }
 }
 async function camaraLinterna(b) {
   const track = Cam.stream && Cam.stream.getVideoTracks()[0]; if (!track) return;
