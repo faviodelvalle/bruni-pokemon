@@ -1,6 +1,6 @@
 /* BRUNI Pokémon · service worker: funciona sin conexión.
    Núcleo precargado; colecciones e imágenes se guardan al usarlas (o con "Guardar todo"). */
-const VERSION = 'bruni-0.18.0';
+const VERSION = 'bruni-0.19.0';
 const NUCLEO = ['./', 'index.html', 'manifest.webmanifest', 'fuentes/fredoka.woff2', 'fuentes/nunito.woff2', 'iconos/icono-192.png', 'iconos/icono-512.png',
   'iq/index.html', 'datos/pokedex.json', 'datos/colecciones.json', 'datos/indice-cartas.json', 'datos/historia.json', 'datos/japon.json', 'datos/glosario.json', 'datos/curiosidades.json', 'datos/precios-ids.json',
   ...['playa-h', 'playa-v', 'fondos/inicio-h', 'fondos/inicio-v', 'fondos/pokedex-v', 'bruni-hola', 'bruni-piensa', 'bruni-sorpresa', 'bruni-festeja', 'bruni-guino', 'bruni-explora', 'bruni-lee', 'bruni-triste'].map(n => `ilus/${n}.webp`)];
