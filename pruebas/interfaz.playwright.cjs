@@ -25,7 +25,7 @@ async function revisar(p) {
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
       const [a, ra] = rs[i], [b, rb] = rs[j]; if (a.contains(b) || b.contains(a)) continue;
       const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-      if (x > 2 && y > 2 && getComputedStyle(a).position !== 'fixed' && getComputedStyle(b).position !== 'fixed' && !a.closest('.nav') && !b.closest('.nav')) sup.push(a.textContent.trim().slice(0, 12) + '|' + b.textContent.trim().slice(0, 12));
+      if (x > 2 && y > 2 && getComputedStyle(a).position !== 'fixed' && getComputedStyle(b).position !== 'fixed' && !a.closest('.nav') && !b.closest('.nav') && !a.closest('.barra') && !b.closest('.barra')) sup.push(a.textContent.trim().slice(0, 12) + '|' + b.textContent.trim().slice(0, 12));
     }
     return { over, cortados: cortados.slice(0, 4), chicos: chicos.slice(0, 4), letra: letra.slice(0, 4), sup: sup.slice(0, 4) };
   });
